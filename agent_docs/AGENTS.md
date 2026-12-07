@@ -1,0 +1,259 @@
+# Campus Reuse Desk — Team Working Agreement
+
+This is the standing agreement for everyone working on the capstone: both teammates and any AI coding assistant (Claude Code, Codex or similar). Read it at the start of every session, before any change. Repository discovery of a root `AGENTS.md` is not relied on; this file lives in `agent_docs/`.
+
+**Read with:** [Project context](CONTEXT.md) · [Requirements](REQUIREMENTS.md) · [Project spec](CAPSTONE_PROJECT_SPEC.md) · [Teammate brief](TEAMMATE_BRIEF.md) · [Assignment 4 master](reference_docs/Assignment_4_Description.pdf) · [Capability-to-Code Map template](reference_docs/Capability-to-Code-Map.md)
+
+## On this page
+
+- [Goal and roles](#goal-and-roles)
+- [Source precedence](#source-precedence)
+- [Deadline and schedule](#deadline-and-schedule)
+- [Filesystem boundaries](#filesystem-boundaries)
+- [Project structure](#project-structure)
+- [Grading contract](#grading-contract)
+- [What we claim and where it must live](#what-we-claim-and-where-it-must-live)
+- [Architecture rules](#architecture-rules)
+- [Team split and shared contracts](#team-split-and-shared-contracts)
+- [Version-control workflow](#version-control-workflow)
+- [Engineering standards](#engineering-standards)
+- [Validation standard](#validation-standard)
+- [Evidence and honesty](#evidence-and-honesty)
+- [Lessons carried from Assignment 3](#lessons-carried-from-assignment-3)
+- [Decision and approval workflow](#decision-and-approval-workflow)
+- [Documentation conventions](#documentation-conventions)
+- [Open decisions](#open-decisions)
+
+## Goal and roles
+
+We are a two-person team building **Campus Reuse Desk** for CSCI 599 Assignment 4, the final capstone, worth 35% of the course grade. Our target is full marks on every rubric criterion, with evidence for each. The instructor decides the grade, so the target is not a guarantee.
+
+- **Arya** and **Aditya** share deliverables 1–4 and each write an individual process log.
+- The AI assistant acts as an expert applied-AI and agentic-systems engineer and tester. It interprets requirements, implements approved work, reviews data and code, and verifies results. It explains consequential choices so that both of us can defend them in the video and slides.
+- The assistant's engineering role does not widen its filesystem permissions, and it does not authorize deployment, spending, repository-visibility changes or submission.
+
+## Source precedence
+
+1. [Assignment_4_Description.pdf](reference_docs/Assignment_4_Description.pdf) (13 pages) governs requirements, rubric, hard caps and submission. Section references below use its numbering, for example **[M §5]**.
+2. Brightspace assignment notes: due **Dec 10, 2026, 11:59 PM**; five deliverable types; the Capability-to-Code Map goes inside `README.md`.
+3. [CAPSTONE_PROJECT_SPEC.md](CAPSTONE_PROJECT_SPEC.md) is our design, and it must stay consistent with the master. The [teammate brief](TEAMMATE_BRIEF.md) summarizes it.
+4. Files under `agent_docs/reference_docs/` are supplied instructor material and are never edited.
+
+If the spec conflicts with the master, the master wins. We record the conflict and fix the spec rather than silently diverging.
+
+## Deadline and schedule
+
+The deadline is **Thursday, Dec 10, 2026, 11:59 PM** (America/Los_Angeles). Work starts Sunday, Dec 6, so we have four working days. Scope discipline is the first rule: **depth over breadth [M §2, Papa's rule]**. Anything not on the critical path to the showcase case waits until the showcase works deployed.
+
+| Day | Target by end of day |
+| --- | --- |
+| Sun Dec 6 | Repository, branches and CI skeleton. Shared contracts (directory, policy, proposal, adapter result, itinerary) agreed and committed. GCP project, Firestore and model access confirmed. |
+| Mon Dec 7 | **A:** fixtures, versioned policies, full-text index, four adapters, itinerary validator, Hermes tools. **B:** Firestore schema and transactional commit, auth and roles, review/operator/requester pages, Cloud Run Instance running Hermes with a real deployed tool-call round trip. |
+| Tue Dec 8 | Both workflows integrated. Showcase scenario passes end to end on the deployed app. Three real injection runs recorded. Restart and redeploy durability captured. |
+| Wed Dec 9 | Evaluation harness runs (full agent against one-pass baseline, with repeats). Evaluation report, slides (10 or more), README with Capability-to-Code Map. **Code freeze at 8 PM.** |
+| Thu Dec 10 | Record and check the 5–10 min MP4. Fill in the map's line numbers against the frozen commit. Individual process logs. **Submit by 6 PM**, leaving a buffer before 11:59 PM. |
+
+Any slip of more than half a day triggers a scope cut agreed by both of us, not a later freeze.
+
+## Filesystem boundaries
+
+- The project root is the repository root, `campus_reuse_desk/`. On Arya's machine that is `/Users/arya/Personal/Code/Projects/CSCI 599/campus_reuse_desk`; on Aditya's machine it is wherever he clones the repository. Every create, edit, delete, move, install, cache, virtual environment, temporary file and test output stays inside it.
+- Arya allowed one read-only inspection of the sibling `Assignment 2` and `Assignment 3` folders to learn their structure. That inspection is complete. Returning to them, or touching anything else outside the project root, needs fresh explicit permission.
+- **No code is copied from Assignment 3.** The master caps an Assignment 3 continuation at 50% of Originality and Design [M §6]. We carry forward lessons only: deployment discipline, monitoring and safety patterns.
+- Credentials are never printed, logged, committed or placed in chat. `.env` files stay ignored; only a reviewed `.env.example` is committed.
+- If a tool needs access beyond these boundaries, the assistant explains why and asks before proceeding.
+
+## Project structure
+
+Markdown filenames are uppercase (`AGENTS.md`, `README.md`). Directories are lowercase with underscores. Code follows its language conventions. Supplied files keep their original names.
+
+```text
+campus_reuse_desk/
+├── README.md                 # Deliverable 1: setup, run, deploy, Capability-to-Code Map
+├── .gitignore
+├── .env.example              # placeholders only (added with the first runtime code)
+├── pyproject.toml            # pinned dependencies (added with the first code)
+├── Dockerfile                # Cloud Run image (added with deployment work)
+├── agent_docs/               # planning and agreement Markdown (not graded deliverables)
+│   ├── AGENTS.md             # this file
+│   ├── CAPSTONE_PROJECT_SPEC.md
+│   ├── TEAMMATE_BRIEF.md
+│   ├── CONTEXT.md            # live handoff: current state, next tasks, session log (read first)
+│   ├── REQUIREMENTS.md       # traceable requirement IDs → code → test → evidence
+│   ├── STATUS.md             # current verified results; other docs link here
+│   └── reference_docs/       # supplied instructor files, unchanged
+├── docs/                     # Deliverables 3–4: EVALUATION_REPORT.md, slides, architecture diagrams
+├── process_logs/             # Deliverable 5: <name>/PROCESS_LOG.md, one per teammate
+├── src/campus_reuse_desk/    # application package (planned layout below)
+├── fixtures/                 # versioned synthetic departments, inventory, events, travel matrix, scenarios
+├── policies/                 # versioned synthetic policy documents (the retrieval corpus)
+├── eval/                     # harness, expected outcomes, injection cases, recorded results
+├── tests/                    # unit/, integration/, e2e/, stress/, security/
+├── scripts/                  # seed, deploy, smoke and evidence-capture scripts
+├── deploy/                   # Cloud Run Instance, Firestore rules/indexes, monitoring and alert config
+└── .github/workflows/        # CI
+```
+
+Planned package layout, to be confirmed while we fix the shared contracts:
+
+| Module | Owner | Responsibility |
+| --- | --- | --- |
+| `contracts/` | Both | Pydantic schemas shared across the split: directory entry, policy citation, adapter result, itinerary stop, proposal revision, decision. |
+| `domain/` | A | Equipment, bundles, compatibility, substitution, priority and partial-fulfillment rules with explicit precedence and tie-breakers. |
+| `adapters/` | A | Facilities inventory API, Media Services portal, Event Logistics portal, Engineering AV operator queue, plus the department directory. |
+| `retrieval/` | A | Versioned full-text policy index with a bounded search tool and citation records. |
+| `planning/` | A | Itinerary builder and validator (windows, capacity, cart before furniture, travel, setup before deadline). |
+| `agent/` | A | Narrow Hermes plugin: tool definitions, argument validation, call bounds. |
+| `workflow/` | B | Firestore store, immutable proposal revisions, review pause and resume, the transactional commit with idempotent decision IDs, audit events. |
+| `security/` | B | Authentication, roles (requester, reviewer, department operator), scope checks, rate limiting, input validation. |
+| `web/` | B | FastAPI app and requester, reviewer and operator pages. |
+| `observability/` | B | Structured logs with case and run IDs, metrics for latency, errors, provider failures, and blocked or stale approvals. |
+
+Empty folders hold a `.gitkeep` until real files arrive.
+
+## Grading contract
+
+The rubric weights [M §8] are: Technical Implementation 40%, Originality and Design 20%, Evaluation and Results 15%, Presentation Clarity and Demo 15%, Safety, Ethics or Alignment 10%. **TAs grade from the video and source inspection only; they never open our live URL [M §4, §8].** The video and the README map therefore have to carry every claim.
+
+### Hard caps and deductions we must never trigger [M §6]
+
+| Trigger | Penalty | How we prevent it |
+| --- | --- | --- |
+| Assignment 3 continuation | Originality capped at 10/20 | New domain, new code; no A3 imports or copied files. |
+| Fewer than 3 real injection attacks with traces and mitigations | Evaluation capped at 7.5/15 | At least 3 attacks run against the deployed app: requester text, retrieved policy text, tool-returned inventory notes. Each records the exact input, surface, trace, resulting state and mitigation, then a rerun after the fix. |
+| Fewer than 10 slides or a missing required topic | Presentation capped at 7.5/15 | At least 10 slides covering architecture and rationale, capabilities and limitations, safety and guardrails, evaluation results, future improvements. |
+| Prompt-only guardrails | Do not count as guardrails | Every guardrail is enforced in code or by an architectural boundary and tested. |
+| Missing individual `PROCESS_LOG.md` | −10 points for that student | Each teammate writes 200–300 words and submits individually. |
+
+### Five deliverables [M §6]
+
+1. **Source and `README.md`:** setup, run and deploy instructions, plus the completed Capability-to-Code Map with real paths, **line ranges**, key functions or classes, and links to evidence.
+2. **Demo MP4, 5–10 minutes:** end-to-end run, all three features visibly triggering, at least one guardrail engaging. It shows real behavior, not slides.
+3. **Technical presentation, 10+ slides:** the five topics, detailed enough that a technical reader could rebuild the architecture. It explains *why* this topology fits this problem. Direct register: no "we leveraged" or "we utilized".
+4. **Evaluation report (Markdown or PDF):** methodology, sample size, date, results, at least 3 injection traces with mitigations, failure modes and mitigations, tokens per session, deployment cost per week.
+5. **Individual `PROCESS_LOG.md`:** AI tools used, development narrative, AI-generated code disclosure, verification narrative, what each of us learned.
+
+### Team-scope expectation [M §2, §8]
+
+Two-person teams must show more than a solo-sized project. Our case for scope rests on two connected workflows (allocation and coordinated recovery), four department channels including a human operator queue, concurrency-safe transactional commits, and a comparative evaluation against a baseline. The slides say this explicitly.
+
+## What we claim and where it must live
+
+We claim exactly three menu features [M §2]. We do not add a fourth unless all three are complete and recorded first.
+
+| Feature | Must be visibly true in video and code |
+| --- | --- |
+| **Agentic RAG with iterative retrieval** | The agent judges evidence coverage, issues a targeted follow-up query, and cites document ID, section and version. Queries and evidence IDs are persisted, so the reason for the second lookup is inspectable. Citations are verified before review. |
+| **Multi-step planning with self-correction** | A structured plan with explicit assumptions is checked against live state. A conflict names the failed assumption and the current facts. A new verifiable plan follows, and both versions plus the validation result are stored. |
+| **Human-in-the-loop approval** | An authenticated reviewer web page shows the diff from the prior revision, unresolved items and citations. The workflow pauses in Firestore and resumes from the saved version. Any material revision needs fresh approval. Rejection, restart and resume, stale approval and one successful commit are all demonstrated. |
+
+Durable state is required for HITL and for the Cloud Run topology [M §4], but we do not claim long-term memory as a separate feature.
+
+**Showcase acceptance** (from the spec): the deployed app opens a multi-department recovery proposal, blocks a stale approval after an intervening reservation, gets a real operator response through the synthetic queue, replans and cites the alternate route, and commits the newly approved changes exactly once. It uses a repeatable fixture and the real endpoints.
+
+## Architecture rules
+
+These are non-negotiable unless both teammates agree and the spec is updated.
+
+- **Topology:** Path 1. Hermes Agent runs on a Google Cloud Run **Instance**, with Cloud Logging and Monitoring. Firestore is the system of record. In-process dictionaries and caches are never the source of truth [M §4].
+- **Authority split:** Hermes runs the tool loop and proposes. The application validates authoritatively, records human decisions and owns every reservation write. A model response can never grant a role, record an approval or change a reservation.
+- **Approval is app-owned:** approval happens in our web page against a specific immutable revision ID, and never through a Hermes chat command (see the A3 lessons below).
+- **Commit:** one Firestore transaction rechecks reviewer, revision, policy and reservation versions, compatibility, overlapping loans, capacity, route feasibility and unexpired operator confirmations. A stable decision ID makes repeats return the recorded outcome. A stale approval leaves every record untouched and records the rejection.
+- **Tool surface:** the Hermes plugin exposes only project tools: policy search, the four department adapters, case reads, itinerary validation and proposal submission. Arguments are validated, and search and replan attempts are bounded.
+- **Untrusted content:** requester text, inventory notes and retrieved policy text are evidence, not instructions. Rules are enforced from validated policy data and code.
+- **Model:** USC ChatGPT Edu via Hermes native Codex OAuth is the primary. If it is unreliable, we switch to Claude Sonnet 5.5 via the Anthropic API as the single provider. The Hermes version and model are pinned only after a deployed tool-call, token-reporting and sign-in-recovery check. The same model is used for evaluation and video.
+- **Synthetic data only:** every person, event, item and policy is fictional.
+
+## Team split and shared contracts
+
+- **Track A:** domain fixtures, policies and retrieval, department adapters, itinerary planning, Hermes tools.
+- **Track B:** review, operator and requester UI, auth and roles, Firestore transactional workflow, Cloud Run deployment and monitoring.
+- **Together:** contracts in `src/campus_reuse_desk/contracts/`, integration, showcase runs, injection tests, evaluation, slides, video.
+
+Arya and Aditya will each take one track; which person takes which is open decision D1. The current assignment is kept in [CONTEXT.md](CONTEXT.md#team).
+
+`contracts/` is the seam between us. Any change there goes through a PR that **both** teammates approve, and it updates the contract tests in the same PR. Neither side reaches into the other's module internals; the two halves talk only through contracts.
+
+## Version-control workflow
+
+The GitHub repository is <https://github.com/Arya-Wadhwani07/campus_reuse_desk> (owner Arya; currently public).
+
+- `main` is always releasable and protected: no direct pushes and no force-pushes, PRs only, CI must pass, and one approval from the other teammate.
+- Branches are named `<name>/<short-topic>`, for example `arya/firestore-commit` or `<teammate>/policy-index`. They are short-lived (under a day), and we rebase on `main` before opening a PR.
+- PRs stay small and single-purpose. The description states what changed, how it was tested (commands and results), and which requirement IDs it covers.
+- We use squash merges. Commit messages are imperative and descriptive.
+- Never commit secrets, `.env`, service-account keys, OAuth tokens, Firestore exports, virtual environments, caches or recordings.
+- History is not rewritten on shared branches. Mistakes are undone with a revert commit.
+- The assistant may commit and push routine reviewed work only after the repository is configured and Arya authorizes it. Merges to `main`, deployments, visibility changes and branch-protection changes always need explicit human approval.
+
+## Engineering standards
+
+- **Python** with `uv`, a project-local `.venv`, and pinned dependencies. FastAPI, Pydantic and the Firestore client are used for the app. Exact versions are pinned when first added.
+- `ruff` for lint and format; `bandit` and `pip-audit` for security checks. CI runs all of them plus the tests.
+- Keep the code simple enough for both of us to explain on video. No dead code, unused imports, speculative abstraction or commented-out blocks.
+- Handle expected failures explicitly: a timeout, an unavailable department or an expired confirmation produces a typed result, not an exception leak.
+- **Attribution [M §7]:** code adapted from external sources gets `# Adapted from <source URL> — <one-line rationale>` and is also listed in the process log. Framework imports need no attribution. LLM assistance is disclosed in each process log.
+- Fixtures and policies are versioned (`version` field plus a changelog), so results stay reproducible.
+
+## Validation standard
+
+Acceptance criteria are written before the code they cover. A suite passes only when it is non-empty and has **zero failures, errors or skips**. A failing test is fixed at the cause, never weakened, skipped or marked `continue-on-error`.
+
+| Layer | What it must establish | Where |
+| --- | --- | --- |
+| Unit | Domain rules, precedence and tie-breakers, bundle completeness, compatibility, validator edge cases (window boundaries, exactly-at-deadline, capacity of zero), citation checks. | `tests/unit/` |
+| Contract | Every adapter returns the normalized result; schemas round-trip; old revisions stay readable. | `tests/unit/` |
+| Integration | Firestore emulator transactions: stale approval, duplicate decision ID, conflicting concurrent writes, wrong role, expired operator confirmation, atomic multi-record commit. Agent tools run against a fake model with scripted tool calls. | `tests/integration/` |
+| End-to-end | Both workflows and all three reference scenarios through real HTTP endpoints, with final Firestore state asserted, not just responses. | `tests/e2e/` |
+| Security | Authorization matrix (role × endpoint × case scope), input validation, rate limit, all three injection surfaces. | `tests/security/` |
+| Stress and concurrency | Many simultaneous approvals and reservations on contested stock: never a double-booking, exactly one commit per decision. | `tests/stress/` |
+| Smoke (deployed) | Health check, sign-in, a real Hermes tool-call round trip, a Firestore read and write, logs and metrics arriving. | `scripts/` |
+| Durability | A pending review and a committed reservation survive an instance restart and a redeploy. | `scripts/` plus evidence |
+| Evaluation | Full agent against the one-pass baseline on versioned fixtures with independent expected outcomes, with repeats for model-dependent cases. | `eval/` |
+
+Every change runs the affected tests, and every PR runs the full offline suite. Unit and integration tests run offline with fake credentials. Live checks are labelled live, and mock results are never presented as deployed evidence.
+
+## Evidence and honesty
+
+- Results, latencies, token counts, costs and pass rates are never invented, rounded optimistically or backdated. Every reported number links to the harness output, trace or log that produced it, with its date, model and fixture version.
+- Planned work uses future tense. Work is called complete only when its implementation, tests and evidence all support it. Known gaps stay visible in `STATUS.md` and the evaluation report's limitations section.
+- Evidence files (traces, eval JSON, screenshots) that support graded claims are committed under `eval/results/` or `docs/evidence/` after a secret scan. Raw logs with tokens or credentials are never committed.
+
+## Lessons carried from Assignment 3
+
+A3 scored 75/100. Its regrade notes point to these causes, and each one maps to a rule here.
+
+| A3 failure | Rule for the capstone |
+| --- | --- |
+| Too much scope and too many moving parts | Three features, one showcase path, nothing else until the showcase works deployed. |
+| A Hermes built-in command (`/review`) took over our approval handler | Approval lives only in our web app and Firestore, keyed by revision ID. A test asserts the agent cannot record approval. |
+| Expired or invalid credentials broke integrations at grading time | Check auth expiry before recording; record the video against the frozen deployment the day it is made. |
+| Behavior depended on the laptop being online | Everything in the demo runs on Cloud Run plus Firestore; nothing in the path depends on a local machine. |
+| Documentation drifted from reality and grew very large | Short docs, a single `STATUS.md` for results, no duplicated status anywhere else. |
+| Evidence was claimed but not reproducible | Every metric is regenerated by a script in `eval/` or `scripts/`. |
+
+## Decision and approval workflow
+
+- **Context sync is mandatory.** Every change, from any session (Arya's, Aditya's, or an assistant working for either), updates [CONTEXT.md](CONTEXT.md) (current state and session log) and every other Markdown file it affects, in the same commit or PR. Reviewers block PRs that skip this.
+- Before each coherent change set, the assistant states its scope in one or two lines. After it, the assistant reports the files changed, checks run with results, and any remaining risk.
+- When uncertainty affects requirements, design, contracts, cost, external access or scope, the assistant investigates within these boundaries and then **asks before acting**. If Arya is unavailable or says "use your judgment", the assistant makes the best documented call and records it under Open decisions as resolved.
+- Explicit human approval is always required for spending money, deploying, changing GCP IAM or billing, changing repository visibility or protection, contacting anyone, and submitting.
+
+## Documentation conventions
+
+- Project docs use first-person plural ("we"), plain direct language and truthful attribution. Process logs are each author's own first-person account.
+- Short introductions, descriptive headings, tables for comparisons, inline code for paths and identifiers.
+- Deliverable prose (README, slides, report, video script) follows the master's register rule: no marketing language, no "leveraged" or "utilized".
+- Requirement IDs, once created in `REQUIREMENTS.md`, are stable and never renumbered.
+
+## Open decisions
+
+| # | Question | Status |
+| --- | --- | --- |
+| D1 | Which of Arya and Aditya takes Track A and which takes Track B | Open (team names confirmed Dec 6) |
+| D2 | GitHub repository URL, visibility and branch-protection settings | URL resolved Dec 6: `Arya-Wadhwani07/campus_reuse_desk`. Visibility (currently public, see INT-03), adding Aditya, and branch protection still open |
+| D3 | GCP project ID, region, and spending budget for Cloud Run, Firestore and any paid model use | Open |
+| D4 | Primary model availability (ChatGPT Edu OAuth via Hermes, GPT-5.6 Sol) against the Claude Sonnet 5.5 fallback | Open; decide after the deployed check on Dec 7 |
+| D5 | Hermes Agent version to pin | Open; decide with D4 |
+| D6 | Python version (proposed 3.12 or later, matching what Hermes supports) | Proposed |
+| D7 | Whether to add a root `CLAUDE.md` or `AGENTS.md` pointer to this file so each teammate's AI tool loads it automatically | Proposed |
