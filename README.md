@@ -12,6 +12,7 @@ Campus Reuse Desk is a planned equipment-loan coordinator for a fictional campus
 | [agent_docs/AGENTS.md](agent_docs/AGENTS.md) | Team working agreement: scope, rules, workflow, validation standard |
 | [agent_docs/REQUIREMENTS.md](agent_docs/REQUIREMENTS.md) | Every graded requirement with ID, source, evidence, owner and status |
 | [agent_docs/CAPSTONE_PROJECT_SPEC.md](agent_docs/CAPSTONE_PROJECT_SPEC.md) | Full design specification |
+| [agent_docs/API_CONTRACT.md](agent_docs/API_CONTRACT.md) | Selected frontend/backend interface and sample responses for both showcases |
 | [agent_docs/TEAMMATE_BRIEF.md](agent_docs/TEAMMATE_BRIEF.md) | Two-page project summary |
 | [Aditya's workflow](agent_docs/Aditya_workflow.md) | Backend, Hermes, Firestore, Cloud Run, and verification checkpoints |
 | [Arya's workflow](agent_docs/Arya_workflow.md) | Interactive operations console, contract fixtures, and browser verification checkpoints |

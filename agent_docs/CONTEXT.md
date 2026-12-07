@@ -47,7 +47,7 @@ This file is the handoff between every working session, human or AI, for **Arya*
 | Arya | Frontend | Interactive operations console and browser checks. [Arya's workflow](Arya_workflow.md) |
 | Aditya | Backend | Agents, department integrations, planning, Firestore, role enforcement, APIs, Cloud Run, and backend checks. [Aditya's workflow](Aditya_workflow.md) |
 
-- **Shared:** agree on the versioned contracts and sample responses first. Verify each part separately, then integrate on the shared contract. Both teammates confirm deployed behavior, injection tests, evaluation, slides, and video.
+- **Shared:** use the selected [API contract and fixture responses](API_CONTRACT.md). Verify each part separately, then integrate on that contract. Both teammates confirm deployed behavior, injection tests, evaluation, slides, and video.
 - **Individual:** each person writes and submits their own `process_logs/<name>/PROCESS_LOG.md` (200–300 words).
 
 ## Current state
@@ -65,17 +65,17 @@ _Last updated: 2026-12-06 by Aditya and Codex._
 - Tightened standards in AGENTS.md: checkpoint commits with Conventional Commits, typing/mypy, settings module, structured logging, pre-commit hooks. Added root `CLAUDE.md` and `AGENTS.md` pointers (D7 resolved).
 - Aditya cloned the repository and verified a local `aditya` branch tracking `origin/aditya`. The shared planning update was prepared on his local `main` by request.
 - Addressed the documentation audit: server-scoped recovery reads, app-owned commits with aggregate validation, evidence and timing requirements for the console, model constraints, and two showcase fixtures. Added both personal workflows.
+- Finalized the console stack and API v1. Added the versioned sample exchanges for both showcases so Arya can start independently.
 
 **Not done yet**
 - Repository set up (Dec 6): remote `main`, `arya`, and `aditya` branches exist. Protection and merge settings are recorded in the session log. The last available Arya handoff records a collaborator invitation; acceptance and write access still need confirmation.
-- Frontend rendering choice and shared API payloads are pending. FastAPI, Jinja, and HTMX remain the proposed console setup.
 - Application code, CI, deployment, and runtime evidence are pending.
 
 **Next tasks, in order**
 1. Both: confirm repository collaborator and submission access, and share the planning update through the protected-branch workflow.
-2. Both: agree on the initial shared contracts, sample payloads for both showcases, and frontend rendering approach.
-3. Aditya: after confirming the GCP project, region, budget, and deployment approval, set up Path 1. Verify the deployed Hermes tool call, model usage, and auth recovery.
-4. Each teammate follows their workflow on their personal branch. Arya can work from the agreed fixture payloads while Aditya builds the live endpoints. Integrate after both tracks pass their independent checks, then run both showcases against the deployed application.
+2. Arya: follow the frontend workflow on `arya`. Start the fixture app using API v1 sample responses.
+3. Aditya: work on `aditya`. After confirming the GCP project, region, budget, and deployment approval, set up Path 1 and verify the deployed Hermes tool call, model usage, and auth recovery. Implement the matching live interface.
+4. Integrate after both tracks pass their independent checks. Then run both showcases against the deployed application.
 
 ## Key decisions
 
@@ -90,10 +90,11 @@ _Last updated: 2026-12-06 by Aditya and Codex._
 | 2026-12-06 | Build the role-scoped case workspace first. Use it for the new-loan and coordinated-recovery showcases. | REQUIREMENTS.md §23, AGENTS.md |
 | 2026-12-06 | Assistants commit at every meaningful checkpoint on their working branch, using Conventional Commits. | AGENTS.md → Version-control workflow |
 | 2026-12-06 | Aditya owns backend and Arya owns frontend. Edu OAuth is primary, and Claude is the paid fallback. | Personal workflows, REQUIREMENTS.md Q-01 |
+| 2026-12-06 | Use FastAPI, Jinja2, HTMX, plain CSS, and a small browser script. Build the frontend and backend against API v1 with two fixture exchanges. | API_CONTRACT.md, Arya_workflow.md, REQUIREMENTS.md Q-06 |
 
 ## Open decisions
 
-The source of truth is [AGENTS.md → Open decisions](AGENTS.md#open-decisions) and [REQUIREMENTS.md → Open questions](REQUIREMENTS.md#open-questions-and-source-conflicts). Priority items are shared contracts, collaborator access, course guidance on public source, cloud budget and approval, frontend rendering, and the model and Hermes build verified by the deployed check.
+The source of truth is [AGENTS.md → Open decisions](AGENTS.md#open-decisions) and [REQUIREMENTS.md → Open questions](REQUIREMENTS.md#open-questions-and-source-conflicts). Priority items are collaborator access, course guidance on public source, cloud project and budget, and the model and Hermes build verified by the deployed check.
 
 ## Session log
 
@@ -107,3 +108,4 @@ Append one line per session, newest last. Say who, what changed, and what is lef
 | 2026-12-06 | Arya + Claude Code | Pushed `main` publicly; renamed the working branch to the long-lived personal branch `arya` and pushed it; switched the branch convention in AGENTS.md to personal branches. Coding paused until Aditya is set up. | Aditya onboarding, branch protection, D8, PR from `arya` to `main`. |
 | 2026-12-06 | Arya + Claude Code | Added the PR template; switched to merge-commit-only merges; opened and merged the first PR (`arya` → `main`); enabled branch protection on `main`; created the `aditya` branch. | Aditya's collaborator invite; CI check to require once CI exists; D1, D8. |
 | 2026-12-06 | Aditya + Codex | Completed the audit follow-up on local `main`. Set ownership and model choices, clarified permission and transaction requirements, added two demo cases and both personal workflows. | Shared contract sign-off, collaborator access, cloud setup, and implementation. |
+| 2026-12-06 | Aditya + Codex | Selected the frontend stack, fixed the v1 API and browser boundaries, and wrote two versioned fixture exchanges and independent setup steps. | Publish the planning changes, then start console work and Cloud Run setup on the personal branches. |

@@ -1,17 +1,29 @@
 # Arya’s frontend workflow
 
-**Working branch:** `arya` after the shared planning update is available. Own the interactive operations console, requester and reviewer pages, department operator queue, staff demo controls, and browser verification. Aditya owns the API, authentication and authorization, workflows, and durable state. Both teammates agree on the contracts and integrate after independently verifying their parts. Use the [project specification](CAPSTONE_PROJECT_SPEC.md), [requirements UI-01 to UI-14](REQUIREMENTS.md#23-operations-console-front-end--major-requirement), and [Assignment 4 master](reference_docs/Assignment_4_Description.pdf).
+**Working branch:** `arya` after the planning update reaches GitHub. Own the interactive operations console, requester and reviewer pages, department operator queue, staff demo controls, and browser verification. Aditya owns the API, authentication and authorization, workflows, and durable state. Build against the [selected API contract](API_CONTRACT.md) and its sample responses. Integrate after each track passes its independent checks. Use the [project specification](CAPSTONE_PROJECT_SPEC.md), [requirements UI-01 to UI-14](REQUIREMENTS.md#23-operations-console-front-end--major-requirement), and [Assignment 4 master](reference_docs/Assignment_4_Description.pdf).
 
 Build one live case workspace first. The viewer should be able to follow the request, evidence, plan, conflict, revision, decision, and resulting loan from the same screen. Use the API as the source of statuses, permissions, timing, and outcomes.
 
-## 1. Agree on the contract and prepare independent development
+## 1. Set up the selected stack and fixture app
 
-Review the API and sample JSON with Aditya before the two tracks diverge. Confirm the proposed server-rendered approach with the team. Translate access roles, case states, revision IDs, cursor or case version, action payloads, and typed outcomes into a screen and interaction list.
+Use **Python 3.12, a FastAPI router, Jinja2 3.1 templates, HTMX 2.0.11, plain CSS, and a small amount of vanilla JavaScript**. Use **pytest and Playwright for Python with Chromium** for browser checks. This lets us deploy HTML, static assets, and JSON routes in one FastAPI application on the Cloud Run Instance. HTMX can refresh a case timeline or submit a review without reloading the whole page. [FastAPI templates](https://fastapi.tiangolo.com/advanced/templates/) · [HTMX polling](https://htmx.org/docs/#polling) · [Playwright Python tests](https://playwright.dev/python/docs/test-runners)
 
-- Build against the agreed sample payloads using a clearly labeled development fixture adapter. Include success, pending operator, changed revision, rejected, stale, escalated, expired, unauthorized, empty, and unavailable cases.
-- Decide which fields each role sees. Staff and reviewers see only cases permitted by the server. An Engineering operator acts on assigned department requests. A requester sees their own request, relevant updates, and final loan.
+- Work in `src/campus_reuse_desk/console/`. Put HTML routes in `routes.py`, the console provider interface in `gateway.py`, pages and partials in `templates/`, CSS and the small script in `static/`, and the standalone fixture app in `dev_app.py`. The provider follows the route and data shapes in the contract. Serve the pinned HTMX release locally under `static/vendor/` with its license. Keep browser tests under `tests/e2e/console/`.
+- Implement the fixture provider first. Use [new-loan samples](../fixtures/contracts/v1/new_loan.json) and [recovery samples](../fixtures/contracts/v1/coordinated_recovery.json). Use `exchanges` to drive each walkthrough and `alternatives` for error and alternate states. Show a visible **Development fixture** label. The fixture app uses fake identities locally. The live app supplies the role-scoped service provider to the same HTML routes.
+- Provide pages at `/console/cases`, `/console/cases/new`, `/console/cases/{case_id}`, and `/console/operator`. Serve the timeline as an HTML partial at `/console/cases/{case_id}/timeline`. Forms post to the HTML routes, which call the same application service behind the JSON endpoints. The browser renders the server's allowed actions and outcomes.
+- Use a two-second HTMX poll while a case is active. Update the timeline partial by cursor, preserve focus and open panels, and keep review forms stable while the user is interacting. Stop polling when the case reaches a terminal state. Refresh visible case state after an action and on reconnect.
 
-**Check:** Both teammates can point each action to an agreed request and response example. Fixtures validate against the contracts. The console can render a complete allocation and recovery case while the live API is still being built.
+After creating `dev_app.py`, run this from the repository root in the VS Code terminal to start the independent fixture app:
+
+```powershell
+$env:UV_CACHE_DIR = "$PWD\.cache\uv"
+$env:UV_PYTHON_INSTALL_DIR = "$PWD\.cache\python"
+uv run --no-project --python 3.12 --with fastapi --with uvicorn --with "jinja2>=3.1,<3.2" --with python-multipart uvicorn campus_reuse_desk.console.dev_app:app --app-dir src --reload
+```
+
+Once the shared `pyproject.toml` and lockfile exist, use `uv sync --group dev` and run the app with the locked dependencies. Set `PLAYWRIGHT_BROWSERS_PATH` to `$PWD\.cache\playwright`, run `uv run playwright install chromium`, then run `uv run pytest tests/e2e/console --browser chromium`.
+
+**Check:** The local app opens at `http://127.0.0.1:8000/console/cases`. It renders both sample cases, lets you switch between fixture roles, and loads HTMX and CSS from local assets. Each action has an exact request and response example.
 
 ## 2. Build the case workspace and requester flow
 
@@ -57,6 +69,6 @@ Once both paths are usable, finish the deeper inventory, audit, and browser test
 
 ## 6. Integrate and record the real workflows
 
-Swap the frontend fixture source for Aditya’s live API. Check each action and timeline update against real endpoint responses and persisted state. Reconcile contract changes with Aditya. Run both cases on the deployed Cloud Run Instance and capture the evidence needed for the video and report.
+Mount the console router in Aditya’s FastAPI app with the live service provider. Check each action and timeline update against real responses and persisted state. Update the contract and samples if integration reveals a required interface change. Run both cases on the deployed Cloud Run Instance and capture the evidence needed for the video and report.
 
 **Check:** Both deployed showcases show the intended follow-up retrieval, plan change, and human decision. The recovery flow confirms the operator through the real app queue. The console shows the loan only after the real Firestore commit and shows the same case after restart. Aim for roughly three minutes on allocation, four on recovery, and the remaining time on architecture, monitoring, and verified results. Keep the final MP4 within 5–10 minutes.

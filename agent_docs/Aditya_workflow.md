@@ -2,17 +2,17 @@
 
 **Working branch:** `aditya` after the shared planning update is available. Own Cloud Run, Firestore, authentication and role checks, the application API, Hermes, policy retrieval, department adapters, itinerary validation, reservation execution, and backend verification. Arya owns the browser console. Use the [project specification](CAPSTONE_PROJECT_SPEC.md), [requirements](REQUIREMENTS.md), and [Assignment 4 master](reference_docs/Assignment_4_Description.pdf) as the acceptance references.
 
-Work through the checkpoints in order. Record the command or run ID, result, and any open issue in [CONTEXT.md](CONTEXT.md) and later in `STATUS.md`. Share the contract and sample payloads before starting independent development. Use role-checked test or demo environments for reset and contention controls.
+Work through the checkpoints in order. Record the command or run ID, result, and any open issue in [CONTEXT.md](CONTEXT.md) and later in `STATUS.md`. Arya can start from the published contract and sample payloads while you set up the cloud deployment and build the backend. Use role-checked test or demo environments for reset and contention controls.
 
-## 1. Freeze the backend and frontend contract together
+## 1. Use the defined API contract
 
-Agree on the first version of the case, loan request, itinerary, evidence, plan revision, conflict, operator confirmation, reviewer decision, and commit receipt contracts. Start with the examples under [Shared API, read scope, and commit contract](CAPSTONE_PROJECT_SPEC.md#shared-api-read-scope-and-commit-contract). Define the authorized actor, action, request payload, state transition, error response, and expected durable effect for each endpoint.
+Use [API_CONTRACT.md](API_CONTRACT.md) as the implementation reference. The feature work in phases 3–5 includes the v1 FastAPI routes and Pydantic 2 models. Put schema types in `src/campus_reuse_desk/contracts/` and JSON routes in `src/campus_reuse_desk/web/api/`. Keep authorization and workflow rules in the application service used by both the JSON router and the console router.
 
-- Agree on the read operations for the case summary, timeline, citations, inventory, and operator queue. Provide a timeline cursor or case version so updates can resume after reconnect.
-- Agree on the action operations for request submission, review approval and rejection, operator confirmation and decline, and authorized demo events. Put the case and exact revision or operator request ID in write contracts. Give approved commits a stable decision ID.
-- Provide example payloads for pending, ready, stale, revised, rejected, committed, escalated, unauthorized, unavailable, and empty views. Use fictional account identities and scrubbed traces.
+- Build the case and case-list reads, the timeline cursor, citations, inventory, loans, and operator queue to match the frozen response envelopes.
+- Bind reviewer and operator writes to the exact revision or request. Validate permissions and state using current durable data. Return the listed status codes and typed errors.
+- Translate the checked-in [new-loan samples](../fixtures/contracts/v1/new_loan.json) and [recovery samples](../fixtures/contracts/v1/coordinated_recovery.json) into route and contract tests during implementation.
 
-**Check:** Both teammates review the same versioned sample JSON and can explain the allowed transitions for both showcases. Each example validates against the shared schema. Arya can render the examples without a running Hermes instance.
+**Check:** Both examples are available for Arya before backend setup. During implementation, validate their payloads with Pydantic and test that the application returns the same required fields, status codes, and outcome transitions.
 
 ## 2. Prove the Cloud Run and provider path
 

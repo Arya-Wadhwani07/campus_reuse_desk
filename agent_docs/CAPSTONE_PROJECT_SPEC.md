@@ -68,11 +68,11 @@ Use versioned synthetic rules for eligibility, acceptable substitutions, priorit
 
 ### Shared API, read scope, and commit contract
 
-Agree on the versioned payloads and sample JSON before the two tracks diverge. Aditya owns API behavior and server validation. Arya owns browser interaction and renders server-returned states. Both sign off on shared contracts and changes to them.
+Use the selected [API v1 contract and sample JSON](API_CONTRACT.md). Aditya owns the FastAPI JSON routes and application service. Arya owns a FastAPI router that serves Jinja2 pages and HTMX fragments with local CSS and JavaScript. Both routers will use the same authenticated application service in one deployment. During frontend development, Arya can render the supplied fixtures through the console's development provider.
 
 | Contract | Fields and behavior to agree on |
 |---|---|
-| Case view and timeline | Case and run IDs, case type, authorized role actions, progress state, event sequence and timestamp, actor, evidence and revision IDs, safe summaries, and the current visible loan state. Provide a cursor or version for case polling and reconnect. Events expose decisions and tool observations suitable for their audience. |
+| Case view and timeline | Case and run IDs, case type, authorized role actions, progress state, event sequence and timestamp, actor, evidence and revision IDs, safe summaries, and the current visible loan state. Use the sequence cursor for case polling and reconnect. Events expose decisions and tool observations suitable for their audience. |
 | Plan and evidence | Immutable revision, affected reservation IDs, resource quantities and loan windows, pickup stops and capacity, observed record and policy versions, validation results, unresolved lines, and cited document ID, section, and version. Keep itinerary inputs authoritative on the server. |
 | Department result and operator decision | Department, site, asset or slot, availability, source version, normalized request status, and confirmation ID. Operator decisions bind to the exact asset and pickup window, have an expiry, and are viewable only through approved projections. |
 | Review and commit | Exact revision ID, reviewer decision, stable decision ID, and a typed result such as committed, rejected, stale, or unauthorized. Conflicts identify affected lines and the current facts allowed by that viewer's scope. A rejected or stale revision remains inspectable, and a changed plan is submitted as a new revision. |
@@ -98,7 +98,7 @@ Both showcases use the deployed application and actual role-checked endpoints. C
 
 ## Two-person split
 
-Aditya owns the backend, from Cloud Run, Firestore, auth, and APIs through policies, department adapters, the Hermes agent, and workflow execution. Arya owns the interactive operations console, all browser views, and browser verification. Agree on shared contracts and fixture JSON first, then develop separately on `aditya` and `arya` before integration. Both verify the two deployed showcases and prepare grading evidence. Each teammate keeps their own process log. [Aditya's workflow](Aditya_workflow.md) · [Arya's workflow](Arya_workflow.md)
+Aditya owns the backend, from Cloud Run, Firestore, auth, and APIs through policies, department adapters, the Hermes agent, and workflow execution. Arya owns the interactive operations console, all browser views, and browser verification. Both start from the finalized API contract and fixture JSON, develop separately on `aditya` and `arya`, and then integrate. Both verify the two deployed showcases and prepare grading evidence. Each teammate keeps their own process log. [Aditya's workflow](Aditya_workflow.md) · [Arya's workflow](Arya_workflow.md)
 
 ## Submission evidence checklist
 

@@ -47,7 +47,7 @@ The deadline is **Thursday, Dec 10, 2026, 11:59 PM** (America/Los_Angeles). Work
 
 | Day | Target by end of day |
 | --- | --- |
-| Sun Dec 6 | Agree on shared contracts and sample payloads. Confirm collaborator access, front-end stack, and cloud budget. Start the Cloud Run and Edu OAuth preflight once authorized. |
+| Sun Dec 6 | Publish the finalized API and showcase samples. Confirm collaborator access and cloud budget. Start Cloud Run and Edu OAuth preflight once authorized. |
 | Mon Dec 7 | **Aditya:** verify deployed model tool call, then build the core backend, Hermes, and durable workflow. **Arya:** build and verify the case console, requester, reviewer, and operator flows against contract fixtures. |
 | Tue Dec 8 | Integrate and run both showcases on the deployed app. Record three real injection tests and restart and redeploy checks. |
 | Wed Dec 9 | Evaluation harness runs (full agent against one-pass baseline, with repeats). Evaluation report, slides (10 or more), README with Capability-to-Code Map. **Code freeze at 8 PM.** |
@@ -82,6 +82,7 @@ campus_reuse_desk/
 │   ├── TEAMMATE_BRIEF.md
 │   ├── Aditya_workflow.md     # backend and Cloud Run checkpoints
 │   ├── Arya_workflow.md       # console development and browser checks
+│   ├── API_CONTRACT.md        # v1 interface and showcase samples
 │   ├── CONTEXT.md            # live handoff: current state, next tasks, session log (read first)
 │   ├── REQUIREMENTS.md       # traceable requirement IDs → code → test → evidence
 │   ├── STATUS.md             # current verified results; other docs link here
@@ -98,7 +99,7 @@ campus_reuse_desk/
 └── .github/workflows/        # CI
 ```
 
-Planned package layout, to be confirmed while we fix the shared contracts:
+Planned package layout:
 
 | Module | Owner | Responsibility |
 | --- | --- | --- |
@@ -110,7 +111,8 @@ Planned package layout, to be confirmed while we fix the shared contracts:
 | `agent/` | Aditya | Narrow Hermes plugin, tool definitions, validation, and call bounds. |
 | `workflow/` | Aditya | Firestore store, immutable revisions, review pause and resume, transactional commit with idempotent decision IDs, and audit events. |
 | `security/` | Aditya | Authentication, role and case scope, rate limiting, and server validation. |
-| `web/` | Aditya and Arya | Aditya owns FastAPI routes, authentication, and payloads. Arya owns the operations console and browser verification (UI-01..UI-14). Agree on the file boundary before development. |
+| `web/api/` | Aditya | FastAPI JSON routes, request identity, and v1 payloads. |
+| `console/` | Arya | HTML routes, Jinja2 templates, locally served HTMX and CSS, and browser verification (UI-01..UI-14). |
 | `observability/` | Aditya | Structured logs with case and run IDs, latency and failure metrics, and blocked or stale approvals. |
 
 Empty folders hold a `.gitkeep` until real files arrive.
@@ -174,7 +176,7 @@ These are non-negotiable unless both teammates agree and the spec is updated.
 
 - **Aditya:** backend, including domain fixtures, policies, Hermes and adapters, API and auth, Firestore workflow, Cloud Run, and backend tests. Follow [Aditya's workflow](Aditya_workflow.md).
 - **Arya:** interactive operations console, including requester, reviewer, operator and staff views, timeline and evidence panels, and browser tests. Follow [Arya's workflow](Arya_workflow.md).
-- **Together:** agree on contracts and sample payloads first. Develop separately on the personal branches, then integrate after each track passes its checks. Verify both showcases, injection tests, evaluation, slides, and video together.
+- **Shared baseline:** use [API v1 and its checked-in examples](API_CONTRACT.md). Develop separately on the personal branches, then integrate after each track passes its checks. Verify both showcases, injection tests, evaluation, slides, and video together.
 
 `contracts/` defines the interface between tracks. Both teammates sign off on contract changes. The author records their sign-off and the other teammate reviews the PR. Update the contract tests and sample payloads in the same PR.
 
@@ -267,6 +269,6 @@ A3 scored 75/100. Its regrade notes point to these causes, and each one maps to 
 | D3 | GCP project ID, region, and spending budget for Cloud Run, Firestore and any paid model use | Open |
 | D4 | Model setup | Resolved. Edu OAuth is primary and Claude Sonnet 5.5 through Anthropic is the paid fallback. Pin the model after the deployed check. |
 | D5 | Hermes Agent version to pin | Open; decide with D4 |
-| D6 | Python version (proposed 3.12 or later, matching what Hermes supports) | Proposed |
+| D6 | Python version for the FastAPI application and console | Resolved. Python 3.12. Pin the Hermes build after the deployed check. |
 | D7 | Whether to add a root `CLAUDE.md` or `AGENTS.md` pointer to this file so each teammate's AI tool loads it automatically | Resolved Dec 6: both added as pointers, so the standards are followed in every session |
-| D8 | Front-end stack for the operations console | Proposed: FastAPI + Jinja templates + HTMX (Python only, one deployable). See REQUIREMENTS Q-06 |
+| D8 | Frontend stack and API boundary | Resolved. FastAPI, Jinja2 3.1, HTMX 2.0.11, plain CSS and minimal JavaScript, with pytest and Playwright Chromium. See [Arya's workflow](Arya_workflow.md) and [API contract](API_CONTRACT.md). |

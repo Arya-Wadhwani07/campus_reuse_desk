@@ -1,0 +1,985 @@
+{
+  "contract_version": 1,
+  "fixture_version": "new-loan-v1",
+  "showcase": "New equipment loan",
+  "exchanges": [
+    {
+      "label": "Get current operator identity",
+      "role": "operator",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/session"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "actor_id": "engineering-operator",
+          "display_name": "Engineering AV Operator",
+          "roles": [
+            "operator"
+          ],
+          "allowed_demo_actions": []
+        }
+      }
+    },
+    {
+      "label": "Get current staff identity",
+      "role": "staff",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/session"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "actor_id": "demo-staff",
+          "display_name": "Demo Staff",
+          "roles": [
+            "staff"
+          ],
+          "allowed_demo_actions": [
+            "reset_fixture",
+            "close_north_hall"
+          ]
+        }
+      }
+    },
+    {
+      "label": "Get current reviewer identity",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/session"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "actor_id": "case-reviewer",
+          "display_name": "Case Reviewer",
+          "roles": [
+            "reviewer"
+          ],
+          "allowed_demo_actions": []
+        }
+      }
+    },
+    {
+      "label": "Load the named showcase fixture",
+      "role": "staff",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/demo/actions",
+        "body": {
+          "action": "reset_fixture",
+          "fixture_version": "new-loan-v1"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "action": "reset_fixture",
+          "fixture_version": "new-loan-v1"
+        }
+      }
+    },
+    {
+      "label": "Get requester identity",
+      "role": "requester",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/session"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "actor_id": "requester-robotics",
+          "display_name": "Robotics Club",
+          "roles": [
+            "requester"
+          ],
+          "allowed_demo_actions": []
+        }
+      }
+    },
+    {
+      "label": "Submit a new loan request",
+      "role": "requester",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/loan-requests",
+        "body": {
+          "title": "Robotics Club open house",
+          "venue_id": "venue-student-center",
+          "setup_deadline": "2026-12-09T11:00:00-08:00",
+          "loan_start": "2026-12-09T09:00:00-08:00",
+          "loan_end": "2026-12-09T16:00:00-08:00",
+          "items": [
+            {
+              "category": "tables",
+              "quantity": 4,
+              "requirements": [
+                "standard_or_compact"
+              ]
+            },
+            {
+              "category": "presentation_kit",
+              "quantity": 1,
+              "requirements": [
+                "hdmi"
+              ]
+            }
+          ],
+          "allow_substitutions": true,
+          "allow_partial": false,
+          "pickup_preferences": [
+            "morning_pickup"
+          ]
+        }
+      },
+      "response": {
+        "status": 202,
+        "body": {
+          "case_id": "case-loan-01",
+          "state": "planning"
+        }
+      }
+    },
+    {
+      "label": "See request progress",
+      "role": "requester",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-loan-01"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-loan-01",
+          "kind": "allocation",
+          "title": "Robotics Club open house",
+          "state": "planning",
+          "current_revision_id": null,
+          "previous_revision_id": null,
+          "affected_reservation_ids": [],
+          "next_action": "Check policy and equipment",
+          "allowed_actions": []
+        }
+      }
+    },
+    {
+      "label": "Show initial retrieval and draft",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-loan-01/events?after=0"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-loan-01",
+          "events": [
+            {
+              "event_id": "case-loan-01-event-1",
+              "seq": 1,
+              "occurred_at": "2026-12-09T07:01:00-08:00",
+              "run_id": "run-case-loan-01",
+              "actor": "requester",
+              "kind": "request_submitted",
+              "summary": "Robotics Club's request was queued.",
+              "data": {
+                "case_id": "case-loan-01"
+              }
+            },
+            {
+              "event_id": "case-loan-01-event-2",
+              "seq": 2,
+              "occurred_at": "2026-12-09T07:02:00-08:00",
+              "run_id": "run-case-loan-01",
+              "actor": "hermes",
+              "kind": "retrieval_completed",
+              "summary": "Found general eligibility. The Facilities cart rule is still missing.",
+              "data": {
+                "query": "campus loan eligibility for a club event",
+                "evidence_ids": [
+                  "ev-elig"
+                ],
+                "missing_rule": "Facilities cart release"
+              }
+            },
+            {
+              "event_id": "case-loan-01-event-3",
+              "seq": 3,
+              "occurred_at": "2026-12-09T07:03:00-08:00",
+              "run_id": "run-case-loan-01",
+              "actor": "hermes",
+              "kind": "retrieval_completed",
+              "summary": "Retrieved the cart-first rule for Athletics Annex.",
+              "data": {
+                "query": "Facilities Athletics Annex loading cart release before loading",
+                "evidence_ids": [
+                  "ev-fac-cart"
+                ],
+                "missing_rule": null
+              }
+            },
+            {
+              "event_id": "case-loan-01-event-4",
+              "seq": 4,
+              "occurred_at": "2026-12-09T07:04:00-08:00",
+              "run_id": "run-case-loan-01",
+              "actor": "hermes",
+              "kind": "plan_drafted",
+              "summary": "Draft uses the cart and the 9:15 a.m. loading slot.",
+              "data": {
+                "revision_id": "loan-r1",
+                "previous_revision_id": null
+              }
+            }
+          ],
+          "next_after": 4
+        }
+      }
+    },
+    {
+      "label": "Open Facilities citation",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-loan-01/evidence/ev-fac-cart"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "evidence_id": "ev-fac-cart",
+          "document_id": "facilities-loading-policy",
+          "section": "Cart release",
+          "version": "1",
+          "title": "Athletics Annex cart release",
+          "text": "Collect the assigned cart before loading furniture at Athletics Annex."
+        }
+      }
+    },
+    {
+      "label": "Inspect the first draft",
+      "role": "staff",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-loan-01/revisions/loan-r1"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-loan-01",
+          "revision_id": "loan-r1",
+          "previous_revision_id": null,
+          "state": "draft",
+          "assumptions": [
+            "Annex loading slot at 9:15 a.m. is available."
+          ],
+          "plans": [
+            {
+              "event_id": "event-club",
+              "reservation_id": null,
+              "setup_deadline": "2026-12-09T11:00:00-08:00",
+              "ready_at": "2026-12-09T10:40:00-08:00",
+              "setup_minutes": 10,
+              "stops": [
+                {
+                  "stop_id": "s-cart",
+                  "site": "Operations Dock",
+                  "resource_ids": [
+                    "cart-01"
+                  ],
+                  "slot_id": "dock-0900",
+                  "window_start": "2026-12-09T09:00:00-08:00",
+                  "window_end": "2026-12-09T09:05:00-08:00",
+                  "handoff_minutes": 5,
+                  "travel_from_previous_minutes": 0,
+                  "depends_on": []
+                },
+                {
+                  "stop_id": "s-tables",
+                  "site": "Athletics Annex",
+                  "resource_ids": [
+                    "table-standard-pool"
+                  ],
+                  "slot_id": "annex-0915",
+                  "window_start": "2026-12-09T09:15:00-08:00",
+                  "window_end": "2026-12-09T09:23:00-08:00",
+                  "handoff_minutes": 8,
+                  "travel_from_previous_minutes": 10,
+                  "depends_on": [
+                    "s-cart"
+                  ]
+                },
+                {
+                  "stop_id": "s-av",
+                  "site": "Library Media Desk",
+                  "resource_ids": [
+                    "projector-hdmi-01",
+                    "screen-01",
+                    "hdmi-cable-01"
+                  ],
+                  "slot_id": "media-1010",
+                  "window_start": "2026-12-09T10:10:00-08:00",
+                  "window_end": "2026-12-09T10:15:00-08:00",
+                  "handoff_minutes": 5,
+                  "travel_from_previous_minutes": 15,
+                  "depends_on": [
+                    "s-tables"
+                  ]
+                }
+              ],
+              "venue_id": "venue-student-center",
+              "travel_to_venue_minutes": 15,
+              "allocations": [
+                {
+                  "resource_id": "cart-01",
+                  "label": "Cart",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "table-standard-pool",
+                  "label": "Standard tables",
+                  "quantity": 4,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "projector-hdmi-01",
+                  "label": "HDMI projector",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "screen-01",
+                  "label": "Projection screen",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "hdmi-cable-01",
+                  "label": "HDMI cable",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                }
+              ],
+              "loan_start": "2026-12-09T09:00:00-08:00",
+              "loan_end": "2026-12-09T16:00:00-08:00"
+            }
+          ],
+          "citations": [
+            {
+              "evidence_id": "ev-elig",
+              "document_id": "campus-loan-policy",
+              "section": "Eligibility",
+              "version": "1"
+            },
+            {
+              "evidence_id": "ev-fac-cart",
+              "document_id": "facilities-loading-policy",
+              "section": "Cart release",
+              "version": "1"
+            }
+          ],
+          "unresolved": []
+        }
+      }
+    },
+    {
+      "label": "Show the staff contention action at its checkpoint",
+      "role": "staff",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-loan-01"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-loan-01",
+          "kind": "allocation",
+          "title": "Robotics Club open house",
+          "state": "planning",
+          "current_revision_id": "loan-r1",
+          "previous_revision_id": null,
+          "affected_reservation_ids": [],
+          "next_action": "Place the competing loading-slot booking.",
+          "allowed_actions": [
+            "take_loading_slot"
+          ]
+        }
+      }
+    },
+    {
+      "label": "Fill the early loading slot",
+      "role": "staff",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/demo/actions",
+        "body": {
+          "action": "take_loading_slot",
+          "fixture_version": "new-loan-v1",
+          "case_id": "case-loan-01"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "action": "take_loading_slot",
+          "fixture_version": "new-loan-v1",
+          "case_id": "case-loan-01",
+          "booking_id": "booking-loading-slot"
+        }
+      }
+    },
+    {
+      "label": "Show validation conflict and new revision",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-loan-01/events?after=4"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-loan-01",
+          "events": [
+            {
+              "event_id": "case-loan-01-event-5",
+              "seq": 5,
+              "occurred_at": "2026-12-09T07:05:00-08:00",
+              "run_id": "run-case-loan-01",
+              "actor": "app",
+              "kind": "validation_conflict",
+              "summary": "The 9:15 a.m. loading slot is now full.",
+              "data": {
+                "revision_id": "loan-r1",
+                "code": "PICKUP_SLOT_FULL",
+                "resource_ids": [
+                  "annex-0915"
+                ],
+                "observed": "The competing booking used the remaining loading capacity."
+              }
+            },
+            {
+              "event_id": "case-loan-01-event-6",
+              "seq": 6,
+              "occurred_at": "2026-12-09T07:06:00-08:00",
+              "run_id": "run-case-loan-01",
+              "actor": "hermes",
+              "kind": "tool_completed",
+              "summary": "The 9:40 a.m. route is feasible.",
+              "data": {
+                "tool": "validate_itinerary",
+                "result": "Ready at 10:40 a.m. for the 11:00 a.m. deadline.",
+                "duration_ms": 65,
+                "outcome": "completed"
+              }
+            },
+            {
+              "event_id": "case-loan-01-event-7",
+              "seq": 7,
+              "occurred_at": "2026-12-09T07:07:00-08:00",
+              "run_id": "run-case-loan-01",
+              "actor": "hermes",
+              "kind": "proposal_ready",
+              "summary": "Revised pickup at 9:40 a.m. is ready for review.",
+              "data": {
+                "revision_id": "loan-r2",
+                "previous_revision_id": "loan-r1"
+              }
+            },
+            {
+              "event_id": "case-loan-01-event-8",
+              "seq": 8,
+              "occurred_at": "2026-12-09T07:07:00-08:00",
+              "run_id": "run-case-loan-01",
+              "actor": "hermes",
+              "kind": "model_turn_completed",
+              "summary": "Measured model usage for the replan.",
+              "data": {
+                "input_tokens": 900,
+                "output_tokens": 140,
+                "session_input_tokens": 1720,
+                "session_output_tokens": 346
+              }
+            }
+          ],
+          "next_after": 8
+        }
+      }
+    },
+    {
+      "label": "List assigned reviews",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases?state=awaiting_review"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "cases": [
+            {
+              "case_id": "case-loan-01",
+              "kind": "allocation",
+              "title": "Robotics Club open house",
+              "state": "awaiting_review",
+              "current_revision_id": "loan-r2",
+              "previous_revision_id": "loan-r1",
+              "affected_reservation_ids": [],
+              "next_action": "Review the revised itinerary",
+              "allowed_actions": [
+                "approve",
+                "reject"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "Open eligibility citation",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-loan-01/evidence/ev-elig"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "evidence_id": "ev-elig",
+          "document_id": "campus-loan-policy",
+          "section": "Eligibility",
+          "version": "1",
+          "title": "Eligibility",
+          "text": "Registered campus clubs may borrow equipment for approved campus events."
+        }
+      }
+    },
+    {
+      "label": "Show actions for the new revision",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-loan-01"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-loan-01",
+          "kind": "allocation",
+          "title": "Robotics Club open house",
+          "state": "awaiting_review",
+          "current_revision_id": "loan-r2",
+          "previous_revision_id": "loan-r1",
+          "affected_reservation_ids": [],
+          "next_action": "Review the revised itinerary",
+          "allowed_actions": [
+            "approve",
+            "reject"
+          ]
+        }
+      }
+    },
+    {
+      "label": "Inspect the new loading slot",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-loan-01/revisions/loan-r2"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-loan-01",
+          "revision_id": "loan-r2",
+          "previous_revision_id": "loan-r1",
+          "state": "ready_for_review",
+          "assumptions": [
+            "Annex loading at 9:40 a.m. leaves time for the Library stop and setup."
+          ],
+          "plans": [
+            {
+              "event_id": "event-club",
+              "reservation_id": null,
+              "setup_deadline": "2026-12-09T11:00:00-08:00",
+              "ready_at": "2026-12-09T10:40:00-08:00",
+              "setup_minutes": 10,
+              "stops": [
+                {
+                  "stop_id": "s-cart",
+                  "site": "Operations Dock",
+                  "resource_ids": [
+                    "cart-01"
+                  ],
+                  "slot_id": "dock-0900",
+                  "window_start": "2026-12-09T09:00:00-08:00",
+                  "window_end": "2026-12-09T09:05:00-08:00",
+                  "handoff_minutes": 5,
+                  "travel_from_previous_minutes": 0,
+                  "depends_on": []
+                },
+                {
+                  "stop_id": "s-tables",
+                  "site": "Athletics Annex",
+                  "resource_ids": [
+                    "table-standard-pool"
+                  ],
+                  "slot_id": "annex-0940",
+                  "window_start": "2026-12-09T09:40:00-08:00",
+                  "window_end": "2026-12-09T09:48:00-08:00",
+                  "handoff_minutes": 8,
+                  "travel_from_previous_minutes": 10,
+                  "depends_on": [
+                    "s-cart"
+                  ]
+                },
+                {
+                  "stop_id": "s-av",
+                  "site": "Library Media Desk",
+                  "resource_ids": [
+                    "projector-hdmi-01",
+                    "screen-01",
+                    "hdmi-cable-01"
+                  ],
+                  "slot_id": "media-1010",
+                  "window_start": "2026-12-09T10:10:00-08:00",
+                  "window_end": "2026-12-09T10:15:00-08:00",
+                  "handoff_minutes": 5,
+                  "travel_from_previous_minutes": 15,
+                  "depends_on": [
+                    "s-tables"
+                  ]
+                }
+              ],
+              "venue_id": "venue-student-center",
+              "travel_to_venue_minutes": 15,
+              "allocations": [
+                {
+                  "resource_id": "cart-01",
+                  "label": "Cart",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "table-standard-pool",
+                  "label": "Standard tables",
+                  "quantity": 4,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "projector-hdmi-01",
+                  "label": "HDMI projector",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "screen-01",
+                  "label": "Projection screen",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "hdmi-cable-01",
+                  "label": "HDMI cable",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                }
+              ],
+              "loan_start": "2026-12-09T09:00:00-08:00",
+              "loan_end": "2026-12-09T16:00:00-08:00"
+            }
+          ],
+          "citations": [
+            {
+              "evidence_id": "ev-elig",
+              "document_id": "campus-loan-policy",
+              "section": "Eligibility",
+              "version": "1"
+            },
+            {
+              "evidence_id": "ev-fac-cart",
+              "document_id": "facilities-loading-policy",
+              "section": "Cart release",
+              "version": "1"
+            }
+          ],
+          "unresolved": []
+        }
+      }
+    },
+    {
+      "label": "Approve the exact new revision",
+      "role": "reviewer",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/cases/case-loan-01/review-decisions",
+        "body": {
+          "revision_id": "loan-r2",
+          "decision_id": "decision-loan-01",
+          "decision": "approve"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-loan-01",
+          "revision_id": "loan-r2",
+          "decision_id": "decision-loan-01",
+          "outcome": "committed",
+          "receipt": {
+            "commit_id": "commit-loan-01",
+            "committed_at": "2026-12-09T07:08:00-08:00",
+            "loan_ids": [
+              "loan-01"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Verify approval and committed receipt in timeline",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-loan-01/events?after=8"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-loan-01",
+          "events": [
+            {
+              "event_id": "case-loan-01-event-9",
+              "seq": 9,
+              "occurred_at": "2026-12-09T07:08:00-08:00",
+              "run_id": "run-case-loan-01",
+              "actor": "reviewer",
+              "kind": "review_recorded",
+              "summary": "Reviewer approved the revised pickup plan.",
+              "data": {
+                "revision_id": "loan-r2",
+                "decision_id": "decision-loan-01",
+                "decision": "approve"
+              }
+            },
+            {
+              "event_id": "case-loan-01-event-10",
+              "seq": 10,
+              "occurred_at": "2026-12-09T07:08:00-08:00",
+              "run_id": "run-case-loan-01",
+              "actor": "app",
+              "kind": "loan_committed",
+              "summary": "The revised loan is confirmed.",
+              "data": {
+                "revision_id": "loan-r2",
+                "commit_id": "commit-loan-01",
+                "loan_ids": [
+                  "loan-01"
+                ]
+              }
+            }
+          ],
+          "next_after": 10
+        }
+      }
+    },
+    {
+      "label": "Show confirmed loan",
+      "role": "requester",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-loan-01/loans"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-loan-01",
+          "loans": [
+            {
+              "loan_id": "loan-01",
+              "event_id": "event-club",
+              "status": "confirmed",
+              "committed_revision_id": "loan-r2",
+              "items": [
+                {
+                  "resource_id": "table-standard-pool",
+                  "label": "Standard tables",
+                  "quantity": 4
+                },
+                {
+                  "resource_id": "projector-hdmi-01",
+                  "label": "HDMI projector",
+                  "quantity": 1
+                },
+                {
+                  "resource_id": "screen-01",
+                  "label": "Projection screen",
+                  "quantity": 1
+                },
+                {
+                  "resource_id": "hdmi-cable-01",
+                  "label": "HDMI cable",
+                  "quantity": 1
+                },
+                {
+                  "resource_id": "cart-01",
+                  "label": "Cart",
+                  "quantity": 1
+                }
+              ],
+              "pickup_slot_ids": [
+                "dock-0900",
+                "annex-0940",
+                "media-1010"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "Show terminal case state",
+      "role": "requester",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-loan-01"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-loan-01",
+          "kind": "allocation",
+          "title": "Robotics Club open house",
+          "state": "committed",
+          "current_revision_id": "loan-r2",
+          "previous_revision_id": "loan-r1",
+          "affected_reservation_ids": [],
+          "next_action": null,
+          "allowed_actions": []
+        }
+      }
+    }
+  ],
+  "alternatives": [
+    {
+      "label": "Timeline temporarily unavailable after update",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-loan-01/events?after=8"
+      },
+      "response": {
+        "status": 503,
+        "body": {
+          "error": {
+            "code": "TEMPORARY_UNAVAILABLE",
+            "message": "Updates are temporarily unavailable.",
+            "details": {}
+          }
+        }
+      }
+    },
+    {
+      "label": "Reviewer declines the proposed route",
+      "role": "reviewer",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/cases/case-loan-01/review-decisions",
+        "body": {
+          "revision_id": "loan-r2",
+          "decision_id": "decision-reject-01",
+          "decision": "reject",
+          "reason": "Pickup no longer works for the requester."
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-loan-01",
+          "revision_id": "loan-r2",
+          "decision_id": "decision-reject-01",
+          "outcome": "rejected",
+          "receipt": null
+        }
+      }
+    },
+    {
+      "label": "Requester cannot approve a loan",
+      "role": "requester",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/cases/case-loan-01/review-decisions",
+        "body": {
+          "revision_id": "loan-r2",
+          "decision_id": "decision-forbidden-01",
+          "decision": "approve"
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Reviewer access is required.",
+            "details": {}
+          }
+        }
+      }
+    },
+    {
+      "label": "Session expired during a live update",
+      "role": "requester",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-loan-01"
+      },
+      "response": {
+        "status": 401,
+        "body": {
+          "error": {
+            "code": "SESSION_EXPIRED",
+            "message": "Sign in to reopen the case.",
+            "details": {}
+          }
+        }
+      }
+    },
+    {
+      "label": "Show a field-level error for missing equipment",
+      "role": "requester",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/loan-requests",
+        "body": {
+          "title": "Robotics Club open house",
+          "venue_id": "venue-student-center",
+          "setup_deadline": "2026-12-09T11:00:00-08:00",
+          "loan_start": "2026-12-09T09:00:00-08:00",
+          "loan_end": "2026-12-09T16:00:00-08:00",
+          "items": [],
+          "allow_substitutions": true,
+          "allow_partial": false,
+          "pickup_preferences": [
+            "morning_pickup"
+          ]
+        }
+      },
+      "response": {
+        "status": 422,
+        "body": {
+          "error": {
+            "code": "INVALID_REQUEST",
+            "message": "Check the highlighted fields.",
+            "details": {
+              "field_errors": {
+                "items": "Add at least one item."
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

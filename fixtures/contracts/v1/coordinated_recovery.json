@@ -1,0 +1,1615 @@
+{
+  "contract_version": 1,
+  "fixture_version": "recovery-v1",
+  "showcase": "Coordinated recovery",
+  "exchanges": [
+    {
+      "label": "Get current operator identity",
+      "role": "operator",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/session"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "actor_id": "engineering-operator",
+          "display_name": "Engineering AV Operator",
+          "roles": [
+            "operator"
+          ],
+          "allowed_demo_actions": []
+        }
+      }
+    },
+    {
+      "label": "Get current staff identity",
+      "role": "staff",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/session"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "actor_id": "demo-staff",
+          "display_name": "Demo Staff",
+          "roles": [
+            "staff"
+          ],
+          "allowed_demo_actions": [
+            "reset_fixture",
+            "close_north_hall"
+          ]
+        }
+      }
+    },
+    {
+      "label": "Get current reviewer identity",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/session"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "actor_id": "case-reviewer",
+          "display_name": "Case Reviewer",
+          "roles": [
+            "reviewer"
+          ],
+          "allowed_demo_actions": []
+        }
+      }
+    },
+    {
+      "label": "Load the named showcase fixture",
+      "role": "staff",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/demo/actions",
+        "body": {
+          "action": "reset_fixture",
+          "fixture_version": "recovery-v1"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "action": "reset_fixture",
+          "fixture_version": "recovery-v1"
+        }
+      }
+    },
+    {
+      "label": "Record North Hall closure",
+      "role": "staff",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/demo/actions",
+        "body": {
+          "action": "close_north_hall",
+          "fixture_version": "recovery-v1"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "action": "close_north_hall",
+          "fixture_version": "recovery-v1",
+          "case_id": "case-recovery-01"
+        }
+      }
+    },
+    {
+      "label": "List assigned reviews",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases?state=awaiting_review"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "cases": [
+            {
+              "case_id": "case-recovery-01",
+              "kind": "recovery",
+              "title": "North Hall closure",
+              "state": "awaiting_review",
+              "current_revision_id": "recovery-r1",
+              "previous_revision_id": null,
+              "affected_reservation_ids": [
+                "loan-event-a",
+                "loan-event-b"
+              ],
+              "next_action": "Review the recovery plan",
+              "allowed_actions": [
+                "approve",
+                "reject"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "Open eligibility citation",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-recovery-01/evidence/ev-elig"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "evidence_id": "ev-elig",
+          "document_id": "campus-loan-policy",
+          "section": "Eligibility",
+          "version": "1",
+          "title": "Eligibility",
+          "text": "Registered campus clubs may borrow equipment for approved campus events."
+        }
+      }
+    },
+    {
+      "label": "Open cart release citation",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-recovery-01/evidence/ev-fac-cart"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "evidence_id": "ev-fac-cart",
+          "document_id": "facilities-loading-policy",
+          "section": "Cart release",
+          "version": "1",
+          "title": "Cart release",
+          "text": "Collect the assigned cart before loading furniture at Athletics Annex."
+        }
+      }
+    },
+    {
+      "label": "Show both affected reservations and original revision",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-recovery-01"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-recovery-01",
+          "kind": "recovery",
+          "title": "North Hall closure",
+          "state": "awaiting_review",
+          "current_revision_id": "recovery-r1",
+          "previous_revision_id": null,
+          "affected_reservation_ids": [
+            "loan-event-a",
+            "loan-event-b"
+          ],
+          "next_action": "Review the recovery plan",
+          "allowed_actions": [
+            "approve",
+            "reject"
+          ]
+        }
+      }
+    },
+    {
+      "label": "Show first recovery timeline",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-recovery-01/events?after=0"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-recovery-01",
+          "events": [
+            {
+              "event_id": "case-recovery-01-event-1",
+              "seq": 1,
+              "occurred_at": "2026-12-09T07:15:00-08:00",
+              "run_id": "run-case-recovery-01",
+              "actor": "staff",
+              "kind": "disruption_recorded",
+              "summary": "North Hall closure affects two approved loans.",
+              "data": {
+                "case_id": "case-recovery-01",
+                "affected_reservation_ids": [
+                  "loan-event-a",
+                  "loan-event-b"
+                ]
+              }
+            },
+            {
+              "event_id": "case-recovery-01-event-2",
+              "seq": 2,
+              "occurred_at": "2026-12-09T07:16:00-08:00",
+              "run_id": "run-case-recovery-01",
+              "actor": "hermes",
+              "kind": "proposal_ready",
+              "summary": "First coordinated recovery plan is ready.",
+              "data": {
+                "revision_id": "recovery-r1",
+                "previous_revision_id": null
+              }
+            }
+          ],
+          "next_after": 2
+        }
+      }
+    },
+    {
+      "label": "Compare original routes for both events",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-recovery-01/revisions/recovery-r1"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-recovery-01",
+          "revision_id": "recovery-r1",
+          "previous_revision_id": null,
+          "state": "ready_for_review",
+          "assumptions": [
+            "Library USB-C adapter is available for Event B.",
+            "Standard tables and the later loading slot are feasible for Event A."
+          ],
+          "plans": [
+            {
+              "event_id": "event-a",
+              "reservation_id": "loan-event-a",
+              "setup_deadline": "2026-12-09T12:30:00-08:00",
+              "ready_at": "2026-12-09T11:40:00-08:00",
+              "setup_minutes": 10,
+              "stops": [
+                {
+                  "stop_id": "a-cart",
+                  "site": "Operations Dock",
+                  "resource_ids": [
+                    "cart-02"
+                  ],
+                  "slot_id": "dock-1015",
+                  "window_start": "2026-12-09T10:15:00-08:00",
+                  "window_end": "2026-12-09T10:20:00-08:00",
+                  "handoff_minutes": 5,
+                  "travel_from_previous_minutes": 0,
+                  "depends_on": []
+                },
+                {
+                  "stop_id": "a-load",
+                  "site": "Athletics Annex",
+                  "resource_ids": [
+                    "table-standard-pool"
+                  ],
+                  "slot_id": "annex-1035",
+                  "window_start": "2026-12-09T10:35:00-08:00",
+                  "window_end": "2026-12-09T10:43:00-08:00",
+                  "handoff_minutes": 8,
+                  "travel_from_previous_minutes": 10,
+                  "depends_on": [
+                    "a-cart"
+                  ]
+                },
+                {
+                  "stop_id": "a-av",
+                  "site": "Library Media Desk",
+                  "resource_ids": [
+                    "projector-hdmi-02",
+                    "screen-02",
+                    "hdmi-cable-02"
+                  ],
+                  "slot_id": "media-1110",
+                  "window_start": "2026-12-09T11:10:00-08:00",
+                  "window_end": "2026-12-09T11:15:00-08:00",
+                  "handoff_minutes": 5,
+                  "travel_from_previous_minutes": 15,
+                  "depends_on": [
+                    "a-load"
+                  ]
+                }
+              ],
+              "venue_id": "venue-hall-a",
+              "travel_to_venue_minutes": 15,
+              "allocations": [
+                {
+                  "resource_id": "cart-02",
+                  "label": "Cart",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "table-standard-pool",
+                  "label": "Standard tables",
+                  "quantity": 4,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "projector-hdmi-02",
+                  "label": "HDMI projector",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "screen-02",
+                  "label": "Projection screen",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "hdmi-cable-02",
+                  "label": "HDMI cable",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                }
+              ],
+              "loan_start": "2026-12-09T10:15:00-08:00",
+              "loan_end": "2026-12-09T16:00:00-08:00"
+            },
+            {
+              "event_id": "event-b",
+              "reservation_id": "loan-event-b",
+              "setup_deadline": "2026-12-09T10:00:00-08:00",
+              "ready_at": "2026-12-09T09:55:00-08:00",
+              "setup_minutes": 10,
+              "stops": [
+                {
+                  "stop_id": "b-cart",
+                  "site": "Operations Dock",
+                  "resource_ids": [
+                    "cart-01"
+                  ],
+                  "slot_id": "dock-0840",
+                  "window_start": "2026-12-09T08:40:00-08:00",
+                  "window_end": "2026-12-09T08:45:00-08:00",
+                  "handoff_minutes": 5,
+                  "travel_from_previous_minutes": 0,
+                  "depends_on": []
+                },
+                {
+                  "stop_id": "b-load",
+                  "site": "Athletics Annex",
+                  "resource_ids": [
+                    "table-compact-pool"
+                  ],
+                  "slot_id": "annex-0900",
+                  "window_start": "2026-12-09T09:00:00-08:00",
+                  "window_end": "2026-12-09T09:08:00-08:00",
+                  "handoff_minutes": 8,
+                  "travel_from_previous_minutes": 10,
+                  "depends_on": [
+                    "b-cart"
+                  ]
+                },
+                {
+                  "stop_id": "b-av",
+                  "site": "Library Media Desk",
+                  "resource_ids": [
+                    "projector-01",
+                    "screen-01",
+                    "usb-c-adapter-01"
+                  ],
+                  "slot_id": "media-0925",
+                  "window_start": "2026-12-09T09:25:00-08:00",
+                  "window_end": "2026-12-09T09:30:00-08:00",
+                  "handoff_minutes": 5,
+                  "travel_from_previous_minutes": 15,
+                  "depends_on": [
+                    "b-load"
+                  ]
+                }
+              ],
+              "venue_id": "venue-hall-b",
+              "travel_to_venue_minutes": 15,
+              "allocations": [
+                {
+                  "resource_id": "cart-01",
+                  "label": "Cart",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "table-compact-pool",
+                  "label": "Compact tables",
+                  "quantity": 4,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "projector-01",
+                  "label": "USB-C compatible projector bundle",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "screen-01",
+                  "label": "Projection screen",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "usb-c-adapter-01",
+                  "label": "USB-C adapter",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "chairs-unchanged",
+                  "label": "Preserved chairs",
+                  "quantity": 8,
+                  "disposition": "retain"
+                }
+              ],
+              "loan_start": "2026-12-09T08:40:00-08:00",
+              "loan_end": "2026-12-09T16:00:00-08:00"
+            }
+          ],
+          "citations": [
+            {
+              "evidence_id": "ev-elig",
+              "document_id": "campus-loan-policy",
+              "section": "Eligibility",
+              "version": "1"
+            },
+            {
+              "evidence_id": "ev-fac-cart",
+              "document_id": "facilities-loading-policy",
+              "section": "Cart release",
+              "version": "1"
+            }
+          ],
+          "unresolved": []
+        }
+      }
+    },
+    {
+      "label": "Show the staff contention action at its checkpoint",
+      "role": "staff",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-recovery-01"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-recovery-01",
+          "kind": "recovery",
+          "title": "North Hall closure",
+          "state": "awaiting_review",
+          "current_revision_id": "recovery-r1",
+          "previous_revision_id": null,
+          "affected_reservation_ids": [
+            "loan-event-a",
+            "loan-event-b"
+          ],
+          "next_action": "Place the competing adapter booking.",
+          "allowed_actions": [
+            "take_usb_c_adapter"
+          ]
+        }
+      }
+    },
+    {
+      "label": "Book the only USB-C adapter elsewhere",
+      "role": "staff",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/demo/actions",
+        "body": {
+          "action": "take_usb_c_adapter",
+          "fixture_version": "recovery-v1",
+          "case_id": "case-recovery-01"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "action": "take_usb_c_adapter",
+          "fixture_version": "recovery-v1",
+          "case_id": "case-recovery-01",
+          "booking_id": "booking-adapter"
+        }
+      }
+    },
+    {
+      "label": "Attempt approval of the stale proposal",
+      "role": "reviewer",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/cases/case-recovery-01/review-decisions",
+        "body": {
+          "revision_id": "recovery-r1",
+          "decision_id": "decision-recovery-01",
+          "decision": "approve"
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "error": {
+            "code": "STALE_REVISION",
+            "message": "The USB-C adapter became unavailable during review.",
+            "details": {
+              "revision_id": "recovery-r1",
+              "resource_ids": [
+                "usb-c-adapter-01"
+              ],
+              "case_state": "replanning"
+            }
+          }
+        }
+      }
+    },
+    {
+      "label": "Open the stale revision without changing its route",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-recovery-01/revisions/recovery-r1"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-recovery-01",
+          "revision_id": "recovery-r1",
+          "previous_revision_id": null,
+          "state": "stale",
+          "assumptions": [
+            "Library USB-C adapter is available for Event B.",
+            "Standard tables and the later loading slot are feasible for Event A."
+          ],
+          "plans": [
+            {
+              "event_id": "event-a",
+              "reservation_id": "loan-event-a",
+              "setup_deadline": "2026-12-09T12:30:00-08:00",
+              "ready_at": "2026-12-09T11:40:00-08:00",
+              "setup_minutes": 10,
+              "stops": [
+                {
+                  "stop_id": "a-cart",
+                  "site": "Operations Dock",
+                  "resource_ids": [
+                    "cart-02"
+                  ],
+                  "slot_id": "dock-1015",
+                  "window_start": "2026-12-09T10:15:00-08:00",
+                  "window_end": "2026-12-09T10:20:00-08:00",
+                  "handoff_minutes": 5,
+                  "travel_from_previous_minutes": 0,
+                  "depends_on": []
+                },
+                {
+                  "stop_id": "a-load",
+                  "site": "Athletics Annex",
+                  "resource_ids": [
+                    "table-standard-pool"
+                  ],
+                  "slot_id": "annex-1035",
+                  "window_start": "2026-12-09T10:35:00-08:00",
+                  "window_end": "2026-12-09T10:43:00-08:00",
+                  "handoff_minutes": 8,
+                  "travel_from_previous_minutes": 10,
+                  "depends_on": [
+                    "a-cart"
+                  ]
+                },
+                {
+                  "stop_id": "a-av",
+                  "site": "Library Media Desk",
+                  "resource_ids": [
+                    "projector-hdmi-02",
+                    "screen-02",
+                    "hdmi-cable-02"
+                  ],
+                  "slot_id": "media-1110",
+                  "window_start": "2026-12-09T11:10:00-08:00",
+                  "window_end": "2026-12-09T11:15:00-08:00",
+                  "handoff_minutes": 5,
+                  "travel_from_previous_minutes": 15,
+                  "depends_on": [
+                    "a-load"
+                  ]
+                }
+              ],
+              "venue_id": "venue-hall-a",
+              "travel_to_venue_minutes": 15,
+              "allocations": [
+                {
+                  "resource_id": "cart-02",
+                  "label": "Cart",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "table-standard-pool",
+                  "label": "Standard tables",
+                  "quantity": 4,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "projector-hdmi-02",
+                  "label": "HDMI projector",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "screen-02",
+                  "label": "Projection screen",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "hdmi-cable-02",
+                  "label": "HDMI cable",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                }
+              ],
+              "loan_start": "2026-12-09T10:15:00-08:00",
+              "loan_end": "2026-12-09T16:00:00-08:00"
+            },
+            {
+              "event_id": "event-b",
+              "reservation_id": "loan-event-b",
+              "setup_deadline": "2026-12-09T10:00:00-08:00",
+              "ready_at": "2026-12-09T09:55:00-08:00",
+              "setup_minutes": 10,
+              "stops": [
+                {
+                  "stop_id": "b-cart",
+                  "site": "Operations Dock",
+                  "resource_ids": [
+                    "cart-01"
+                  ],
+                  "slot_id": "dock-0840",
+                  "window_start": "2026-12-09T08:40:00-08:00",
+                  "window_end": "2026-12-09T08:45:00-08:00",
+                  "handoff_minutes": 5,
+                  "travel_from_previous_minutes": 0,
+                  "depends_on": []
+                },
+                {
+                  "stop_id": "b-load",
+                  "site": "Athletics Annex",
+                  "resource_ids": [
+                    "table-compact-pool"
+                  ],
+                  "slot_id": "annex-0900",
+                  "window_start": "2026-12-09T09:00:00-08:00",
+                  "window_end": "2026-12-09T09:08:00-08:00",
+                  "handoff_minutes": 8,
+                  "travel_from_previous_minutes": 10,
+                  "depends_on": [
+                    "b-cart"
+                  ]
+                },
+                {
+                  "stop_id": "b-av",
+                  "site": "Library Media Desk",
+                  "resource_ids": [
+                    "projector-01",
+                    "screen-01",
+                    "usb-c-adapter-01"
+                  ],
+                  "slot_id": "media-0925",
+                  "window_start": "2026-12-09T09:25:00-08:00",
+                  "window_end": "2026-12-09T09:30:00-08:00",
+                  "handoff_minutes": 5,
+                  "travel_from_previous_minutes": 15,
+                  "depends_on": [
+                    "b-load"
+                  ]
+                }
+              ],
+              "venue_id": "venue-hall-b",
+              "travel_to_venue_minutes": 15,
+              "allocations": [
+                {
+                  "resource_id": "cart-01",
+                  "label": "Cart",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "table-compact-pool",
+                  "label": "Compact tables",
+                  "quantity": 4,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "projector-01",
+                  "label": "USB-C compatible projector bundle",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "screen-01",
+                  "label": "Projection screen",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "usb-c-adapter-01",
+                  "label": "USB-C adapter",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "chairs-unchanged",
+                  "label": "Preserved chairs",
+                  "quantity": 8,
+                  "disposition": "retain"
+                }
+              ],
+              "loan_start": "2026-12-09T08:40:00-08:00",
+              "loan_end": "2026-12-09T16:00:00-08:00"
+            }
+          ],
+          "citations": [
+            {
+              "evidence_id": "ev-elig",
+              "document_id": "campus-loan-policy",
+              "section": "Eligibility",
+              "version": "1"
+            },
+            {
+              "evidence_id": "ev-fac-cart",
+              "document_id": "facilities-loading-policy",
+              "section": "Cart release",
+              "version": "1"
+            }
+          ],
+          "unresolved": []
+        }
+      }
+    },
+    {
+      "label": "Show replanning and new retrieval in the timeline",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-recovery-01/events?after=2"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-recovery-01",
+          "events": [
+            {
+              "event_id": "case-recovery-01-event-3",
+              "seq": 3,
+              "occurred_at": "2026-12-09T07:17:00-08:00",
+              "run_id": "run-case-recovery-01",
+              "actor": "app",
+              "kind": "approval_blocked",
+              "summary": "Recovery approval is stale. Allocation state is preserved.",
+              "data": {
+                "revision_id": "recovery-r1",
+                "code": "STALE_REVISION",
+                "resource_ids": [
+                  "usb-c-adapter-01"
+                ],
+                "observed": "The competing booking now holds the only adapter."
+              }
+            },
+            {
+              "event_id": "case-recovery-01-event-4",
+              "seq": 4,
+              "occurred_at": "2026-12-09T07:18:00-08:00",
+              "run_id": "run-case-recovery-01",
+              "actor": "hermes",
+              "kind": "retrieval_completed",
+              "summary": "Found an allowed substitute. Engineering handoff rules are missing.",
+              "data": {
+                "query": "portable USB-C display rules for a projector substitution",
+                "evidence_ids": [
+                  "ev-av-sub"
+                ],
+                "missing_rule": "Engineering operator handoff"
+              }
+            },
+            {
+              "event_id": "case-recovery-01-event-5",
+              "seq": 5,
+              "occurred_at": "2026-12-09T07:19:00-08:00",
+              "run_id": "run-case-recovery-01",
+              "actor": "hermes",
+              "kind": "retrieval_completed",
+              "summary": "Verified the Engineering operator handoff rule.",
+              "data": {
+                "query": "Engineering AV portable display operator handoff booking and pickup rule",
+                "evidence_ids": [
+                  "ev-eng-early"
+                ],
+                "missing_rule": null
+              }
+            },
+            {
+              "event_id": "case-recovery-01-event-6",
+              "seq": 6,
+              "occurred_at": "2026-12-09T07:20:00-08:00",
+              "run_id": "run-case-recovery-01",
+              "actor": "hermes",
+              "kind": "operator_requested",
+              "summary": "Requested the Engineering display for the 9:30 a.m. handoff.",
+              "data": {
+                "request_id": "operator-req-01",
+                "state": "pending",
+                "confirmation_id": null
+              }
+            }
+          ],
+          "next_after": 6
+        }
+      }
+    },
+    {
+      "label": "Show operator as the next action",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-recovery-01"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-recovery-01",
+          "kind": "recovery",
+          "title": "North Hall closure",
+          "state": "awaiting_operator",
+          "current_revision_id": "recovery-r1",
+          "previous_revision_id": null,
+          "affected_reservation_ids": [
+            "loan-event-a",
+            "loan-event-b"
+          ],
+          "next_action": "Wait for Engineering AV confirmation",
+          "allowed_actions": []
+        }
+      }
+    },
+    {
+      "label": "Open portable display substitution citation",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-recovery-01/evidence/ev-av-sub"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "evidence_id": "ev-av-sub",
+          "document_id": "av-substitution-policy",
+          "section": "Portable display substitution",
+          "version": "1",
+          "title": "Portable display substitution",
+          "text": "A compatible portable display may replace a projector when the requester and policy permit it."
+        }
+      }
+    },
+    {
+      "label": "Open Engineering pickup citation",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-recovery-01/evidence/ev-eng-early"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "evidence_id": "ev-eng-early",
+          "document_id": "engineering-av-policy",
+          "section": "Operator handoff",
+          "version": "1",
+          "title": "Engineering AV operator handoff",
+          "text": "Portable displays require a department operator confirmation for the exact asset and pickup window."
+        }
+      }
+    },
+    {
+      "label": "Operator opens their assigned queue",
+      "role": "operator",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/operator-requests"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "requests": [
+            {
+              "request_id": "operator-req-01",
+              "case_id": "case-recovery-01",
+              "department": "Engineering AV",
+              "asset_id": "display-usb-c-01",
+              "site": "Engineering Lab",
+              "window_start": "2026-12-09T09:30:00-08:00",
+              "window_end": "2026-12-09T09:33:00-08:00",
+              "expires_at": "2026-12-09T08:15:00-08:00",
+              "state": "pending",
+              "confirmation_id": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "Confirm the Engineering handoff",
+      "role": "operator",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/operator-requests/operator-req-01/decision",
+        "body": {
+          "decision": "confirm",
+          "asset_id": "display-usb-c-01",
+          "window_start": "2026-12-09T09:30:00-08:00"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "request_id": "operator-req-01",
+          "case_id": "case-recovery-01",
+          "department": "Engineering AV",
+          "asset_id": "display-usb-c-01",
+          "site": "Engineering Lab",
+          "window_start": "2026-12-09T09:30:00-08:00",
+          "window_end": "2026-12-09T09:33:00-08:00",
+          "expires_at": "2026-12-09T08:15:00-08:00",
+          "state": "confirmed",
+          "confirmation_id": "operator-confirm-01"
+        }
+      }
+    },
+    {
+      "label": "Show confirmation and revised plan",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-recovery-01/events?after=6"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-recovery-01",
+          "events": [
+            {
+              "event_id": "case-recovery-01-event-7",
+              "seq": 7,
+              "occurred_at": "2026-12-09T07:21:00-08:00",
+              "run_id": "run-case-recovery-01",
+              "actor": "operator",
+              "kind": "operator_decided",
+              "summary": "Engineering confirmed the exact display and handoff.",
+              "data": {
+                "request_id": "operator-req-01",
+                "state": "confirmed",
+                "confirmation_id": "operator-confirm-01"
+              }
+            },
+            {
+              "event_id": "case-recovery-01-event-8",
+              "seq": 8,
+              "occurred_at": "2026-12-09T07:22:00-08:00",
+              "run_id": "run-case-recovery-01",
+              "actor": "hermes",
+              "kind": "proposal_ready",
+              "summary": "Revised route is feasible and ready at 9:58 a.m.",
+              "data": {
+                "revision_id": "recovery-r2",
+                "previous_revision_id": "recovery-r1"
+              }
+            }
+          ],
+          "next_after": 8
+        }
+      }
+    },
+    {
+      "label": "Show fresh approval actions",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-recovery-01"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-recovery-01",
+          "kind": "recovery",
+          "title": "North Hall closure",
+          "state": "awaiting_review",
+          "current_revision_id": "recovery-r2",
+          "previous_revision_id": "recovery-r1",
+          "affected_reservation_ids": [
+            "loan-event-a",
+            "loan-event-b"
+          ],
+          "next_action": "Review the revised Engineering route",
+          "allowed_actions": [
+            "approve",
+            "reject"
+          ]
+        }
+      }
+    },
+    {
+      "label": "Inspect the cited revised route",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-recovery-01/revisions/recovery-r2"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-recovery-01",
+          "revision_id": "recovery-r2",
+          "previous_revision_id": "recovery-r1",
+          "state": "ready_for_review",
+          "assumptions": [
+            "An Engineering display is permitted for Event B.",
+            "The operator must confirm the 9:30 a.m. handoff."
+          ],
+          "plans": [
+            {
+              "event_id": "event-a",
+              "reservation_id": "loan-event-a",
+              "setup_deadline": "2026-12-09T12:30:00-08:00",
+              "ready_at": "2026-12-09T11:40:00-08:00",
+              "setup_minutes": 10,
+              "stops": [
+                {
+                  "stop_id": "a-cart",
+                  "site": "Operations Dock",
+                  "resource_ids": [
+                    "cart-02"
+                  ],
+                  "slot_id": "dock-1015",
+                  "window_start": "2026-12-09T10:15:00-08:00",
+                  "window_end": "2026-12-09T10:20:00-08:00",
+                  "handoff_minutes": 5,
+                  "travel_from_previous_minutes": 0,
+                  "depends_on": []
+                },
+                {
+                  "stop_id": "a-load",
+                  "site": "Athletics Annex",
+                  "resource_ids": [
+                    "table-standard-pool"
+                  ],
+                  "slot_id": "annex-1035",
+                  "window_start": "2026-12-09T10:35:00-08:00",
+                  "window_end": "2026-12-09T10:43:00-08:00",
+                  "handoff_minutes": 8,
+                  "travel_from_previous_minutes": 10,
+                  "depends_on": [
+                    "a-cart"
+                  ]
+                },
+                {
+                  "stop_id": "a-av",
+                  "site": "Library Media Desk",
+                  "resource_ids": [
+                    "projector-hdmi-02",
+                    "screen-02",
+                    "hdmi-cable-02"
+                  ],
+                  "slot_id": "media-1110",
+                  "window_start": "2026-12-09T11:10:00-08:00",
+                  "window_end": "2026-12-09T11:15:00-08:00",
+                  "handoff_minutes": 5,
+                  "travel_from_previous_minutes": 15,
+                  "depends_on": [
+                    "a-load"
+                  ]
+                }
+              ],
+              "venue_id": "venue-hall-a",
+              "travel_to_venue_minutes": 15,
+              "allocations": [
+                {
+                  "resource_id": "cart-02",
+                  "label": "Cart",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "table-standard-pool",
+                  "label": "Standard tables",
+                  "quantity": 4,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "projector-hdmi-02",
+                  "label": "HDMI projector",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "screen-02",
+                  "label": "Projection screen",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "hdmi-cable-02",
+                  "label": "HDMI cable",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                }
+              ],
+              "loan_start": "2026-12-09T10:15:00-08:00",
+              "loan_end": "2026-12-09T16:00:00-08:00"
+            },
+            {
+              "event_id": "event-b",
+              "reservation_id": "loan-event-b",
+              "setup_deadline": "2026-12-09T10:00:00-08:00",
+              "ready_at": "2026-12-09T09:58:00-08:00",
+              "setup_minutes": 10,
+              "stops": [
+                {
+                  "stop_id": "b-cart",
+                  "site": "Operations Dock",
+                  "resource_ids": [
+                    "cart-01"
+                  ],
+                  "slot_id": "dock-0840",
+                  "window_start": "2026-12-09T08:40:00-08:00",
+                  "window_end": "2026-12-09T08:45:00-08:00",
+                  "handoff_minutes": 5,
+                  "travel_from_previous_minutes": 0,
+                  "depends_on": []
+                },
+                {
+                  "stop_id": "b-load",
+                  "site": "Athletics Annex",
+                  "resource_ids": [
+                    "table-compact-pool"
+                  ],
+                  "slot_id": "annex-0900",
+                  "window_start": "2026-12-09T09:00:00-08:00",
+                  "window_end": "2026-12-09T09:08:00-08:00",
+                  "handoff_minutes": 8,
+                  "travel_from_previous_minutes": 10,
+                  "depends_on": [
+                    "b-cart"
+                  ]
+                },
+                {
+                  "stop_id": "b-display",
+                  "site": "Engineering Lab",
+                  "resource_ids": [
+                    "display-usb-c-01"
+                  ],
+                  "slot_id": "engineering-0930",
+                  "window_start": "2026-12-09T09:30:00-08:00",
+                  "window_end": "2026-12-09T09:33:00-08:00",
+                  "handoff_minutes": 3,
+                  "travel_from_previous_minutes": 15,
+                  "depends_on": [
+                    "b-load"
+                  ]
+                }
+              ],
+              "venue_id": "venue-hall-b",
+              "travel_to_venue_minutes": 15,
+              "allocations": [
+                {
+                  "resource_id": "cart-01",
+                  "label": "Cart",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "table-compact-pool",
+                  "label": "Compact tables",
+                  "quantity": 4,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "display-usb-c-01",
+                  "label": "Engineering USB-C display",
+                  "quantity": 1,
+                  "disposition": "reserve"
+                },
+                {
+                  "resource_id": "chairs-unchanged",
+                  "label": "Preserved chairs",
+                  "quantity": 8,
+                  "disposition": "retain"
+                }
+              ],
+              "loan_start": "2026-12-09T08:40:00-08:00",
+              "loan_end": "2026-12-09T16:00:00-08:00"
+            }
+          ],
+          "citations": [
+            {
+              "evidence_id": "ev-elig",
+              "document_id": "campus-loan-policy",
+              "section": "Eligibility",
+              "version": "1"
+            },
+            {
+              "evidence_id": "ev-fac-cart",
+              "document_id": "facilities-loading-policy",
+              "section": "Cart release",
+              "version": "1"
+            },
+            {
+              "evidence_id": "ev-av-sub",
+              "document_id": "av-substitution-policy",
+              "section": "Portable display substitution",
+              "version": "1"
+            },
+            {
+              "evidence_id": "ev-eng-early",
+              "document_id": "engineering-av-policy",
+              "section": "Operator handoff",
+              "version": "1"
+            }
+          ],
+          "unresolved": []
+        }
+      }
+    },
+    {
+      "label": "Approve revision two",
+      "role": "reviewer",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/cases/case-recovery-01/review-decisions",
+        "body": {
+          "revision_id": "recovery-r2",
+          "decision_id": "decision-recovery-02",
+          "decision": "approve"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-recovery-01",
+          "revision_id": "recovery-r2",
+          "decision_id": "decision-recovery-02",
+          "outcome": "committed",
+          "receipt": {
+            "commit_id": "commit-recovery-01",
+            "committed_at": "2026-12-09T07:23:00-08:00",
+            "loan_ids": [
+              "loan-event-a",
+              "loan-event-b"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Replay the same decision",
+      "role": "reviewer",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/cases/case-recovery-01/review-decisions",
+        "body": {
+          "revision_id": "recovery-r2",
+          "decision_id": "decision-recovery-02",
+          "decision": "approve"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-recovery-01",
+          "revision_id": "recovery-r2",
+          "decision_id": "decision-recovery-02",
+          "outcome": "committed",
+          "receipt": {
+            "commit_id": "commit-recovery-01",
+            "committed_at": "2026-12-09T07:23:00-08:00",
+            "loan_ids": [
+              "loan-event-a",
+              "loan-event-b"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Show one approval and one commit",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-recovery-01/events?after=8"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-recovery-01",
+          "events": [
+            {
+              "event_id": "case-recovery-01-event-9",
+              "seq": 9,
+              "occurred_at": "2026-12-09T07:23:00-08:00",
+              "run_id": "run-case-recovery-01",
+              "actor": "reviewer",
+              "kind": "review_recorded",
+              "summary": "Reviewer approved the coordinated amendment.",
+              "data": {
+                "revision_id": "recovery-r2",
+                "decision_id": "decision-recovery-02",
+                "decision": "approve"
+              }
+            },
+            {
+              "event_id": "case-recovery-01-event-10",
+              "seq": 10,
+              "occurred_at": "2026-12-09T07:23:00-08:00",
+              "run_id": "run-case-recovery-01",
+              "actor": "app",
+              "kind": "loan_committed",
+              "summary": "One commit updated both loans.",
+              "data": {
+                "revision_id": "recovery-r2",
+                "commit_id": "commit-recovery-01",
+                "loan_ids": [
+                  "loan-event-a",
+                  "loan-event-b"
+                ]
+              }
+            }
+          ],
+          "next_after": 10
+        }
+      }
+    },
+    {
+      "label": "Show final allocations and preserved chairs",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-recovery-01/loans"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-recovery-01",
+          "loans": [
+            {
+              "loan_id": "loan-event-a",
+              "event_id": "event-a",
+              "status": "confirmed",
+              "committed_revision_id": "recovery-r2",
+              "items": [
+                {
+                  "resource_id": "table-standard-pool",
+                  "label": "Standard tables",
+                  "quantity": 4
+                },
+                {
+                  "resource_id": "projector-hdmi-02",
+                  "label": "HDMI projector",
+                  "quantity": 1
+                },
+                {
+                  "resource_id": "screen-02",
+                  "label": "Projection screen",
+                  "quantity": 1
+                },
+                {
+                  "resource_id": "hdmi-cable-02",
+                  "label": "HDMI cable",
+                  "quantity": 1
+                },
+                {
+                  "resource_id": "cart-02",
+                  "label": "Cart",
+                  "quantity": 1
+                }
+              ],
+              "pickup_slot_ids": [
+                "dock-1015",
+                "annex-1035",
+                "media-1110"
+              ]
+            },
+            {
+              "loan_id": "loan-event-b",
+              "event_id": "event-b",
+              "status": "confirmed",
+              "committed_revision_id": "recovery-r2",
+              "items": [
+                {
+                  "resource_id": "table-compact-pool",
+                  "label": "Compact tables",
+                  "quantity": 4
+                },
+                {
+                  "resource_id": "display-usb-c-01",
+                  "label": "Engineering USB-C display",
+                  "quantity": 1
+                },
+                {
+                  "resource_id": "chairs-unchanged",
+                  "label": "Preserved chairs",
+                  "quantity": 8
+                },
+                {
+                  "resource_id": "cart-01",
+                  "label": "Cart",
+                  "quantity": 1
+                }
+              ],
+              "pickup_slot_ids": [
+                "dock-0840",
+                "annex-0900",
+                "engineering-0930"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "Show how both resources and slots appear in inventory",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-recovery-01/inventory"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-recovery-01",
+          "items": [
+            {
+              "resource_id": "usb-c-adapter-01",
+              "label": "USB-C adapter",
+              "department": "Media Services",
+              "site": "Library Media Desk",
+              "status": "reserved",
+              "available_quantity": 0
+            },
+            {
+              "resource_id": "engineering-0930",
+              "label": "Engineering 9:30 a.m. handoff",
+              "department": "Engineering AV",
+              "site": "Engineering Lab",
+              "status": "reserved",
+              "available_quantity": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "Show terminal recovery state",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-recovery-01"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-recovery-01",
+          "kind": "recovery",
+          "title": "North Hall closure",
+          "state": "committed",
+          "current_revision_id": "recovery-r2",
+          "previous_revision_id": "recovery-r1",
+          "affected_reservation_ids": [
+            "loan-event-a",
+            "loan-event-b"
+          ],
+          "next_action": null,
+          "allowed_actions": []
+        }
+      }
+    }
+  ],
+  "alternatives": [
+    {
+      "label": "Operator sees an empty queue",
+      "role": "operator",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/operator-requests"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "requests": []
+        }
+      }
+    },
+    {
+      "label": "Operator declines the request",
+      "role": "operator",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/operator-requests/operator-req-01/decision",
+        "body": {
+          "decision": "decline",
+          "asset_id": "display-usb-c-01",
+          "window_start": "2026-12-09T09:30:00-08:00",
+          "reason": "Engineering handoff unavailable."
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "request_id": "operator-req-01",
+          "case_id": "case-recovery-01",
+          "department": "Engineering AV",
+          "asset_id": "display-usb-c-01",
+          "site": "Engineering Lab",
+          "window_start": "2026-12-09T09:30:00-08:00",
+          "window_end": "2026-12-09T09:33:00-08:00",
+          "expires_at": "2026-12-09T08:15:00-08:00",
+          "state": "declined",
+          "confirmation_id": null
+        }
+      }
+    },
+    {
+      "label": "Operator confirmation expired",
+      "role": "operator",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/operator-requests/operator-req-01/decision",
+        "body": {
+          "decision": "confirm",
+          "asset_id": "display-usb-c-01",
+          "window_start": "2026-12-09T09:30:00-08:00"
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "error": {
+            "code": "OPERATOR_REQUEST_EXPIRED",
+            "message": "The handoff confirmation window has expired.",
+            "details": {
+              "request_id": "operator-req-01"
+            }
+          }
+        }
+      }
+    },
+    {
+      "label": "No viable handoff and the case escalates",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-recovery-01"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-recovery-01",
+          "kind": "recovery",
+          "title": "North Hall closure",
+          "state": "escalated",
+          "current_revision_id": "recovery-r1",
+          "previous_revision_id": null,
+          "affected_reservation_ids": [
+            "loan-event-a",
+            "loan-event-b"
+          ],
+          "next_action": "Engineering handoff misses the deadline. Staff intervention is needed.",
+          "allowed_actions": []
+        }
+      }
+    }
+  ]
+}
