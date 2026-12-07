@@ -2,7 +2,7 @@
 
 **Working branch:** `aditya` after the shared planning update is available. Own Cloud Run, Firestore, authentication and role checks, the application API, Hermes, policy retrieval, department adapters, itinerary validation, reservation execution, and backend verification. Arya owns the browser console. Use the [project specification](CAPSTONE_PROJECT_SPEC.md), [requirements](REQUIREMENTS.md), and [Assignment 4 master](reference_docs/Assignment_4_Description.pdf) as the acceptance references.
 
-Work through the checkpoints in order. Record the command or run ID, result, and any open issue in [CONTEXT.md](CONTEXT.md) and later in `STATUS.md`. Arya can start from the published contract and sample payloads while you set up the cloud deployment and build the backend. Use role-checked test or demo environments for reset and contention controls.
+Work through the checkpoints in order. Record the command or run ID, result, and any open issue in [CONTEXT.md](CONTEXT.md) and later in `STATUS.md`. Finish and test the entire backend, including Hermes and both deployed workflows, before Arya starts the console. Use role-checked test or demo environments for reset and contention controls.
 
 ## 1. Use the defined API contract
 
@@ -12,7 +12,7 @@ Use [API_CONTRACT.md](API_CONTRACT.md) as the implementation reference. The feat
 - Bind reviewer and operator writes to the exact revision or request. Validate permissions and state using current durable data. Return the listed status codes and typed errors.
 - Translate the checked-in [new-loan samples](../fixtures/contracts/v1/new_loan.json) and [recovery samples](../fixtures/contracts/v1/coordinated_recovery.json) into route and contract tests during implementation.
 
-**Check:** Both examples are available for Arya before backend setup. During implementation, validate their payloads with Pydantic and test that the application returns the same required fields, status codes, and outcome transitions.
+**Check:** During implementation, validate both examples with Pydantic and test that the application returns the required fields, status codes, and outcome transitions. Update the contract and examples from verified results before handing them off.
 
 ## 2. Prove the Cloud Run and provider path
 
@@ -51,14 +51,16 @@ Use a limited project toolset. Hermes starts from the persisted request or disru
 
 **Check:** Both flows work through the API using deterministic integration tests and real model runs. Each model trace shows the reason for the follow-up search, the observed conflict, and a consequential plan change. The operator decline, timeout, and late-window variants end in the expected escalation. Application harnesses assert final Firestore state, including preserved chairs and one recovery commit receipt.
 
-## 6. Hand off the backend and integrate
+## 6. Verify the full backend and hand it off
 
-Share the tested branch, local startup instructions, the contract version, fixture reset procedure, demo accounts by role without credentials in Git, and where to see verification results. Arya connects the browser views to the same APIs. Review differences jointly and update contracts and test fixtures together.
+Before handoff, use the deployed authenticated API to run a new, independently entered loan request and a disruption affecting an existing loan, plus both showcase cases. Verify real Hermes tool calls and follow-up retrieval, itinerary revision, operator confirmation, the pending-review gate, stale and repeated approvals, durable receipts, and restart recovery. Complete the backend security tests, including the three real injection runs against the operating evaluation environment. Record the observed API and planning latency, security traces, and any remaining limitations.
 
-**Check:** Each path works against the integrated backend without the frontend fixture adapter. A pending approval survives restart and redeploy. A scope denial through the browser leaves state unchanged. The browser and API show the same revision ID, decision, and resulting loan.
+Share the tested commit, startup instructions, deployed API access procedure, API contract and sample exchanges, role-based test account instructions, fixture reset procedure, and verification results. Share credentials through the authorized private channel. Arya begins console implementation after receiving this handoff.
+
+**Check:** Each workflow works through real endpoints and Firestore with the verified Hermes model. A pending review survives restart and redeploy, allocations stay unchanged until approval, and approved replays return one receipt. Arya can independently reproduce both API walkthroughs using the handoff.
 
 ## 7. Capture grading evidence with Arya
 
-Run the full agent and one-pass baseline with the same versioned fixtures and model. Target warm p95 ≤1 second for intake, ≤3 seconds for visible progress, ≤30 seconds of machine planning for allocation or ≤45 seconds for recovery, and ≤2 seconds for the reviewer result. Track human waits, cold/restarted runs, and timeouts separately. Record observed results, model and fixture versions, sample sizes, dates, tokens, weekly cost assumptions, failures, and at least three real injection test traces from the operating evaluation environment. Complete the README Capability-to-Code Map against the frozen source.
+After Arya builds the console, compare visible case state, revision IDs, and receipts with the verified backend. Run the full agent and one-pass baseline with the same versioned fixtures and model. Target warm p95 ≤1 second for intake, ≤3 seconds for visible progress, ≤30 seconds of machine planning for allocation or ≤45 seconds for recovery, and ≤2 seconds for the reviewer result. Track human waits, cold/restarted runs, and timeouts separately. Combine observed results, model and fixture versions, sample sizes, dates, tokens, weekly cost assumptions, failures, and the verified injection traces in the report. Complete the README Capability-to-Code Map against the frozen source.
 
 **Check:** Both deployed showcases replay reliably. The 5–10 minute video, slide deck, evaluation report, source map, and individual process logs match the verified behavior. Each teammate reviews the grading claims and supplies their own process log.

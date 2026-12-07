@@ -58,7 +58,7 @@ This baseline records assignment requirements and the team's design commitments,
 | --- | --- | --- | --- | --- | --- |
 | TEAM-01 | Scope is visibly larger than a solo project through workflow breadth, integration depth, implementation size or evaluation rigor. Ours: two connected workflows, four department channels including a human operator queue, transactional concurrency control, and evaluation against a baseline. | M §2, §8 | A slide compares the team's workflow and integration depth with the Assignment 3 complexity floor; the video shows both workflows. | Both | Not started |
 | TEAM-02 | Both teammates make substantial, attributable contributions; each process log covers its author's own part. | M §7 | Git history and PRs by both authors; each log names concrete modules. | Both | Not started |
-| TEAM-03 | Use the selected [API contract and fixture exchanges](API_CONTRACT.md), integrate the two workflows, and verify real end-to-end runs together. | S split | Both tracks pass the v1 contract checks and a deployed joint E2E run is recorded. | Both | Not started |
+| TEAM-03 | Aditya completes and verifies both Hermes backend workflows before handing off to Arya. Arya then builds the console from the [API contract and fixture exchanges](API_CONTRACT.md). Both verify the integrated deployment. | S split | Backend handoff contains a tested commit and two deployed API walkthroughs. Both integrated browser flows pass and a joint run is recorded. | Both | Not started |
 
 ## 4. Advanced feature F1 — Agentic RAG with iterative retrieval
 
@@ -355,7 +355,7 @@ The console makes both showcases understandable from role-scoped application vie
 | Q-03 | M §2 cites LangGraph `interrupt()` as the canonical HITL pattern. We use a Hermes tool loop with a Firestore-persisted pause. | "Other frameworks have equivalents" allows this, but we must show the equivalence. | Slides and map explain: the pause is persisted, resume is keyed by revision, and the approval surface is a web form. |
 | Q-04 | Budget for Cloud Run, Firestore and any paid model. | The cost section and the fallback choice depend on it. | Arya and Aditya to decide together (Arya, Dec 6). |
 | Q-05 | Is a GitHub link or a ZIP the final submission format? | Map links must resolve for graders. | Default: a GitHub link to the frozen commit, plus a ZIP as backup. |
-| Q-06 | Frontend stack and interface for the operations console (section 23). | One deployment and independent browser development. | Resolved. Use Python 3.12, FastAPI, Jinja2 3.1, HTMX 2.0.11, plain CSS and minimal JavaScript. Use pytest and Playwright Chromium for browser checks. [API v1](API_CONTRACT.md) supplies both sample flows. |
+| Q-06 | Frontend stack and interface for the operations console (section 23). | One deployment and repeatable browser checks after the backend handoff. | Resolved. Use Python 3.12, FastAPI, Jinja2 3.1, HTMX 2.0.11, plain CSS and minimal JavaScript. Use pytest and Playwright Chromium for browser checks. [API v1](API_CONTRACT.md) supplies both sample flows. |
 
 ## Coverage check
 

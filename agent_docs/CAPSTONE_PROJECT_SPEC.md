@@ -120,7 +120,7 @@ Both showcases use the deployed application and actual role-checked endpoints. C
 
 ## Two-person split
 
-Aditya owns the backend, from Cloud Run, Firestore, auth, and APIs through policies, department adapters, the Hermes agent, and workflow execution. Arya owns the interactive operations console, all browser views, and browser verification. Both start from the finalized API contract and fixture JSON, develop separately on `aditya` and `arya`, and then integrate. Both verify the two deployed showcases and prepare grading evidence. Each teammate keeps their own process log. [Aditya's workflow](Aditya_workflow.md) · [Arya's workflow](Arya_workflow.md)
+Aditya completes and verifies the full backend on `aditya`, including the Cloud Run deployment, Firestore, the APIs, and both operational Hermes workflows. After he hands off the verified backend and test walkthroughs, Arya starts the console on `arya` using the API contract and fixture JSON. Both verify the integrated showcases and prepare grading evidence. Each teammate keeps their own process log. [Aditya's workflow](Aditya_workflow.md) · [Arya's workflow](Arya_workflow.md)
 
 ## Submission evidence checklist
 

@@ -37,6 +37,6 @@ Submit the source and README with the completed **Capability-to-Code Map**, a **
 
 ### Team split
 
-[Aditya](Aditya_workflow.md) owns the backend, agents, Firestore, and Cloud Run. [Arya](Arya_workflow.md) builds the console with FastAPI, Jinja2, and HTMX. Both use the [API contract and sample responses](API_CONTRACT.md) to build and verify independently before integration.
+[Aditya](Aditya_workflow.md) finishes and tests the backend, including Hermes, before handoff. [Arya](Arya_workflow.md) then builds the console with FastAPI, Jinja2, and HTMX using the verified backend and the [API contract](API_CONTRACT.md).
 
 [Full project specification](CAPSTONE_PROJECT_SPEC.md) · [Assignment 4 master](reference_docs/Assignment_4_Description.pdf)

@@ -1,6 +1,6 @@
 # Campus Reuse Desk API contract v1
 
-This is the interface Aditya will implement and Arya will build against. A **request payload** is the JSON the app receives for an action. A **response** is the JSON it returns. For example, approval sends the exact revision and a decision ID. The response tells the console whether the loan was committed or the proposal had gone stale.
+Aditya implements and verifies this interface through the complete Hermes backend before handing it to Arya. A **request payload** is the JSON the app receives for an action. A **response** is the JSON it returns. For example, approval sends the exact revision and a decision ID. The response tells the console whether the loan was committed or the proposal had gone stale.
 
 The two sample exchanges are executable design examples for the frontend fixture adapter. They describe expected behavior and contain synthetic data.
 

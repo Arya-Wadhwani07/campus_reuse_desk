@@ -18,6 +18,8 @@ Campus Reuse Desk is an equipment-loan application under development for CSCI 59
 | [Arya's workflow](agent_docs/Arya_workflow.md) | Interactive operations console, contract fixtures, and browser verification checkpoints |
 | [agent_docs/reference_docs/](agent_docs/reference_docs/) | Assignment 4 master and the Capability-to-Code Map template (unchanged) |
 
+Aditya will implement and verify the full backend, including the deployed Hermes workflows, before handing it to Arya. Arya will then build the console against the verified API and use the sample exchanges for browser regression tests.
+
 ## Planned demo
 
 1. **New equipment loan.** Hermes retrieves a missing cart-release rule, verifies pickup availability, and revises the itinerary when an early loading slot becomes unavailable. A reviewer approves the revised proposal and the console shows the confirmed loan.

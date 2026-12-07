@@ -48,8 +48,8 @@ The deadline is **Thursday, Dec 10, 2026, 11:59 PM** (America/Los_Angeles). Work
 | Day | Target by end of day |
 | --- | --- |
 | Sun Dec 6 | Publish the finalized API and showcase samples. Confirm collaborator access and cloud budget. Start Cloud Run and Edu OAuth preflight once authorized. |
-| Mon Dec 7 | **Aditya:** verify deployed model tool call, then build the core backend, Hermes, and durable workflow. **Arya:** build and verify the case console, requester, reviewer, and operator flows against contract fixtures. |
-| Tue Dec 8 | Integrate and run both showcases on the deployed app. Record three real injection tests and restart and redeploy checks. |
+| Mon Dec 7 | **Aditya:** verify the deployed Hermes tool call and build both backend workflows. |
+| Tue Dec 8 | Target backend verification, including injection and durability checks, then handoff. **Arya:** start the console after handoff. |
 | Wed Dec 9 | Evaluation harness runs (full agent against one-pass baseline, with repeats). Evaluation report, slides (10 or more), README with Capability-to-Code Map. **Code freeze at 8 PM.** |
 | Thu Dec 10 | Record and check the 5–10 min MP4. Fill in the map's line numbers against the frozen commit. Individual process logs. **Submit by 6 PM**, leaving a buffer before 11:59 PM. |
 
@@ -176,7 +176,7 @@ These are non-negotiable unless both teammates agree and the spec is updated.
 
 - **Aditya:** backend, including domain fixtures, policies, Hermes and adapters, API and auth, Firestore workflow, Cloud Run, and backend tests. Follow [Aditya's workflow](Aditya_workflow.md).
 - **Arya:** interactive operations console, including requester, reviewer, operator and staff views, timeline and evidence panels, and browser tests. Follow [Arya's workflow](Arya_workflow.md).
-- **Shared baseline:** use [API v1 and its checked-in examples](API_CONTRACT.md). Develop separately on the personal branches, then integrate after each track passes its checks. Verify both showcases, injection tests, evaluation, slides, and video together.
+- **Build order:** Aditya completes and verifies the backend, including Hermes and both deployed workflows, on `aditya`. He hands off the tested commit, API and startup instructions, and authenticated test walkthroughs. Arya then builds the console on `arya` using [API v1 and its checked-in examples](API_CONTRACT.md). Both verify the integrated showcases and prepare the final evidence.
 
 `contracts/` defines the interface between tracks. Both teammates sign off on contract changes. The author records their sign-off and the other teammate reviews the PR. Update the contract tests and sample payloads in the same PR.
 

@@ -1,10 +1,12 @@
 # Arya’s frontend workflow
 
-**Working branch:** `arya` after the planning update reaches GitHub. Own the interactive operations console, requester and reviewer pages, department operator queue, staff demo controls, and browser verification. Aditya owns the API, authentication and authorization, workflows, and durable state. Build against the [selected API contract](API_CONTRACT.md) and its sample responses. Integrate after each track passes its independent checks. Use the [project specification](CAPSTONE_PROJECT_SPEC.md), [requirements UI-01 to UI-14](REQUIREMENTS.md#23-operations-console-front-end--major-requirement), and [Assignment 4 master](reference_docs/Assignment_4_Description.pdf).
+**Working branch:** `arya`. Start console implementation after Aditya completes and tests the full backend, including Hermes, and gives you the verified commit, startup instructions, API access, and both walkthroughs. Own the interactive operations console, requester and reviewer pages, department operator queue, staff demo controls, and browser verification. Use the [API contract](API_CONTRACT.md), [project specification](CAPSTONE_PROJECT_SPEC.md), [requirements UI-01 to UI-14](REQUIREMENTS.md#23-operations-console-front-end--major-requirement), and [Assignment 4 master](reference_docs/Assignment_4_Description.pdf).
 
 Build one live case workspace first. The viewer should be able to follow the request, evidence, plan, conflict, revision, decision, and resulting loan from the same screen. Use the API as the source of statuses, permissions, timing, and outcomes.
 
-## 1. Set up the selected stack and fixture app
+## 1. Verify the backend handoff and set up the console
+
+Start from the tested backend commit. Run the authenticated API walkthroughs for both workflows using Aditya’s handoff and verify that the returned revision IDs and receipts match what you expect from the contract. Use the fixture app below for repeatable browser checks.
 
 Use **Python 3.12, a FastAPI router, Jinja2 3.1 templates, HTMX 2.0.11, plain CSS, and a small amount of vanilla JavaScript**. Use **pytest and Playwright for Python with Chromium** for browser checks. This lets us deploy HTML, static assets, and JSON routes in one FastAPI application on the Cloud Run Instance. HTMX can refresh a case timeline or submit a review without reloading the whole page. [FastAPI templates](https://fastapi.tiangolo.com/advanced/templates/) · [HTMX polling](https://htmx.org/docs/#polling) · [Playwright Python tests](https://playwright.dev/python/docs/test-runners)
 
@@ -13,7 +15,7 @@ Use **Python 3.12, a FastAPI router, Jinja2 3.1 templates, HTMX 2.0.11, plain CS
 - Provide pages at `/console/cases`, `/console/cases/new`, `/console/cases/{case_id}`, `/console/disruptions/new`, and `/console/operator`. Serve the timeline as an HTML partial at `/console/cases/{case_id}/timeline`. Forms post to the HTML routes, which call the same application service behind the JSON endpoints. The browser renders the server's allowed actions and outcomes.
 - Use a two-second HTMX poll while a case is active. Update the timeline partial by cursor, preserve focus and open panels, and keep review forms stable while the user is interacting. Stop polling when the case reaches a terminal state. Refresh visible case state after an action and on reconnect.
 
-After creating `dev_app.py`, run this from the repository root in the VS Code terminal to start the independent fixture app:
+After creating `dev_app.py`, run this from the repository root in the VS Code terminal to start the local fixture app:
 
 ```powershell
 $env:UV_CACHE_DIR = "$PWD\.cache\uv"

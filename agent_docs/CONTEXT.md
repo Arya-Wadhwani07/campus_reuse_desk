@@ -47,7 +47,7 @@ This file is the handoff between every working session, human or AI, for **Arya*
 | Arya | Frontend | Interactive operations console and browser checks. [Arya's workflow](Arya_workflow.md) |
 | Aditya | Backend | Agents, department integrations, planning, Firestore, role enforcement, APIs, Cloud Run, and backend checks. [Aditya's workflow](Aditya_workflow.md) |
 
-- **Shared:** use the selected [API contract and fixture responses](API_CONTRACT.md). Verify each part separately, then integrate on that contract. Both teammates confirm deployed behavior, injection tests, evaluation, slides, and video.
+- **Shared:** use the selected [API contract and fixture responses](API_CONTRACT.md). Aditya verifies the entire backend, then hands it off to Arya for console implementation. Both teammates verify the integrated app and final grading evidence.
 - **Individual:** each person writes and submits their own `process_logs/<name>/PROCESS_LOG.md` (200–300 words).
 
 ## Current state
@@ -65,7 +65,7 @@ _Last updated: 2026-12-06 by Aditya and Codex._
 - Tightened standards in AGENTS.md: checkpoint commits with Conventional Commits, typing/mypy, settings module, structured logging, pre-commit hooks. Added root `CLAUDE.md` and `AGENTS.md` pointers (D7 resolved).
 - Aditya cloned the repository and verified a local `aditya` branch tracking `origin/aditya`. The shared planning update was prepared on his local `main` by request.
 - Addressed the documentation audit: server-scoped recovery reads, app-owned commits with aggregate validation, evidence and timing requirements for the console, model constraints, and two showcase fixtures. Added both personal workflows.
-- Finalized the console stack and API v1. Added the versioned sample exchanges for both showcases so Arya can start independently.
+- Finalized the console stack and API v1. Added versioned sample exchanges for both showcases.
 - Clarified operational workflows, added normal staff disruption intake, and set measurable speed targets and the durable reviewer gate for both workflows.
 
 **Not done yet**
@@ -74,9 +74,9 @@ _Last updated: 2026-12-06 by Aditya and Codex._
 
 **Next tasks, in order**
 1. Both: confirm repository collaborator and submission access, and share the planning update through the protected-branch workflow.
-2. Arya: follow the frontend workflow on `arya`. Start the fixture app using API v1 sample responses.
-3. Aditya: work on `aditya`. After confirming the GCP project, region, budget, and deployment approval, set up Path 1 and verify the deployed Hermes tool call, model usage, and auth recovery. Implement the matching live interface.
-4. Integrate after both tracks pass their independent checks. Then run both showcases against the deployed application.
+2. Aditya: switch to `aditya` after syncing `main`. Confirm GCP project, region, budget, and deployment approval. Set up Path 1 and verify the deployed Hermes tool call, model usage, and auth recovery.
+3. Aditya: finish and test both backend workflows with real Hermes calls and Firestore. Hand off the tested commit, API access and startup instructions, both walkthroughs, and evidence.
+4. Arya: start the console on `arya` after the handoff. Then verify both showcases through the integrated app together.
 
 ## Key decisions
 
@@ -111,3 +111,4 @@ Append one line per session, newest last. Say who, what changed, and what is lef
 | 2026-12-06 | Aditya + Codex | Completed the audit follow-up on local `main`. Set ownership and model choices, clarified permission and transaction requirements, added two demo cases and both personal workflows. | Shared contract sign-off, collaborator access, cloud setup, and implementation. |
 | 2026-12-06 | Aditya + Codex | Selected the frontend stack, fixed the v1 API and browser boundaries, and wrote two versioned fixture exchanges and independent setup steps. | Publish the planning changes, then start console work and Cloud Run setup on the personal branches. |
 | 2026-12-06 | Aditya + Codex | Clarified operational scope, separated showcase controls, and documented p95 response-time targets and the exact approval gate. | Implement and measure those behaviors after setup. |
+| 2026-12-06 | Aditya + Codex | Recorded backend-first delivery. Aditya will verify the complete backend and Hermes before Arya starts the console. | Publish planning changes, sync `aditya`, then begin Cloud Run setup. |
