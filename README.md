@@ -1,6 +1,6 @@
 # Campus Reuse Desk
 
-Campus Reuse Desk is a planned equipment-loan coordinator for a fictional campus reuse center, designed for CSCI 599 Assignment 4. Hermes will assemble multi-department equipment bundles and pickup itineraries. Staff will approve a specific proposal before the application commits an allocation or a coordinated recovery in Firestore.
+Campus Reuse Desk is an equipment-loan application under development for CSCI 599 Assignment 4. It is designed for day-to-day use by requesters, equipment operators, and staff reviewers. Hermes will assemble multi-department equipment bundles and pickup itineraries. Staff will approve an exact proposal revision before the application changes any loans in Firestore. The recorded showcases will use synthetic campus data to demonstrate the same application workflows.
 
 > **Status:** project scaffold. Setup, run and deployment instructions, and the completed Capability-to-Code Map, will be added as each part is implemented and verified.
 

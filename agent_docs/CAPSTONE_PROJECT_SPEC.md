@@ -2,7 +2,7 @@
 
 **Team design specification · CSCI 599 Assignment 4**
 
-Campus Reuse Desk helps a fictional campus equipment reuse center assemble short-term equipment loans for student events and recover approved reservations after a disruption. This specification records the planned build and grading evidence. [Assignment 4 master](reference_docs/Assignment_4_Description.pdf) governs any conflict about requirements, scope, or submission.
+Campus Reuse Desk is an operational application for staff and student organizations to arrange short-term equipment loans and recover approved reservations after a disruption. The capstone deployment uses a fictional campus dataset for repeatable grading. [Assignment 4 master](reference_docs/Assignment_4_Description.pdf) governs requirements, scope, and submission.
 
 ## Product scope
 
@@ -10,7 +10,7 @@ Campus Reuse Desk helps a fictional campus equipment reuse center assemble short
 
 **Coordinated recovery.** Staff records a storage closure or an inventory condition change. The application identifies every affected approved reservation and blocks pickup of the affected items. Hermes compares the impacted requests together, searches for replacement stock and applicable policy, and proposes a coordinated set of amendments. It preserves unaffected assignments, accounts for each unresolved requirement, and distinguishes complete recovery, authorized partial recovery, and escalation. A reviewer approves the full set of proposed amendments. The application commits them together and retains the original reservation history.
 
-Build both workflows from scratch with synthetic equipment, events, and versioned policy documents. Borrow operational lessons from Assignment 3, including repeatable deployment, monitoring, and provider checks. The new domain model, business rules, agent tools, review interface, and evaluation suite provide the original implementation. The team-level scope is the interaction among several existing commitments, policy interpretation, and safe recovery under concurrent changes.
+Build both workflows as normal authenticated operations backed by persistent state. Load the campus directory, catalog, pickup windows, and versioned policies from validated configuration or imports so an authorized deployment can use its own data. The showcases seed a separate demo/evaluation environment and use the same request, review, and commit logic. Fixture reset and scripted contention are restricted to that environment. The normal staff interface records actual site closures and equipment outages. Borrow operational lessons from Assignment 3, including repeatable deployment, monitoring, and provider checks. The team-level scope is the interaction among several existing commitments, policy interpretation, and safe recovery under concurrent changes.
 
 ### Resources and dependencies
 
@@ -65,6 +65,28 @@ Use versioned synthetic rules for eligibility, acceptable substitutions, priorit
 - **Durable state.** Store versioned department inventory, equipment and transport availability, pickup slot capacity, operator requests and confirmations, reservations, immutable proposal revisions, review decisions, and audit events in Firestore. Retain policy source versions used in decisions. At commit time, validate the reviewer and proposal, policy and reservation versions, equipment compatibility, overlapping loan periods, pickup capacity, route feasibility, and matching unexpired operator confirmations. Apply accepted reservation, inventory, transport, and slot changes in one transaction. Use a stable decision ID and record the outcome with the transaction so a repeated request returns the recorded result. A stale approval leaves every allocation and capacity record intact. Record the rejection and use the new facts to resume planning. [Firestore transactions](https://docs.cloud.google.com/firestore/native/docs/manage-data/transactions)
 - **Guardrails.** Check requester ownership, reviewer role, operator department scope, and case scope server-side. Validate input and tool arguments, bound search and replan attempts, and rate-limit the app’s agent entry point. Restrict Hermes to project-specific tools and configured department channels. Treat descriptions, inventory notes, and retrieved text as evidence supplied to the agent. Enforce rules through validated policy data and application code. A model response cannot grant a role, record human approval, or directly change a reservation.
 - **Observability.** Correlate workflow, retrieval, validation, and approval events by case and run ID in Cloud Logging. Use Cloud Monitoring to show request latency, errors, provider failures, and blocked or stale approval counts. Configure an alert for sustained application or provider errors. Capture evidence that a pending review and committed reservation remain available after an instance restart and a redeploy. Keep the same durable store through an instance replacement.
+
+### Human approval and booking authority
+
+1. **Request or disruption.** A requester submits a loan request, or authorized staff records a disruption. The application acknowledges intake and persists the case. Hermes searches, plans, and validates.
+2. **Operator handoff, when needed.** The workflow can pause for a department operator to confirm a specific asset and window. The operator records availability only. Hermes uses that answer to finish validation.
+3. **Final reviewer gate for both workflows.** Once the plan is valid, persist the exact revision in `awaiting_review` and end the model run. The assigned staff reviewer sees the items, itinerary, citations, and unresolved lines. Approve or Reject applies to that revision. No allocation or amendment is committed while it waits, including after a restart.
+4. **Commit or replan.** After Approve, the app rechecks live availability, policy, revision, and operator confirmation as applicable. A valid approval commits once. A rejection makes no booking. A stale approval leaves booking state unchanged, triggers a replan or escalation, and requires fresh approval of any replacement revision.
+
+The console labels **Awaiting operator confirmation**, **Awaiting staff approval**, and **Loan confirmed** separately. For the demo, show the persisted proposal and unchanged booking state before the reviewer acts, the exact reviewer decision, and the resulting receipt. In recovery, show the stale attempt and fresh approval as separate timeline events.
+
+### Response-time targets
+
+These are team targets for a warm deployed application on the agreed fixture workload, measured at the 95th percentile (p95). Record the observed median and p95 separately for each path, including cold/restarted runs and any failures or timeouts.
+
+| Checkpoint | Team target | Measurement |
+|---|---|---|
+| Acknowledge a new request or report a disruption | ≤1 second | Request sent to response containing a durable case ID. Intake returns promptly and queues planning. |
+| Show progress in the console | ≤3 seconds | Submission to visible persisted status such as **Request received** or **Planning**. |
+| Agent planning and replanning | ≤30 seconds for a new loan, ≤45 seconds for coordinated recovery | End-to-end machine time across the case's planning stages, including queue and tool calls. Exclude human waits and synthetic fixture pauses from this metric and report them separately. |
+| Respond to staff approval | ≤2 seconds | Approval submission to commit receipt or a typed stale/denied result. A stale result starts replanning separately. |
+
+Persist progress as it occurs and refresh only the changed console area. Batch independent reads, reuse the versioned policy index, and send only relevant evidence to Hermes. Measure the model, retrieval, and validation separately before tuning. Preserve fresh availability checks, citation checks, and approval boundaries. If bounded retries fail, surface the reason and the next staff action.
 
 ### Shared API, read scope, and commit contract
 

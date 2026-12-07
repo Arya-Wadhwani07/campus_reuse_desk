@@ -22,7 +22,8 @@ All paths in the table are relative to `/api/v1`. A role in the table still requ
 | Method and path | Input | Success response | Who uses it |
 |---|---|---|---|
 | GET `/session` | Authenticated session | `200` with `actor_id`, `display_name`, `roles[]`, and `allowed_demo_actions[]` for global staff actions | Any signed-in console user |
-| POST `/loan-requests` | `LoanRequest` | `202` with `case_id` and `state: planning` | Requester |
+| POST `/loan-requests` | `LoanRequest` | `202` with durable `case_id` and `state: planning` | Requester |
+| POST `/disruptions` | `DisruptionRequest` | `202` with durable `case_id` and `state: planning` | Authorized staff |
 | GET `/cases` | Optional `state` filter | `200` with scoped `cases[]` of `CaseView` | Requester, reviewer, or staff |
 | GET `/cases/{case_id}` | Case ID | `200` with `CaseView` | Authorized requester, reviewer, or staff |
 | GET `/cases/{case_id}/events?after=0` | Last cursor. Start at 0. | `200` with `case_id`, `events[]`, and `next_after` | Authorized requester, reviewer, or staff |
@@ -35,7 +36,9 @@ All paths in the table are relative to `/api/v1`. A role in the table still requ
 | POST `/operator-requests/{request_id}/decision` | `decision` of `confirm` or `decline`, exact `asset_id` and `window_start`, optional `reason` | `200` with updated `OperatorRequest`. Expired or changed requests return `409`. | Assigned operator |
 | POST `/demo/actions` | `action`, `fixture_version`, `case_id` for a competing booking | `200` with `action`, `fixture_version`, and affected `case_id` and `booking_id` where applicable | Staff in demo/evaluation mode |
 
-Demo actions are `reset_fixture`, `close_north_hall`, `take_loading_slot`, and `take_usb_c_adapter`. A competing booking updates the real demo ledger. The new-loan demo pauses after its first draft so staff can claim the slot before validation. A successful competing booking resumes that check. Live workflows use their normal uninterrupted path.
+Both intake routes persist the case and queue work before returning. The UI opens the case immediately and polls for progress while Hermes works asynchronously. Use the normal disruption route to report a closure in both operational and showcase runs.
+
+Demo actions are `reset_fixture`, `take_loading_slot`, and `take_usb_c_adapter`. They are available only in the isolated demo/evaluation environment. A competing booking updates that environment's reservation ledger through the same service. The new-loan showcase pauses after its first draft so staff can claim the slot before validation. A successful competing booking resumes that check. Normal requests continue directly to validation.
 
 ## Data shapes
 
@@ -44,6 +47,7 @@ Use snake_case JSON keys, opaque string IDs, ISO 8601 date-times with an offset,
 | Shape | Required fields |
 |---|---|
 | `LoanRequest` | `title`, `venue_id`, `setup_deadline`, `loan_start`, `loan_end`, `items[]` with `category`, `quantity`, `requirements[]`, `allow_substitutions`, `allow_partial`, and `pickup_preferences[]`. Backend validates times, quantities, and supported values. |
+| `DisruptionRequest` | `kind` of `site_closure` or `asset_unavailable`, `effective_at`, and `reason`. For a site closure include `site_id`; for unavailable equipment include `asset_id`. The service determines the affected reservations from current state. |
 | `CaseView` | `case_id`, `kind` (`allocation` or `recovery`), `title`, `state`, `current_revision_id`, `previous_revision_id`, `affected_reservation_ids[]`, `next_action` (short text or null), and `allowed_actions[]`. Supported actions are `approve`, `reject`, and the returned demo-action names. |
 | `TimelineEvent` | `event_id`, `seq`, `occurred_at`, `run_id`, `actor`, `kind`, `summary`, and `data`. Actors are `requester`, `hermes`, `app`, `operator`, `reviewer`, or `staff`. Sort by `seq` and resume from `next_after`. A filtered result can have numeric gaps. |
 | `RevisionView` | `case_id`, `revision_id`, `previous_revision_id`, `state`, `assumptions[]`, `plans[]`, `citations[]`, and `unresolved[]`. Each plan has `event_id`, nullable `reservation_id`, `venue_id`, `loan_start`, `loan_end`, `setup_deadline`, `ready_at`, `travel_to_venue_minutes`, `setup_minutes`, `stops[]`, and `allocations[]`. Allocation entries give `resource_id`, `label`, `quantity`, and a `disposition` of `reserve` or `retain`. A revision's proposed equipment, route, and cited evidence remain immutable after creation. |
@@ -54,7 +58,7 @@ Use snake_case JSON keys, opaque string IDs, ISO 8601 date-times with an offset,
 | Loan | `loan_id`, `event_id`, `status` of `confirmed`, `committed_revision_id`, `items[]` with `resource_id`, `label`, and `quantity`, plus `pickup_slot_ids[]`. The loans endpoint shows durable confirmed results. |
 | Inventory row | `resource_id`, `label`, `department`, `site`, `status` of `available`, `reserved`, or `blocked`, and `available_quantity`. Pickup capacity can use the same row shape with a slot ID as the resource ID. |
 
-Case states are `planning`, `replanning`, `awaiting_operator`, `awaiting_review`, `committed`, `rejected`, and `escalated`. Revision states are `draft`, `needs_operator`, `ready_for_review`, `stale`, `committed`, and `rejected`. A staff approval is a human decision. The UI displays a confirmed loan only after a commit receipt or durable loan read.
+Case states are `planning`, `replanning`, `awaiting_operator`, `awaiting_review`, `committed`, `rejected`, and `escalated`. Revision states are `draft`, `needs_operator`, `ready_for_review`, `stale`, `committed`, and `rejected`. Persist the validated revision at `awaiting_review` and release the agent run while waiting. Only an assigned human reviewer can approve or reject it. An operator confirmation supplies availability and cannot authorize a commit. The UI displays a confirmed new loan or amendment only after the approved revision's commit receipt or durable loan read.
 
 ### Timeline event details
 

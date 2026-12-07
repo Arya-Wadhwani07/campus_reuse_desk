@@ -2,7 +2,7 @@
 
 ## Page 1 · The project and what we’re building
 
-We’re building an agent that arranges short-term loans for student events at a fictional campus. **Facilities** handles tables and chairs through an inventory API. **Media Services** handles projector kits and adapters through a booking portal. **Event Logistics** handles carts, dollies, and dock slots. **Engineering AV** uses a staff queue for portable displays. Each department has its own pickup locations and rules.
+We’re building an equipment-loan application for campus operations. Our showcases use a fictional campus. **Facilities** handles furniture through an inventory API. **Media Services** handles AV equipment through a booking portal. **Event Logistics** handles carts and dock slots. **Engineering AV** uses an operator queue for displays.
 
 ### Two connected workflows
 
@@ -17,7 +17,7 @@ We’re building an agent that arranges short-term loans for student events at a
 | **Multi-step planning with self-correction** | A live inventory check invalidates the plan. Hermes uses the new facts to change the allocation or escalate. |
 | **Human-in-the-loop approval** | Staff approve or reject an exact proposal in a browser. A revised proposal needs fresh approval. |
 
-The demo shows why stock availability alone is insufficient. An eligible replacement can still fail the plan if the department cannot release it in time.
+The reviewer approves the exact validated plan in both workflows. An operator confirms availability. The app records a loan change only after staff approval and a successful commit.
 
 <div style="break-before: page; page-break-before: always;"></div>
 

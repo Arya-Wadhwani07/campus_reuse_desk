@@ -8,7 +8,7 @@ Work through the checkpoints in order. Record the command or run ID, result, and
 
 Use [API_CONTRACT.md](API_CONTRACT.md) as the implementation reference. The feature work in phases 3–5 includes the v1 FastAPI routes and Pydantic 2 models. Put schema types in `src/campus_reuse_desk/contracts/` and JSON routes in `src/campus_reuse_desk/web/api/`. Keep authorization and workflow rules in the application service used by both the JSON router and the console router.
 
-- Build the case and case-list reads, the timeline cursor, citations, inventory, loans, and operator queue to match the frozen response envelopes.
+- Implement normal intake for loan requests and staff disruption reports. Persist and queue each case before returning its ID. Build case reads, timeline cursors, citations, inventory, loans, and operator queue to match the API.
 - Bind reviewer and operator writes to the exact revision or request. Validate permissions and state using current durable data. Return the listed status codes and typed errors.
 - Translate the checked-in [new-loan samples](../fixtures/contracts/v1/new_loan.json) and [recovery samples](../fixtures/contracts/v1/coordinated_recovery.json) into route and contract tests during implementation.
 
@@ -29,13 +29,13 @@ Implement case and revision storage, operator requests and decisions, approvals,
 
 - Route reservation writes through the application. The agent may propose changes and request nonbinding operator availability. The authorized operator confirms only the specified asset and window, and the confirmation expires.
 - Validate current versions, approved rules, compatibility, exact operator confirmations, and aggregate equipment and pickup demand in the transaction. Use shared records so competing booking paths check the same state. Commit the complete set and receipt together. Return the existing receipt for a matching replay.
-- Publish the immutable revision, typed conflict, and commit result to the case timeline. Keep rejection and stale attempts inspectable.
+- Persist the validated revision as `awaiting_review`, release the model run, and resume only through the assigned human review action. Publish the revision, typed conflict, and commit result to the timeline. Keep rejection and stale attempts inspectable.
 
-**Check:** With the Firestore emulator, demonstrate denial for wrong roles or unrelated cases, authorized reads across affected reservations, rejection of a mismatched confirmation, zero allocation changes for stale or over-capacity approvals, rejection of combined demand that exceeds capacity even when each line fits, and exactly one write set for repeated or concurrent decisions.
+**Check:** With the Firestore emulator, assert that an operator-only confirmation and a pending review both leave allocations unchanged. Test rejection, wrong roles, unrelated cases, mismatched confirmations, stale or over-capacity approvals, and aggregate demand that exceeds capacity even when each line fits. Repeated or concurrent decisions produce exactly one write set.
 
 ## 4. Build the policy corpus, department channels, and itinerary validator
 
-Seed versioned synthetic contracts, policies, inventories, equipment compatibility, travel times, and special pickup rules. Create adapters for Facilities, the two department portals, and the Engineering operator queue. Use the corpus for bounded full-text retrieval with document, section, and version IDs. Define expected outcomes independently of Hermes before running the fixtures.
+Load the campus directory, policies, inventory, equipment compatibility, travel times, and pickup rules through validated configuration or imports. Seed synthetic records in the isolated evaluation environment. Create adapters for Facilities, the two department portals, and the Engineering operator queue. Use bounded full-text retrieval with document, section, and version IDs. Define expected outcomes independently of Hermes before running the fixtures.
 
 - Keep authoritative travel times, pickup windows, precedence, and event deadlines in fixture or server data. Use them when validating ordered stops, required carts, equipment bundles, and setup deadlines.
 - Arrange both fixtures so a useful required rule is absent from the first result. Set explicit resource quantities and slot capacities so a greedy early allocation to Event A leaves Event B short in the recovery case.
@@ -44,10 +44,10 @@ Seed versioned synthetic contracts, policies, inventories, equipment compatibili
 
 ## 5. Connect the Hermes workflows and verify each separately
 
-Use a limited project toolset. Hermes starts from the request or disruption, chooses resources and searches, records assumptions, asks for the relevant validation, and revises from returned facts. Persist each tool summary, citation, validation outcome, and revision so the interface can show progress. Keep tool timing separate from model usage.
+Use a limited project toolset. Hermes starts from the persisted request or disruption, chooses resources and searches, records assumptions, asks for validation, and revises from returned facts. Persist progress as it occurs. Batch independent lookups, reuse the versioned policy index, and keep the evidence passed to Hermes focused. Measure queue, model, retrieval, and validation time separately.
 
 1. **Allocation:** Use the [Showcase 1 fixture](CAPSTONE_PROJECT_SPEC.md#reference-scenarios). Hermes retrieves the missing cart rule and drafts a route using the 9:15 a.m. slot. Use a demo-only checkpoint after that draft so staff can place the competing booking before validation. Resume the workflow and let Hermes validate the draft and revise to 9:40 a.m. The revised plan is ready by 10:40 a.m. and only the approved revision creates a confirmed loan.
-2. **Recovery:** Close North Hall through the application. Open the proposal for the two affected events, then place the booking for the only USB-C adapter. Verify stale approval leaves allocations unchanged. Hermes retrieves the Engineering pickup evidence, waits for the operator response, and submits the revised route. Approve that revision and replay the same decision.
+2. **Recovery:** Report the North Hall closure through the normal staff disruption route. Open the proposal for the two affected events, then place the scripted booking for the only USB-C adapter in the isolated evaluation environment. Verify stale approval leaves allocations unchanged. Hermes retrieves the Engineering pickup evidence, waits for the operator response, and submits the revised route. Approve that revision and replay the same decision.
 
 **Check:** Both flows work through the API using deterministic integration tests and real model runs. Each model trace shows the reason for the follow-up search, the observed conflict, and a consequential plan change. The operator decline, timeout, and late-window variants end in the expected escalation. Application harnesses assert final Firestore state, including preserved chairs and one recovery commit receipt.
 
@@ -59,6 +59,6 @@ Share the tested branch, local startup instructions, the contract version, fixtu
 
 ## 7. Capture grading evidence with Arya
 
-Run the full agent and one-pass baseline on the same versioned fixtures and model with repeat runs. Record model and fixture versions, sample sizes, dates, latency, tokens, weekly cost assumptions, failure modes, and real traces for at least three injection tests against the operating demo environment. Keep detailed security evidence restricted as needed and curate the graded traces. Complete the README Capability-to-Code Map against the frozen source.
+Run the full agent and one-pass baseline with the same versioned fixtures and model. Target warm p95 ≤1 second for intake, ≤3 seconds for visible progress, ≤30 seconds of machine planning for allocation or ≤45 seconds for recovery, and ≤2 seconds for the reviewer result. Track human waits, cold/restarted runs, and timeouts separately. Record observed results, model and fixture versions, sample sizes, dates, tokens, weekly cost assumptions, failures, and at least three real injection test traces from the operating evaluation environment. Complete the README Capability-to-Code Map against the frozen source.
 
 **Check:** Both deployed showcases replay reliably. The 5–10 minute video, slide deck, evaluation report, source map, and individual process logs match the verified behavior. Each teammate reviews the grading claims and supplies their own process log.

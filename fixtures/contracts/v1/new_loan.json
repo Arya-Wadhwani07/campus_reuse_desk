@@ -38,8 +38,7 @@
             "staff"
           ],
           "allowed_demo_actions": [
-            "reset_fixture",
-            "close_north_hall"
+            "reset_fixture"
           ]
         }
       }
@@ -706,6 +705,21 @@
             }
           ],
           "unresolved": []
+        }
+      }
+    },
+    {
+      "label": "Verify no new loan while awaiting human review",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-loan-01/loans"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-loan-01",
+          "loans": []
         }
       }
     },

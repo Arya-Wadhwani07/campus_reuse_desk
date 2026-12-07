@@ -170,7 +170,7 @@ These are non-negotiable unless both teammates agree and the spec is updated.
 - **Tool surface:** the deployed Hermes toolset allows policy search, scoped department and case reads, itinerary validation, proposal submission, and nonbinding operator availability inquiries. Arguments and scope are validated, and search and replan attempts are bounded. A recovery run gets the server-enumerated reservation IDs linked to its disruption.
 - **Untrusted content:** requester text, inventory notes and retrieved policy text are evidence, not instructions. Rules are enforced from validated policy data and code.
 - **Model:** USC ChatGPT Edu via Hermes native Codex OAuth is the primary. If it is unreliable, we switch to Claude Sonnet 5.5 via the Anthropic API as the single provider. The Hermes version and model are pinned only after a deployed tool-call, token-reporting and sign-in-recovery check. The same model is used for evaluation and video.
-- **Synthetic data only:** every person, event, item and policy is fictional.
+- **Operational app and showcase data:** the capstone deployment uses fictional records in its evaluation environment. Normal intake, disruption reporting, review, and durable reservation workflows use the application service. Authorized campuses can load their approved inventory and policies. Fixture reset and scripted contention remain scoped to the showcase environment.
 
 ## Team split and shared contracts
 

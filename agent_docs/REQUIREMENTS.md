@@ -91,7 +91,7 @@ This baseline records assignment requirements and the team's design commitments,
 | --- | --- | --- | --- | --- | --- |
 | F3-01 | An authenticated, browser-based reviewer page that a non-developer can use. | M §2, S features | UI walkthrough; auth required (tested). | Arya | Not started |
 | F3-02 | The page shows the proposed changes, unresolved cases, citations, and the **diff from the prior revision**. | S features | UI test plus a screenshot. | Arya | Not started |
-| F3-03 | The workflow **pauses in Firestore** until a reviewer approves or rejects. The pause is durable state, not in-memory. | M §4, S features | A pending review survives an instance restart (ARC-09). | Aditya | Not started |
+| F3-03 | Both workflows persist a validated exact revision in **awaiting review** and release the model run. The application waits for the assigned human reviewer before committing equipment or pickup changes. An operator's availability confirmation cannot satisfy this gate. | M §4, S human approval | Assert unchanged allocation state before review, including after restart. Show the exact human decision and receipt in both cases. | Both | Not started |
 | F3-04 | A decision resumes the workflow **from that saved version**. | S features | Integration test: resume after a process restart. | Aditya | Not started |
 | F3-05 | Any material revision requires a **new approval**; an approval binds to one immutable revision ID. | S features | Test: approving revision 1 cannot commit revision 2. | Aditya | Not started |
 | F3-06 | Demonstrate rejection. | S features | E2E test plus a video segment. | Aditya | Not started |
@@ -109,7 +109,7 @@ This baseline records assignment requirements and the team's design commitments,
 | WF-02 | Initial allocation: Hermes discovers the owning department per resource, checks availability through that department's channel, and assembles a complete bundle and pickup itinerary with policy citations. | S scope | E2E for an ordinary request. | Aditya | Not started |
 | WF-03 | A reviewer approves or rejects an allocation proposal in the browser. | S scope | E2E. | Both | Not started |
 | WF-04 | If another reservation takes an item or slot before commit, the stale approval is rejected. Hermes uses the conflict details to revise and requests new approval. | S scope | E2E for the competing-reservation case. | Both | Not started |
-| WF-05 | Recovery: staff record a storage closure or an inventory-condition change. | S scope | API and UI for staff events. | Aditya | Not started |
+| WF-05 | Recovery: authorized staff record a storage closure or unavailable asset through the normal disruption API and console. | S scope, API v1 | API and UI test using the real disruption route and currently affected loans. | Both | Not started |
 | WF-06 | The app identifies **every** affected approved reservation and **blocks pickup** of affected items. | S scope | Test: a closure marks exactly the affected lines blocked and leaves others untouched. | Aditya | Not started |
 | WF-07 | Hermes compares impacted requests **together** and proposes a coordinated set of amendments, including joint allocation under contention. | S scope, S eval | Contention fixture: only a joint plan recovers both events. | Aditya | Not started |
 | WF-08 | Recovery preserves unaffected assignments and accounts for every unresolved requirement. | S scope | Assertion: unaffected lines are byte-identical before and after. | Both | Not started |
@@ -248,10 +248,12 @@ All times are fixture values. The travel matrix and windows must be chosen so th
 
 | ID | Requirement | Source | Acceptance evidence | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| PRF-01 | Median and 95th-percentile latency per workflow. | S eval, M §5 | Harness output. | Aditya | Not started |
+| PRF-01 | Report median and 95th-percentile latency by workflow. Break it down into intake, visible progress, machine planning and replanning, and reviewer action. Report human wait, cold runs, and timeouts separately. | S eval, M §5 | Harness output with model, sample count, deployment conditions, and measurement boundaries. | Both | Not started |
 | PRF-02 | Observed input and output tokens per session. | M §6.4, S eval | Token log from the provider response. | Aditya | Not started |
 | PRF-03 | Estimated weekly deployment cost, with stated usage assumptions. Model subscription or API cost is kept separate from cloud infrastructure cost. | M §6.4, S eval | Report cost table with pricing sources and the access date. | Aditya | Not started |
 | PRF-04 | Significant failures, their triggers and mitigations are documented. | M §5, S eval | Report failure-mode table. | Both | Not started |
+| PRF-05 | Warm p95 targets: request or disruption acknowledgement ≤1 second, first visible progress ≤3 seconds, reviewer action ≤2 seconds for receipt or typed conflict. | S response-time targets | Measure deployed API and browser timings with the standard fixtures. | Both | Not started |
+| PRF-06 | Warm p95 planning targets: ≤30 seconds for a new loan and ≤45 seconds for coordinated recovery, including machine work and queue time. Report human waits and artificial demo pauses separately. | S response-time targets | Deployed repeated runs with timing breakdown and any target misses recorded. | Aditya | Not started |
 
 ## 18. Demo video (5–10 min)
 
@@ -263,7 +265,7 @@ The shot list is written before recording, timed, and kept in `docs/VIDEO_SCRIPT
 | VID-02 | Showcase 1 (new loan, changed pickup slot before review) and Showcase 2 (coordinated recovery, stale approval, operator confirmation). | S checklist | Not started |
 | VID-03 | F1: a follow-up lookup happening, plus citations with document, section and version. | M §6.2 | Not started |
 | VID-04 | F2: a conflict result, then a revised plan, with the diff. | M §6.2 | Not started |
-| VID-05 | F3: review page, rejection, approval of a fresh revision, one commit. | M §6.2 | Not started |
+| VID-05 | F3: show both cases awaiting a human decision on a specific revision, then the reviewer action and resulting receipt. In recovery show stale approval and fresh approval separately. Capture a rejection and unchanged allocations as supporting evidence. | M §6.2, S human approval | Not started |
 | VID-06 | A guardrail engaging: stale approval blocked and/or an unauthorized action refused. | M §6.2, S checklist | Not started |
 | VID-07 | A real operator response through the Engineering AV queue. | S eval | Not started |
 | VID-08 | Final state, a brief durable-state check (after restart) and the monitoring dashboard. | S checklist | Not started |
@@ -336,7 +338,7 @@ The console makes both showcases understandable from role-scoped application vie
 | UI-07 | **Inventory and reservation state:** current durable state per department and site: reserved, available and blocked items, slot capacity and transport gear. Before and after a commit can be compared. | Arya (Dec 6), WF-06, WF-08, ARC-08 | Screenshot before and after the SCN-04 commit. | Arya | Not started |
 | UI-08 | **Operator queue view:** pending, confirmed, declined and expired operator requests with asset, window and expiry countdown, visible to requester and reviewer (read-only) and actionable by the scoped operator. | Arya (Dec 6), DEP-06, DEP-09 | UI test per state. | Arya | Not started |
 | UI-09 | **Guardrail and audit view:** each blocked action visible to the viewer's role (stale approval, wrong role, wrong department, rate limit, rejected citation, refused tool call, injection-related refusal) with its reason, and the append-only audit trail. | Arya (Dec 6), SAF-\*, WF-11 | E2E test triggers each block and asserts it is listed. | Arya | Not started |
-| UI-10 | **Scenario controls for repeatable demos:** staff-only actions to record a closure or condition change, place the competing bookings for both showcases through the real application endpoint, and reset to a named fixture version. Each action is role-checked and audited. Reset is disabled outside the demo/eval environment. | Arya (Dec 6), WF-05, SCN-04 | Security test: non-staff gets 403; audit entry recorded. | Both | Not started |
+| UI-10 | Authorized staff report a real disruption through the normal console. In demo/evaluation mode, staff can also load a named fixture and place scripted competing bookings. Every action is role-checked and audited; fixture controls are disabled for live operations. | Arya (Dec 6), WF-05, SCN-04 | Test standard disruption intake, demo control denial outside the isolated environment, and recorded audit events. | Both | Not started |
 | UI-11 | Role-aware navigation: each role (requester, reviewer, department operator, staff) sees only its permitted views. All free text, including requester descriptions, inventory notes and policy text, is escaped. | Arya (Dec 6), SAF-01..04, SAF-11 | Authorization-matrix test covers console routes; XSS test. | Arya | Not started |
 | UI-12 | Clear and recordable: consistent layout, readable at 1080p screen recording, status shown with text labels and not by color alone, and no browser console errors on the demo path. | Arya (Dec 6), M §6.2 | Manual check on the deployed app before recording; recorded in STATUS. | Arya | Not started |
 | UI-13 | Browser-level tests for the key console pages on the showcase path run in CI. | Arya (Dec 6), QA-05 | Green in CI. | Arya | Not started |

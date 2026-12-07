@@ -66,6 +66,7 @@ _Last updated: 2026-12-06 by Aditya and Codex._
 - Aditya cloned the repository and verified a local `aditya` branch tracking `origin/aditya`. The shared planning update was prepared on his local `main` by request.
 - Addressed the documentation audit: server-scoped recovery reads, app-owned commits with aggregate validation, evidence and timing requirements for the console, model constraints, and two showcase fixtures. Added both personal workflows.
 - Finalized the console stack and API v1. Added the versioned sample exchanges for both showcases so Arya can start independently.
+- Clarified operational workflows, added normal staff disruption intake, and set measurable speed targets and the durable reviewer gate for both workflows.
 
 **Not done yet**
 - Repository set up (Dec 6): remote `main`, `arya`, and `aditya` branches exist. Protection and merge settings are recorded in the session log. The last available Arya handoff records a collaborator invitation; acceptance and write access still need confirmation.
@@ -109,3 +110,4 @@ Append one line per session, newest last. Say who, what changed, and what is lef
 | 2026-12-06 | Arya + Claude Code | Added the PR template; switched to merge-commit-only merges; opened and merged the first PR (`arya` → `main`); enabled branch protection on `main`; created the `aditya` branch. | Aditya's collaborator invite; CI check to require once CI exists; D1, D8. |
 | 2026-12-06 | Aditya + Codex | Completed the audit follow-up on local `main`. Set ownership and model choices, clarified permission and transaction requirements, added two demo cases and both personal workflows. | Shared contract sign-off, collaborator access, cloud setup, and implementation. |
 | 2026-12-06 | Aditya + Codex | Selected the frontend stack, fixed the v1 API and browser boundaries, and wrote two versioned fixture exchanges and independent setup steps. | Publish the planning changes, then start console work and Cloud Run setup on the personal branches. |
+| 2026-12-06 | Aditya + Codex | Clarified operational scope, separated showcase controls, and documented p95 response-time targets and the exact approval gate. | Implement and measure those behaviors after setup. |

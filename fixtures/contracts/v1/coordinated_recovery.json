@@ -38,8 +38,7 @@
             "staff"
           ],
           "allowed_demo_actions": [
-            "reset_fixture",
-            "close_north_hall"
+            "reset_fixture"
           ]
         }
       }
@@ -87,18 +86,19 @@
       "role": "staff",
       "request": {
         "method": "POST",
-        "path": "/api/v1/demo/actions",
+        "path": "/api/v1/disruptions",
         "body": {
-          "action": "close_north_hall",
-          "fixture_version": "recovery-v1"
+          "kind": "site_closure",
+          "site_id": "north-hall",
+          "effective_at": "2026-12-09T07:15:00-08:00",
+          "reason": "North Hall is closed for maintenance."
         }
       },
       "response": {
-        "status": 200,
+        "status": 202,
         "body": {
-          "action": "close_north_hall",
-          "fixture_version": "recovery-v1",
-          "case_id": "case-recovery-01"
+          "case_id": "case-recovery-01",
+          "state": "planning"
         }
       }
     },
@@ -516,6 +516,69 @@
           "fixture_version": "recovery-v1",
           "case_id": "case-recovery-01",
           "booking_id": "booking-adapter"
+        }
+      }
+    },
+    {
+      "label": "Verify existing allocations before attempted review",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-recovery-01/loans"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-recovery-01",
+          "loans": [
+            {
+              "loan_id": "loan-event-a",
+              "event_id": "event-a",
+              "status": "confirmed",
+              "committed_revision_id": "existing-event-a",
+              "items": [
+                {
+                  "resource_id": "north-hall-tables-event-a",
+                  "label": "Originally reserved tables",
+                  "quantity": 4
+                },
+                {
+                  "resource_id": "north-hall-kit-event-a",
+                  "label": "Originally reserved AV kit",
+                  "quantity": 1
+                }
+              ],
+              "pickup_slot_ids": [
+                "north-hall-event-a"
+              ]
+            },
+            {
+              "loan_id": "loan-event-b",
+              "event_id": "event-b",
+              "status": "confirmed",
+              "committed_revision_id": "existing-event-b",
+              "items": [
+                {
+                  "resource_id": "north-hall-tables-event-b",
+                  "label": "Originally reserved tables",
+                  "quantity": 4
+                },
+                {
+                  "resource_id": "north-hall-kit-event-b",
+                  "label": "Originally reserved AV kit",
+                  "quantity": 1
+                },
+                {
+                  "resource_id": "chairs-unchanged",
+                  "label": "Preserved chairs",
+                  "quantity": 8
+                }
+              ],
+              "pickup_slot_ids": [
+                "north-hall-event-b"
+              ]
+            }
+          ]
         }
       }
     },
@@ -1261,6 +1324,69 @@
             }
           ],
           "unresolved": []
+        }
+      }
+    },
+    {
+      "label": "Verify existing allocations after stale approval and operator confirmation",
+      "role": "reviewer",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/cases/case-recovery-01/loans"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "case_id": "case-recovery-01",
+          "loans": [
+            {
+              "loan_id": "loan-event-a",
+              "event_id": "event-a",
+              "status": "confirmed",
+              "committed_revision_id": "existing-event-a",
+              "items": [
+                {
+                  "resource_id": "north-hall-tables-event-a",
+                  "label": "Originally reserved tables",
+                  "quantity": 4
+                },
+                {
+                  "resource_id": "north-hall-kit-event-a",
+                  "label": "Originally reserved AV kit",
+                  "quantity": 1
+                }
+              ],
+              "pickup_slot_ids": [
+                "north-hall-event-a"
+              ]
+            },
+            {
+              "loan_id": "loan-event-b",
+              "event_id": "event-b",
+              "status": "confirmed",
+              "committed_revision_id": "existing-event-b",
+              "items": [
+                {
+                  "resource_id": "north-hall-tables-event-b",
+                  "label": "Originally reserved tables",
+                  "quantity": 4
+                },
+                {
+                  "resource_id": "north-hall-kit-event-b",
+                  "label": "Originally reserved AV kit",
+                  "quantity": 1
+                },
+                {
+                  "resource_id": "chairs-unchanged",
+                  "label": "Preserved chairs",
+                  "quantity": 8
+                }
+              ],
+              "pickup_slot_ids": [
+                "north-hall-event-b"
+              ]
+            }
+          ]
         }
       }
     },
