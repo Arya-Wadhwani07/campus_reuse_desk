@@ -20,7 +20,7 @@ This file is the handoff between every working session, human or AI, for **Arya*
    Then summarize the current state and the next tasks for <your name> before writing code.
    ```
 
-3. Confirm which branch you are on. Never work directly on `main` (see [AGENTS.md → Version-control workflow](AGENTS.md#version-control-workflow)).
+3. Check out your personal branch (`arya` or `aditya`) and confirm you are on it. Never work directly on `main` (see [AGENTS.md → Version-control workflow](AGENTS.md#version-control-workflow)).
 
 ## Reading order
 
@@ -67,12 +67,13 @@ _Last updated: 2026-12-06 by Arya's Claude Code session._
 - Tightened standards in AGENTS.md: checkpoint commits with Conventional Commits, typing/mypy, settings module, structured logging, pre-commit hooks. Added root `CLAUDE.md` and `AGENTS.md` pointers (D7 resolved).
 
 **Not done yet**
-- Nothing pushed yet (waiting on Arya's call on repo visibility); Aditya not yet a collaborator; no branch protection.
+- `main` and the `arya` branch are pushed to GitHub (public, Arya's decision). Aditya is not yet a collaborator and has no `aditya` branch; no branch protection.
+- **No code starts until Aditya is set up.** Arya will say when.
 - Front-end stack not confirmed (D8 / Q-06; proposed FastAPI + Jinja + HTMX).
 - No code, no `pyproject.toml`, no CI, no GCP resources.
 
 **Next tasks, in order**
-1. Arya: push this scaffold to `main`, add Aditya as a collaborator, enable branch protection, decide whether the repo should be private until submission (INT-03).
+1. Arya: add Aditya as a collaborator and enable branch protection on `main`. Aditya: clone, create the `aditya` branch, and set up the assistant with the new-session prompt above.
 2. Both: confirm the Track A / Track B assignment (update the Team table above).
 3. Both: agree on and commit the shared contracts in `contracts/`, with contract tests.
 4. Both: settle the budget and model choice (Q-01, Q-04 in REQUIREMENTS.md), then do the deployed Hermes tool-call check on Dec 7.
@@ -104,3 +105,4 @@ Append one line per session, newest last. Say who, what changed, and what is lef
 | 2026-12-06 | Arya + Claude Code | Scaffolded the project; wrote AGENTS.md, REQUIREMENTS.md and CONTEXT.md; moved the spec and brief into `agent_docs/` and the supplied files into `reference_docs/`; renamed the folder to `campus_reuse_desk`. | GitHub repo, A/B split, budget, model choice. |
 | 2026-12-06 | Arya + Claude Code | Recorded the GitHub repo URL; initialized local git on `main` with `origin`; updated AGENTS.md D2 and the version-control section. | Initial push, collaborator, branch protection, visibility. |
 | 2026-12-06 | Arya + Claude Code | First commit on `main`. On branch `arya/frontend-and-standards`: added the operations console requirement (UI-01..UI-14, Q-06, D8), checkpoint-commit and coding standards, root `CLAUDE.md`/`AGENTS.md` pointers. | Push and PR pending the visibility decision; D8 front-end stack. |
+| 2026-12-06 | Arya + Claude Code | Pushed `main` publicly; renamed the working branch to the long-lived personal branch `arya` and pushed it; switched the branch convention in AGENTS.md to personal branches. Coding paused until Aditya is set up. | Aditya onboarding, branch protection, D8, PR from `arya` to `main`. |

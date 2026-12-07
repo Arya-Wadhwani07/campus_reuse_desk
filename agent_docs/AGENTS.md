@@ -180,10 +180,10 @@ Arya and Aditya will each take one track; which person takes which is open decis
 
 ## Version-control workflow
 
-The GitHub repository is <https://github.com/Arya-Wadhwani07/campus_reuse_desk> (owner Arya; currently public).
+The GitHub repository is <https://github.com/Arya-Wadhwani07/campus_reuse_desk> (owner Arya; public, by Arya's decision on Dec 6).
 
 - `main` is always releasable and protected: no direct pushes and no force-pushes, PRs only, CI must pass, and one approval from the other teammate.
-- Branches are named `<name>/<short-topic>`, for example `arya/firestore-commit` or `<teammate>/policy-index`. They are short-lived (under a day), and we rebase on `main` before opening a PR.
+- **Personal branches (Arya, Dec 6).** Each teammate works on one long-lived branch named after them: `arya` and `aditya`. Changes reach `main` only through a PR from that branch. Before opening a PR, rebase the branch on the latest `main` (or merge `main` into it if the branch is already shared) and resolve conflicts on the branch, never on `main`. Keep each PR small and single-purpose by opening it as soon as a checkpoint is ready, rather than letting the branch drift for days.
 - PRs stay small and single-purpose. The description states what changed, how it was tested (commands and results), and which requirement IDs it covers.
 - We use squash merges. Commit messages are imperative and descriptive.
 - Never commit secrets, `.env`, service-account keys, OAuth tokens, Firestore exports, virtual environments, caches or recordings.
@@ -262,7 +262,7 @@ A3 scored 75/100. Its regrade notes point to these causes, and each one maps to 
 | # | Question | Status |
 | --- | --- | --- |
 | D1 | Which of Arya and Aditya takes Track A and which takes Track B | Open (team names confirmed Dec 6) |
-| D2 | GitHub repository URL, visibility and branch-protection settings | URL resolved Dec 6: `Arya-Wadhwani07/campus_reuse_desk`. Visibility (currently public, see INT-03), adding Aditya, and branch protection still open |
+| D2 | GitHub repository URL, visibility and branch-protection settings | URL and visibility resolved Dec 6: `Arya-Wadhwani07/campus_reuse_desk`, public (Arya's decision, accepting that other teams can read it; see INT-03). Adding Aditya and branch protection still open |
 | D3 | GCP project ID, region, and spending budget for Cloud Run, Firestore and any paid model use | Open |
 | D4 | Primary model availability (ChatGPT Edu OAuth via Hermes, GPT-5.6 Sol) against the Claude Sonnet 5.5 fallback | Open; decide after the deployed check on Dec 7 |
 | D5 | Hermes Agent version to pin | Open; decide with D4 |
