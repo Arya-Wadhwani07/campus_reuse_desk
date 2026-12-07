@@ -1,6 +1,6 @@
 # Campus Reuse Desk — Team Working Agreement
 
-This is the standing agreement for everyone working on the capstone: both teammates and any AI coding assistant (Claude Code, Codex or similar). Read it at the start of every session, before any change. Repository discovery of a root `AGENTS.md` is not relied on; this file lives in `agent_docs/`.
+This is the standing agreement for everyone working on the capstone: both teammates and any AI coding assistant (Claude Code, Codex or similar). Read it at the start of every session, before any change. This file lives in `agent_docs/`; the root `CLAUDE.md` and `AGENTS.md` are pointers to it.
 
 **Read with:** [Project context](CONTEXT.md) · [Requirements](REQUIREMENTS.md) · [Project spec](CAPSTONE_PROJECT_SPEC.md) · [Teammate brief](TEAMMATE_BRIEF.md) · [Assignment 4 master](reference_docs/Assignment_4_Description.pdf) · [Capability-to-Code Map template](reference_docs/Capability-to-Code-Map.md)
 
@@ -70,6 +70,8 @@ Markdown filenames are uppercase (`AGENTS.md`, `README.md`). Directories are low
 ```text
 campus_reuse_desk/
 ├── README.md                 # Deliverable 1: setup, run, deploy, Capability-to-Code Map
+├── CLAUDE.md                 # pointer to agent_docs/AGENTS.md for Claude Code
+├── AGENTS.md                 # pointer to agent_docs/AGENTS.md for Codex and similar tools
 ├── .gitignore
 ├── .env.example              # placeholders only (added with the first runtime code)
 ├── pyproject.toml            # pinned dependencies (added with the first code)
@@ -106,7 +108,7 @@ Planned package layout, to be confirmed while we fix the shared contracts:
 | `agent/` | A | Narrow Hermes plugin: tool definitions, argument validation, call bounds. |
 | `workflow/` | B | Firestore store, immutable proposal revisions, review pause and resume, the transactional commit with idempotent decision IDs, audit events. |
 | `security/` | B | Authentication, roles (requester, reviewer, department operator), scope checks, rate limiting, input validation. |
-| `web/` | B | FastAPI app and requester, reviewer and operator pages. |
+| `web/` | B | FastAPI app and the operations console: requester, reviewer, operator and staff views, case timeline, agent trace, retrieval, revisions, itinerary, inventory and audit views (UI-01..UI-14). |
 | `observability/` | B | Structured logs with case and run IDs, metrics for latency, errors, provider failures, and blocked or stale approvals. |
 
 Empty folders hold a `.gitkeep` until real files arrive.
@@ -149,6 +151,8 @@ We claim exactly three menu features [M §2]. We do not add a fourth unless all 
 
 Durable state is required for HITL and for the Cloud Run topology [M §4], but we do not claim long-term memory as a separate feature.
 
+**Operations console (major team requirement, UI-01..UI-14).** Everything the system does must be visible in the web app: the live case timeline, agent tool calls, retrieval and citations, plan revisions and diffs, itineraries against deadlines, inventory state, the operator queue, blocked actions and the audit trail. Nobody should have to read a chat session or raw logs to understand a run. The console is the main surface in the demo video. It is not a menu feature claim; it is how the three features become visibly true.
+
 **Showcase acceptance** (from the spec): the deployed app opens a multi-department recovery proposal, blocks a stale approval after an intervening reservation, gets a real operator response through the synthetic queue, replans and cites the alternate route, and commits the newly approved changes exactly once. It uses a repeatable fixture and the real endpoints.
 
 ## Architecture rules
@@ -176,21 +180,29 @@ Arya and Aditya will each take one track; which person takes which is open decis
 
 ## Version-control workflow
 
-The GitHub repository is <https://github.com/Arya-Wadhwani07/campus_reuse_desk> (owner Arya; currently public).
+The GitHub repository is <https://github.com/Arya-Wadhwani07/campus_reuse_desk> (owner Arya; public, by Arya's decision on Dec 6).
 
-- `main` is always releasable and protected: no direct pushes and no force-pushes, PRs only, CI must pass, and one approval from the other teammate.
-- Branches are named `<name>/<short-topic>`, for example `arya/firestore-commit` or `<teammate>/policy-index`. They are short-lived (under a day), and we rebase on `main` before opening a PR.
+- `main` is always releasable and protected on GitHub: PRs only, one approval from the other teammate, stale approvals dismissed on new pushes, conversations resolved before merge, linear history not required, no force-pushes and no deletion. The required CI status check is added as soon as the CI workflow exists. Admin bypass stays available to Arya (repository owner) for emergencies only, and any bypass is recorded in the session log.
+- **Personal branches (Arya, Dec 6).** Each teammate works on one long-lived branch named after them: `arya` and `aditya`. Changes reach `main` only through a PR from that branch. Before opening a PR, rebase the branch on the latest `main` (or merge `main` into it if the branch is already shared) and resolve conflicts on the branch, never on `main`. Keep each PR small and single-purpose by opening it as soon as a checkpoint is ready, rather than letting the branch drift for days.
 - PRs stay small and single-purpose. The description states what changed, how it was tested (commands and results), and which requirement IDs it covers.
-- We use squash merges. Commit messages are imperative and descriptive.
+- PRs from personal branches are merged with a **merge commit** (the repository allows only this method). Squash merges would rewrite a long-lived branch's commits on `main` and make every later PR from it conflict. After a merge, fast-forward your branch to `main` (`git fetch && git merge --ff-only origin/main`). Merged branches are never deleted automatically.
+- Every PR uses `.github/pull_request_template.md`.
 - Never commit secrets, `.env`, service-account keys, OAuth tokens, Firestore exports, virtual environments, caches or recordings.
 - History is not rewritten on shared branches. Mistakes are undone with a revert commit.
-- The assistant may commit and push routine reviewed work only after the repository is configured and Arya authorizes it. Merges to `main`, deployments, visibility changes and branch-protection changes always need explicit human approval.
+- **Checkpoint commits (Arya, Dec 6).** The assistant commits on its working branch at every meaningful checkpoint without asking first: a finished feature, a passing test suite for a unit of work, a completed doc or contract change. Each commit is one coherent, working step, never a broken intermediate state, and passes the affected tests and lint first. Commits use [Conventional Commits](https://www.conventionalcommits.org/) prefixes (`feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `chore:`, `ci:`) with an imperative summary of 72 characters or fewer, plus a body explaining *why* and the requirement IDs advanced.
+- The assistant may push its own working branches and open PRs once the repository is configured and Arya has authorized it. Merges to `main`, deployments, visibility changes and branch-protection changes always need explicit human approval.
+- The root `CLAUDE.md` and root `AGENTS.md` are one-line pointers to this file, so Claude Code and Codex load the agreement automatically.
 
 ## Engineering standards
 
 - **Python** with `uv`, a project-local `.venv`, and pinned dependencies. FastAPI, Pydantic and the Firestore client are used for the app. Exact versions are pinned when first added.
 - `ruff` for lint and format; `bandit` and `pip-audit` for security checks. CI runs all of them plus the tests.
 - Keep the code simple enough for both of us to explain on video. No dead code, unused imports, speculative abstraction or commented-out blocks.
+- Type hints on every public function, checked by `mypy` in CI. Docstrings on public modules, classes and functions state purpose and failure behavior, not restated code.
+- Configuration comes from environment variables read in one settings module (Pydantic Settings). No hard-coded URLs, project IDs or credentials.
+- Structured logging only (no `print`), with case and run IDs on every workflow log line.
+- Small, single-purpose modules and functions; the module boundaries in the package table are respected.
+- Pre-commit hooks run ruff (lint and format), mypy and a secret scan locally, so CI failures are rare rather than routine.
 - Handle expected failures explicitly: a timeout, an unavailable department or an expired confirmation produces a typed result, not an exception leak.
 - **Attribution [M §7]:** code adapted from external sources gets `# Adapted from <source URL> — <one-line rationale>` and is also listed in the process log. Framework imports need no attribution. LLM assistance is disclosed in each process log.
 - Fixtures and policies are versioned (`version` field plus a changelog), so results stay reproducible.
@@ -251,9 +263,10 @@ A3 scored 75/100. Its regrade notes point to these causes, and each one maps to 
 | # | Question | Status |
 | --- | --- | --- |
 | D1 | Which of Arya and Aditya takes Track A and which takes Track B | Open (team names confirmed Dec 6) |
-| D2 | GitHub repository URL, visibility and branch-protection settings | URL resolved Dec 6: `Arya-Wadhwani07/campus_reuse_desk`. Visibility (currently public, see INT-03), adding Aditya, and branch protection still open |
+| D2 | GitHub repository URL, visibility and branch-protection settings | URL and visibility resolved Dec 6: `Arya-Wadhwani07/campus_reuse_desk`, public (Arya's decision, accepting that other teams can read it; see INT-03). Adding Aditya and branch protection still open |
 | D3 | GCP project ID, region, and spending budget for Cloud Run, Firestore and any paid model use | Open |
 | D4 | Primary model availability (ChatGPT Edu OAuth via Hermes, GPT-5.6 Sol) against the Claude Sonnet 5.5 fallback | Open; decide after the deployed check on Dec 7 |
 | D5 | Hermes Agent version to pin | Open; decide with D4 |
 | D6 | Python version (proposed 3.12 or later, matching what Hermes supports) | Proposed |
-| D7 | Whether to add a root `CLAUDE.md` or `AGENTS.md` pointer to this file so each teammate's AI tool loads it automatically | Proposed |
+| D7 | Whether to add a root `CLAUDE.md` or `AGENTS.md` pointer to this file so each teammate's AI tool loads it automatically | Resolved Dec 6: both added as pointers, so the standards are followed in every session |
+| D8 | Front-end stack for the operations console | Proposed: FastAPI + Jinja templates + HTMX (Python only, one deployable). See REQUIREMENTS Q-06 |

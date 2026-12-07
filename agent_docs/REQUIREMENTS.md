@@ -46,10 +46,10 @@ This baseline lists every requirement we must meet for full marks, with a stable
 
 | Criterion | Weight | What earns full marks [M §8] | Requirement IDs |
 | --- | --- | --- | --- |
-| Technical Implementation | 40% | ≥3 menu features working end to end and shown in the video. Framework fits the claims. Durable state for the persistence claims. README locates every feature. | F1-\*, F2-\*, F3-\*, ARC-\*, WF-\*, DOM-\*, DEP-\*, ITN-\*, SCN-\*, SUB-04, VID-\* |
+| Technical Implementation | 40% | ≥3 menu features working end to end and shown in the video. Framework fits the claims. Durable state for the persistence claims. README locates every feature. | F1-\*, F2-\*, F3-\*, ARC-\*, WF-\*, DOM-\*, DEP-\*, ITN-\*, SCN-\*, UI-\*, SUB-04, VID-\* |
 | Originality and Design | 20% | Original synthesis, not a tutorial copy and not A3. The slides explain *why* this topology fits this problem. Team scope is clearly larger than a solo project. | CAP-01, TEAM-\*, PRS-02, PRS-03 |
 | Evaluation and Results | 15% | Quantitative metrics. A custom harness with methodology, sample size, date and interpretation. ≥3 injection tests. Results backed by code, traces and reproducible evidence. | EVL-\*, INJ-\*, PRF-\*, RPT-\* |
-| Presentation Clarity and Demo | 15% | ≥10 slides at spec-level depth, so a reader could rebuild the architecture. A 5–10 min video showing every feature and a guardrail. Direct technical register. | PRS-\*, VID-\* |
+| Presentation Clarity and Demo | 15% | ≥10 slides at spec-level depth, so a reader could rebuild the architecture. A 5–10 min video showing every feature and a guardrail. Direct technical register. | PRS-\*, VID-\*, UI-14 |
 | Safety, Ethics, Alignment | 10% | Guardrails across appropriate surfaces, implemented in source. ≥3 injection attacks with actual results. Failure modes and mitigations documented. Scored on evidence built, not claims. | SAF-\*, INJ-\*, RPT-04 |
 
 ## 3. Team scope
@@ -318,7 +318,28 @@ The shot list is written before recording, timed, and kept in `docs/VIDEO_SCRIPT
 | QA-07 | Stress and concurrency: N parallel approvals and reservations on contested stock produce zero double-bookings and one commit per decision ID. | Stress report. | B | Not started |
 | QA-08 | Deployed smoke check after every deploy (health, sign-in, tool round trip, Firestore read and write, logs). | Script output. | B | Not started |
 | QA-09 | Map checker: a script verifies that every README map path and line range exists and contains the named symbol at HEAD. | Script output on the frozen commit. | Both | Not started |
-| QA-10 | CI runs lint (ruff), security scans (bandit, pip-audit) and the full offline suite with zero failures and zero skips. | CI badge or run link. | B | Not started |
+| QA-10 | CI runs lint and format checks (ruff), type checks (mypy), security scans (bandit, pip-audit) and the full offline suite with zero failures and zero skips. | CI badge or run link. | B | Not started |
+
+## 23. Operations console (front end) — major requirement
+
+Added Dec 6 at Arya's request. Anyone watching the app must be able to see **everything the system does**, with nothing that has to be inferred from a chat session, raw logs or the Firestore console. The console is also the main surface for the demo video, so it carries much of the Presentation and Technical Implementation evidence. It extends ARC-02 and F3-01 and does not replace them. Every role check stays server-side (SAF-01..SAF-04). The console only **displays** state and calls the same authenticated app endpoints; it never becomes a second write path.
+
+| ID | Requirement | Source | Acceptance evidence | Owner | Status |
+| --- | --- | --- | --- | --- | --- |
+| UI-01 | A single authenticated web console, served by the app, from which a non-developer can follow any case end to end: request → retrieval → plan → validation → conflict → revision → operator decision → review → commit. | Arya (Dec 6), ARC-02 | Walkthrough by the teammate who did not build it, done without reading logs. | B | Not started |
+| UI-02 | **Case timeline:** every workflow step of every run in order, with timestamp, case ID, run ID, actor (requester, Hermes, app, operator, reviewer) and outcome. It updates while the agent runs (polling or server-sent events), with no manual refresh. | Arya (Dec 6), OBS-01 | E2E test asserts timeline entries for SCN-02; screen capture of a live update. | A+B | Not started |
+| UI-03 | **Agent trace panel:** each Hermes tool call with validated arguments, a result summary, its duration and token usage. Refused or out-of-bounds calls are shown as refused. | Arya (Dec 6), F2-02, PRF-02 | Trace panel populated from the persisted run record, not from in-memory state. | A+B | Not started |
+| UI-04 | **Retrieval panel:** every query, the evidence IDs it returned, the coverage judgment that triggered a follow-up, and each citation (document, section, version) linked to the cited policy text. | Arya (Dec 6), F1-03, F1-06, F1-07 | Screenshot for the SCN-02 follow-up lookup. | A+B | Not started |
+| UI-05 | **Plan and revision view:** the structured plan with its assumptions, the validation result, any failed assumption with current facts, and a side-by-side diff between revisions. | Arya (Dec 6), F2-03, F2-05, F3-02 | UI test on a two-revision case. | B | Not started |
+| UI-06 | **Itinerary view:** each event's ordered stops on a timeline, showing pickup window, handoff, travel, setup, ready-by time and the event deadline. Infeasible or late stops are flagged with the reason (for example 9:50 + 3 + 15 + 10 = 10:18 > 10:00). | Arya (Dec 6), ITN-01, ITN-03 | UI test for SCN-02 (9:58 feasible) and the SCN-03 late variant. | B | Not started |
+| UI-07 | **Inventory and reservation state:** current durable state per department and site: reserved, available and blocked items, slot capacity and transport gear. Before and after a commit can be compared. | Arya (Dec 6), WF-06, WF-08, ARC-08 | Screenshot before and after the SCN-04 commit. | B | Not started |
+| UI-08 | **Operator queue view:** pending, confirmed, declined and expired operator requests with asset, window and expiry countdown, visible to requester and reviewer (read-only) and actionable by the scoped operator. | Arya (Dec 6), DEP-06, DEP-09 | UI test per state. | B | Not started |
+| UI-09 | **Guardrail and audit view:** every blocked action (stale approval, wrong role, wrong department, rate limit, rejected citation, refused tool call, injection-related refusal) with its reason, and the append-only audit trail. | Arya (Dec 6), SAF-\*, WF-11 | E2E test triggers each block and asserts it is listed. | B | Not started |
+| UI-10 | **Scenario controls for repeatable demos:** staff-only actions to record a closure or condition change, place the competing booking for SCN-02, and reset to a named fixture version. Each action is role-checked and audited. Reset is disabled outside the demo/eval environment. | Arya (Dec 6), WF-05, SCN-04 | Security test: non-staff gets 403; audit entry recorded. | B | Not started |
+| UI-11 | Role-aware navigation: each role (requester, reviewer, department operator, staff) sees only its permitted views. All free text, including requester descriptions, inventory notes and policy text, is escaped. | Arya (Dec 6), SAF-01..04, SAF-11 | Authorization-matrix test covers console routes; XSS test. | B | Not started |
+| UI-12 | Clear and recordable: consistent layout, readable at 1080p screen recording, status shown with text labels and not by color alone, and no browser console errors on the demo path. | Arya (Dec 6), M §6.2 | Manual check on the deployed app before recording; recorded in STATUS. | B | Not started |
+| UI-13 | Browser-level tests for the key console pages on the showcase path run in CI. | Arya (Dec 6), QA-05 | Green in CI. | B | Not started |
+| UI-14 | The demo video uses the console as its main surface for showing all three features, a guardrail and the final state. | Arya (Dec 6), VID-01..08 | Shot list in `docs/VIDEO_SCRIPT.md` references console views. | Both | Not started |
 
 ---
 
@@ -331,7 +352,8 @@ The shot list is written before recording, timed, and kept in `docs/VIDEO_SCRIPT
 | Q-03 | M §2 cites LangGraph `interrupt()` as the canonical HITL pattern. We use a Hermes tool loop with a Firestore-persisted pause. | "Other frameworks have equivalents" allows this, but we must show the equivalence. | Slides and map explain: the pause is persisted, resume is keyed by revision, and the approval surface is a web form. |
 | Q-04 | Budget for Cloud Run, Firestore and any paid model. | The cost section and the fallback choice depend on it. | Arya and Aditya to decide together (Arya, Dec 6). |
 | Q-05 | Is a GitHub link or a ZIP the final submission format? | Map links must resolve for graders. | Default: a GitHub link to the frozen commit, plus a ZIP as backup. |
+| Q-06 | Front-end stack for the operations console (section 23). | Four-day schedule; both of us must be able to explain it. | Proposed: server-rendered FastAPI + Jinja templates with HTMX for live updates, so the app is Python only, with no separate build or deploy. Confirm before Track B starts on the UI (AGENTS.md D8). |
 
 ## Coverage check
 
-This baseline was built by reading all 13 pages of M, the full S, T, MAP and the Brightspace notes. Every rubric bullet in M §8, every deliverable bullet in M §6, every hard cap, every guardrail and adversarial item in M §5, and every table row and paragraph in S has at least one ID above. Requirements in M that do not apply to our design (A2A, computer use, hybrid routing, long-term memory as a separate claim, Paths 2–4, named benchmarks) are deliberately not claimed. Claiming them shallowly would cost marks under Papa's rule ("three implemented well beats seven implemented shallow").
+This baseline was built by reading all 13 pages of M, the full S, T, MAP and the Brightspace notes. Section 23 (operations console) was added Dec 6 at Arya's request and is a team requirement on top of M. Every rubric bullet in M §8, every deliverable bullet in M §6, every hard cap, every guardrail and adversarial item in M §5, and every table row and paragraph in S has at least one ID above. Requirements in M that do not apply to our design (A2A, computer use, hybrid routing, long-term memory as a separate claim, Paths 2–4, named benchmarks) are deliberately not claimed. Claiming them shallowly would cost marks under Papa's rule ("three implemented well beats seven implemented shallow").
