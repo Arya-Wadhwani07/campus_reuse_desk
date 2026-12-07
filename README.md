@@ -1,6 +1,6 @@
 # Campus Reuse Desk
 
-An agentic equipment-loan coordinator for a fictional campus reuse center, built for CSCI 599 Assignment 4 (Final Capstone). Hermes assembles multi-department equipment bundles and pickup itineraries, recovers approved reservations after a disruption, and waits for staff approval before the application commits any change in one Firestore transaction.
+Campus Reuse Desk is a planned equipment-loan coordinator for a fictional campus reuse center, designed for CSCI 599 Assignment 4. Hermes will assemble multi-department equipment bundles and pickup itineraries. Staff will approve a specific proposal before the application commits an allocation or a coordinated recovery in Firestore.
 
 > **Status:** project scaffold. Setup, run and deployment instructions, and the completed Capability-to-Code Map, will be added as each part is implemented and verified.
 
@@ -13,7 +13,14 @@ An agentic equipment-loan coordinator for a fictional campus reuse center, built
 | [agent_docs/REQUIREMENTS.md](agent_docs/REQUIREMENTS.md) | Every graded requirement with ID, source, evidence, owner and status |
 | [agent_docs/CAPSTONE_PROJECT_SPEC.md](agent_docs/CAPSTONE_PROJECT_SPEC.md) | Full design specification |
 | [agent_docs/TEAMMATE_BRIEF.md](agent_docs/TEAMMATE_BRIEF.md) | Two-page project summary |
+| [Aditya's workflow](agent_docs/Aditya_workflow.md) | Backend, Hermes, Firestore, Cloud Run, and verification checkpoints |
+| [Arya's workflow](agent_docs/Arya_workflow.md) | Interactive operations console, contract fixtures, and browser verification checkpoints |
 | [agent_docs/reference_docs/](agent_docs/reference_docs/) | Assignment 4 master and the Capability-to-Code Map template (unchanged) |
+
+## Planned demo
+
+1. **New equipment loan.** Hermes retrieves a missing cart-release rule, verifies pickup availability, and revises the itinerary when an early loading slot becomes unavailable. A reviewer approves the revised proposal and the console shows the confirmed loan.
+2. **Two-event recovery.** A North Hall closure displaces two approved loans. A competing booking makes the reviewed proposal stale, so Hermes searches for an alternative, obtains an Engineering operator confirmation, and replans. Staff approve the new revision and the app applies the coordinated amendments once.
 
 ## Setup
 

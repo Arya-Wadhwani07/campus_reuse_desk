@@ -6,8 +6,8 @@ We’re building an agent that arranges short-term loans for student events at a
 
 ### Two connected workflows
 
-1. **Allocate equipment.** Hermes finds each owner and request channel, assembles compatible equipment, and plans the order and timing of pickups. The itinerary accounts for travel, loading windows, dependencies such as getting the cart first, and setup before the event. Staff approve the exact plan.
-2. **Recover approved reservations.** North Hall closes and disrupts two events. Hermes coordinates replacement tables, a cart, and AV pickups across three sites. Another booking takes the only USB-C adapter mid-review, so the app blocks the stale approval. Hermes checks the substitution policy, gets an Engineering operator’s confirmation for an alternate display, and replans the route for fresh approval. A handoff that misses the deadline triggers escalation.
+1. **New equipment loan.** Hermes retrieves the missing Facilities cart rule and proposes an itinerary. Another booking fills the loading slot before validation. Hermes finds a later slot, rechecks setup time, and presents the revision for staff approval. The console shows the confirmed loan.
+2. **Coordinated recovery.** North Hall closes and disrupts two events. Another booking takes the only USB-C adapter mid-review, so the app blocks stale approval. Hermes finds an alternative, retrieves the Engineering pickup rule, and waits for the operator. Staff approve the revised route and the app commits the amendment once.
 
 ### Three advanced features
 
@@ -35,8 +35,8 @@ Compare the full agent with a one-pass retrieval baseline on fixtures with known
 
 Submit the source and README with the completed **Capability-to-Code Map**, a **5–10 minute deployed demo**, a **10+ slide technical presentation** covering the five required topics, and the evaluation report. Each person submits their own **200–300 word process log**.
 
-### Suggested split
+### Team split
 
-One of us can own department adapters, policy retrieval, and itinerary planning. The other can own operator and reviewer workflows, Firestore transactions, and deployment. We’ll agree on the proposal format, then integrate and test the demo together.
+[Aditya](Aditya_workflow.md) owns the backend, agents, Firestore, and Cloud Run. [Arya](Arya_workflow.md) owns the interactive console and browser tests. We’ll agree on the shared API payloads, verify independently on our branches, and then integrate both cases.
 
 [Full project specification](CAPSTONE_PROJECT_SPEC.md) · [Assignment 4 master](reference_docs/Assignment_4_Description.pdf)

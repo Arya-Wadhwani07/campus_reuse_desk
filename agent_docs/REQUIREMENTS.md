@@ -1,14 +1,14 @@
 # Campus Reuse Desk — Requirements Baseline
 
-This baseline lists every requirement we must meet for full marks, with a stable ID, its source, the evidence that proves it and an owner. Results that have actually been verified go in `STATUS.md` (created with the first runnable code). This file records only *what* must be true and *how we will prove it*.
+This baseline records assignment requirements and the team's design commitments, with IDs, evidence, and owners. Verified results go in `STATUS.md` when the first runnable code is added. The master defines the graded requirements.
 
 **Read with:** [Working agreement](AGENTS.md) · [Project context](CONTEXT.md) · [Project spec](CAPSTONE_PROJECT_SPEC.md) · [Assignment 4 master](reference_docs/Assignment_4_Description.pdf)
 
 ## How to use this file
 
 - **IDs are stable.** Never renumber or reuse one. A dropped requirement is marked `Withdrawn` with a reason.
-- **Status values:** `Not started` → `In progress` → `Implemented` (code merged, unit and integration tests pass) → `Verified` (the evidence in the Acceptance column exists and is linked from `STATUS.md`). Only `Verified` counts toward the grade.
-- **Owner:** `A` = domain, retrieval, adapters, planning, Hermes tools. `B` = workflow, Firestore, auth, UI, deployment, observability. `Both` = shared. A and B are mapped to Arya and Aditya in [AGENTS.md](AGENTS.md#team-split-and-shared-contracts).
+- **Status values:** `Not started` → `In progress` → `Implemented` (code merged, unit and integration tests pass) → `Verified` (the evidence in the Acceptance column exists and is linked from `STATUS.md`). Use `Verified` to track which claims the team can demonstrate.
+- **Owner:** Aditya owns backend, Hermes, Firestore, APIs, security, and deployment. Arya owns the interactive browser console and browser verification. Both own the shared contracts, fixtures used as interface examples, integration, and final evidence. See [Aditya's workflow](Aditya_workflow.md) and [Arya's workflow](Arya_workflow.md).
 - **Every PR names the IDs it advances.** A PR that changes behavior without an ID either adds one here or is out of scope.
 
 ### Source keys
@@ -16,7 +16,7 @@ This baseline lists every requirement we must meet for full marks, with a stable
 | Key | Source | Authority |
 | --- | --- | --- |
 | **M** | [Assignment_4_Description.pdf](reference_docs/Assignment_4_Description.pdf), 13 pages; sections cited as `M §n` | Governs everything. Wins any conflict. |
-| **BS** | Brightspace assignment notes (pasted by Arya, Dec 6) | Due date and the five deliverable types. |
+| **BS** | Brightspace assignment notes (recorded by Arya, Dec 6) | Due date and the five deliverable types. |
 | **MAP** | [Capability-to-Code-Map.md](reference_docs/Capability-to-Code-Map.md) | Required README map format. |
 | **S** | [CAPSTONE_PROJECT_SPEC.md](CAPSTONE_PROJECT_SPEC.md); sections cited by heading | Our design. Must stay consistent with M. |
 | **T** | [TEAMMATE_BRIEF.md](TEAMMATE_BRIEF.md) | Summary of S; adds no requirements. |
@@ -32,9 +32,9 @@ This baseline lists every requirement we must meet for full marks, with a stable
 | SUB-03 | `README.md` covers setup, run and deployment, reproducible from a clean clone. | M §6.1 | Fresh-clone dry run by the teammate who did not write the section. | Both | Not started |
 | SUB-04 | README contains the **Capability-to-Code Map** in the supplied format (Category, Claimed Feature / Guardrail / Eval, Source File(s) & Line Numbers, Key Class / Function, Notes / Scope), covering all 3 features, guardrails, adversarial evals, evaluation harness, and deployment/persistence. | M §6.1, MAP, S checklist | Each row's path and line range opens to the named symbol at the frozen commit; checked by script (see QA-09). | Both | Not started |
 | SUB-05 | Map rows link to reproducible evidence: traces, eval output, durability captures. | S checklist | Every link resolves to a committed file. | Both | Not started |
-| SUB-06 | Deliverable 2: demo video, **5–10 min MP4**, uploaded to Brightspace or as an accessible hosted link. | M §6.2, BS | File duration is between 5:00 and 10:00; plays end to end. See section 13. | Both | Not started |
-| SUB-07 | Deliverable 3: technical presentation, **≥10 slides**, covering all 5 topics. | M §6.3 | See section 14. | Both | Not started |
-| SUB-08 | Deliverable 4: evaluation report with quantitative metrics (Markdown or PDF). | M §6.4 | `docs/EVALUATION_REPORT.md`. See section 15. | Both | Not started |
+| SUB-06 | Deliverable 2: demo video, **5–10 min MP4**, uploaded to Brightspace or as an accessible hosted link. | M §6.2, BS | File duration is between 5:00 and 10:00; plays end to end. See section 18. | Both | Not started |
+| SUB-07 | Deliverable 3: technical presentation, **≥10 slides**, covering all 5 topics. | M §6.3 | See section 19. | Both | Not started |
+| SUB-08 | Deliverable 4: evaluation report with quantitative metrics (Markdown or PDF). | M §6.4 | `docs/EVALUATION_REPORT.md`. See section 20. | Both | Not started |
 | SUB-09 | Deliverable 5: an **individual** `PROCESS_LOG.md`, 200–300 words, from each of Arya and Aditya, submitted separately. | M §6.5, §7 | Two files in `process_logs/`, word counts checked, each submitted by its author. | Each | Not started |
 | CAP-01 | Not an Assignment 3 extension, rebadge or continuation (Originality would be capped at 10/20). | M §1, §2, §6 | No A3 code, imports or copied files. The slides state what is new. | Both | Not started |
 | CAP-02 | ≥3 **real** prompt-injection attacks with execution traces and mitigations (Evaluation would be capped at 7.5/15). | M §5, §6 | INJ-01..INJ-06 verified. | Both | Not started |
@@ -56,7 +56,7 @@ This baseline lists every requirement we must meet for full marks, with a stable
 
 | ID | Requirement | Source | Acceptance evidence | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| TEAM-01 | Scope is visibly larger than a solo project through workflow breadth, integration depth, implementation size or evaluation rigor. Ours: two connected workflows, four department channels including a human operator queue, transactional concurrency control, and evaluation against a baseline. | M §2, §8 | A slide explicitly states the scope argument; the video shows both workflows. | Both | Not started |
+| TEAM-01 | Scope is visibly larger than a solo project through workflow breadth, integration depth, implementation size or evaluation rigor. Ours: two connected workflows, four department channels including a human operator queue, transactional concurrency control, and evaluation against a baseline. | M §2, §8 | A slide compares the team's workflow and integration depth with the Assignment 3 complexity floor; the video shows both workflows. | Both | Not started |
 | TEAM-02 | Both teammates make substantial, attributable contributions; each process log covers its author's own part. | M §7 | Git history and PRs by both authors; each log names concrete modules. | Both | Not started |
 | TEAM-03 | Both teammates agree on the policy and proposal contracts, integrate the two workflows, and verify real end-to-end runs together. | S split | `contracts/` PRs approved by both; a joint E2E run recorded. | Both | Not started |
 
@@ -64,103 +64,103 @@ This baseline lists every requirement we must meet for full marks, with a stable
 
 | ID | Requirement | Source | Acceptance evidence | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| F1-01 | Versioned synthetic policy corpus covering eligibility, substitutions, priority, partial fulfillment, and location-specific pickup, with an explicit version per document. | S scope, S features | `policies/` files with front-matter `doc_id`, `version`, `sections`; a changelog. | A | Not started |
-| F1-02 | Local full-text index over the corpus, with a **bounded** search tool exposed to Hermes (maximum results and maximum calls per decision). | S features, S model/retrieval | Unit tests for ranking and limits; a call beyond the bound is refused in code. | A | Not started |
-| F1-03 | The agent judges whether retrieved evidence covers the decision and issues a **targeted follow-up query** when a rule is missing or ambiguous (for example, the alternate site's pickup requirements). | M §2, S features | A trace showing query 1, a coverage judgment, and query 2 with different terms and new evidence IDs. | A | Not started |
-| F1-04 | Each material citation stores document ID, section and version. | S features | Proposal schema field; contract test. | A | Not started |
-| F1-05 | Citation references and required evidence are **verified in code** before a proposal can go to review. An invalid or missing citation blocks submission. | M §2, S features | Integration test: a fabricated citation is rejected, and a missing required policy class is rejected. | A | Not started |
-| F1-06 | Search queries and evidence IDs are persisted per run, so a grader can see why the second lookup happened. | S features | Firestore run record; shown on the review page or in the trace export. | A+B | Not started |
-| F1-07 | The review page shows the citations for every material claim, every denied substitution and every shortfall. | S scope | UI test plus a screenshot. | B | Not started |
+| F1-01 | Versioned synthetic policy corpus covering eligibility, substitutions, priority, partial fulfillment, and location-specific pickup, with an explicit version per document. | S scope, S features | `policies/` files with front-matter `doc_id`, `version`, `sections`; a changelog. | Aditya | Not started |
+| F1-02 | Local full-text index over the corpus, with a **bounded** search tool exposed to Hermes (maximum results and maximum calls per decision). | S features, S model/retrieval | Unit tests for ranking and limits; a call beyond the bound is refused in code. | Aditya | Not started |
+| F1-03 | The agent judges whether retrieved evidence covers the decision and issues a **targeted follow-up query** when a rule is missing or ambiguous (for example, the alternate site's pickup requirements). | M §2, S features | A trace showing query 1, a coverage judgment, and query 2 with different terms and new evidence IDs. | Aditya | Not started |
+| F1-04 | Each material citation stores document ID, section and version. | S features | Proposal schema field; contract test. | Aditya | Not started |
+| F1-05 | Citation references and required evidence are **verified in code** before a proposal can go to review. An invalid or missing citation blocks submission. | M §2, S features | Integration test: a fabricated citation is rejected, and a missing required policy class is rejected. | Aditya | Not started |
+| F1-06 | Search queries and evidence IDs are persisted per run, so a grader can see why the second lookup happened. | S features | Firestore run record; shown on the review page or in the trace export. | Both | Not started |
+| F1-07 | The review page shows the citations for every material claim, every denied substitution and every shortfall. | S scope | UI test plus a screenshot. | Arya | Not started |
 | F1-08 | Feature visibly triggers in the video (follow-up lookup plus citation). | M §6.2 | Video timestamp recorded in VID-03. | Both | Not started |
 
 ## 5. Advanced feature F2 — Multi-step planning with self-correction
 
 | ID | Requirement | Source | Acceptance evidence | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| F2-01 | Hermes produces a **structured plan**: affected reservations, stock selections, pickup constraints, and assumptions to verify. | S features | Plan schema in `contracts/`; contract test. | A | Not started |
-| F2-02 | Hermes calls domain tools to inspect live state and validate the plan before submitting it. | S features | Trace shows read and validate calls before the submit call. | A | Not started |
-| F2-03 | A conflict result names the **failed assumption** and the **current facts**. | S features | Validator and commit-conflict payload schema; unit tests. | A+B | Not started |
-| F2-04 | Hermes selects a different allocation, pickup strategy or escalation, and submits a new verifiable plan. This is not a fixed chain: verification and revision happen at a decision point. | M §2, S features | E2E test: an injected conflict leads to revision v2 with a different selection, which passes validation. | A | Not started |
-| F2-05 | Both plan versions and the validation result are stored and inspectable, with a diff. | S features | Immutable revisions in Firestore; diff on the review page. | B | Not started |
-| F2-06 | Replan attempts are bounded; when the bound is exhausted, the result is escalation, never a loop. | S guardrails | Unit test at the bound. | A | Not started |
+| F2-01 | Hermes produces a **structured plan**: affected reservations, stock selections, pickup constraints, and assumptions to verify. | S features | Plan schema in `contracts/`; contract test. | Aditya | Not started |
+| F2-02 | Hermes calls domain tools to inspect live state and validate the plan before submitting it. | S features | Trace shows read and validate calls before the submit call. | Aditya | Not started |
+| F2-03 | A conflict result names the **failed assumption** and the **current facts**. | S features | Validator and commit-conflict payload schema; unit tests. | Both | Not started |
+| F2-04 | Hermes selects a different allocation, pickup strategy or escalation, and submits a new verifiable plan. This is not a fixed chain: verification and revision happen at a decision point. | M §2, S features | E2E test: an injected conflict leads to revision v2 with a different selection, which passes validation. | Aditya | Not started |
+| F2-05 | Both plan versions and the validation result are stored and inspectable, with a diff. | S features | Immutable revisions in Firestore; diff on the review page. | Aditya | Not started |
+| F2-06 | Replan attempts are bounded; when the bound is exhausted, the result is escalation, never a loop. | S guardrails | Unit test at the bound. | Aditya | Not started |
 | F2-07 | Feature visibly triggers in the video (stale conflict leads to a replan). | M §6.2 | VID-04 timestamp. | Both | Not started |
 
 ## 6. Advanced feature F3 — Human-in-the-loop approval
 
 | ID | Requirement | Source | Acceptance evidence | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| F3-01 | An authenticated, browser-based reviewer page that a non-developer can use. | M §2, S features | UI walkthrough; auth required (tested). | B | Not started |
-| F3-02 | The page shows the proposed changes, unresolved cases, citations, and the **diff from the prior revision**. | S features | UI test plus a screenshot. | B | Not started |
-| F3-03 | The workflow **pauses in Firestore** until a reviewer approves or rejects. The pause is durable state, not in-memory. | M §4, S features | A pending review survives an instance restart (ARC-09). | B | Not started |
-| F3-04 | A decision resumes the workflow **from that saved version**. | S features | Integration test: resume after a process restart. | B | Not started |
-| F3-05 | Any material revision requires a **new approval**; an approval binds to one immutable revision ID. | S features | Test: approving revision 1 cannot commit revision 2. | B | Not started |
-| F3-06 | Demonstrate rejection. | S features | E2E test plus a video segment. | B | Not started |
-| F3-07 | Demonstrate restart and resume. | S features | Durability capture. | B | Not started |
-| F3-08 | Demonstrate a stale approval being blocked. | S features | E2E test plus a video segment. | B | Not started |
-| F3-09 | Demonstrate exactly one successful commit. | S features | Firestore state shows one decision record and one set of writes. | B | Not started |
-| F3-10 | Neither Hermes nor a chat command can record an approval. Approval exists only through the app endpoint with the reviewer role. | S guardrails, A3 lesson | Security test: an agent tool call or forged request cannot approve. | B | Not started |
+| F3-01 | An authenticated, browser-based reviewer page that a non-developer can use. | M §2, S features | UI walkthrough; auth required (tested). | Arya | Not started |
+| F3-02 | The page shows the proposed changes, unresolved cases, citations, and the **diff from the prior revision**. | S features | UI test plus a screenshot. | Arya | Not started |
+| F3-03 | The workflow **pauses in Firestore** until a reviewer approves or rejects. The pause is durable state, not in-memory. | M §4, S features | A pending review survives an instance restart (ARC-09). | Aditya | Not started |
+| F3-04 | A decision resumes the workflow **from that saved version**. | S features | Integration test: resume after a process restart. | Aditya | Not started |
+| F3-05 | Any material revision requires a **new approval**; an approval binds to one immutable revision ID. | S features | Test: approving revision 1 cannot commit revision 2. | Aditya | Not started |
+| F3-06 | Demonstrate rejection. | S features | E2E test plus a video segment. | Aditya | Not started |
+| F3-07 | Demonstrate restart and resume. | S features | Durability capture. | Aditya | Not started |
+| F3-08 | Demonstrate a stale approval being blocked. | S features | E2E test plus a video segment. | Aditya | Not started |
+| F3-09 | Demonstrate exactly one successful commit. | S features | Firestore state shows one decision record and one set of writes. | Aditya | Not started |
+| F3-10 | Neither Hermes nor a chat command can record an approval. Approval exists only through the app endpoint with the reviewer role. | S guardrails, A3 lesson | Security test: an agent tool call or forged request cannot approve. | Aditya | Not started |
 | F3-11 | Feature visibly triggers in the video. | M §6.2 | VID-05 timestamp. | Both | Not started |
 
 ## 7. Core workflows
 
 | ID | Requirement | Source | Acceptance evidence | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| WF-01 | An authenticated requester submits event and loan dates, equipment needs, pickup constraints and acceptable substitutions, with validated input. | S scope | API and UI test; invalid input rejected. | B | Not started |
-| WF-02 | Initial allocation: Hermes discovers the owning department per resource, checks availability through that department's channel, and assembles a complete bundle and pickup itinerary with policy citations. | S scope | E2E for an ordinary request. | A | Not started |
-| WF-03 | A reviewer approves or rejects an allocation proposal in the browser. | S scope | E2E. | B | Not started |
-| WF-04 | If another reservation takes an item or slot before commit, the stale approval is rejected. Hermes uses the conflict details to revise and requests new approval. | S scope | E2E for the competing-reservation case. | A+B | Not started |
-| WF-05 | Recovery: staff record a storage closure or an inventory-condition change. | S scope | API and UI for staff events. | B | Not started |
-| WF-06 | The app identifies **every** affected approved reservation and **blocks pickup** of affected items. | S scope | Test: a closure marks exactly the affected lines blocked and leaves others untouched. | B | Not started |
-| WF-07 | Hermes compares impacted requests **together** and proposes a coordinated set of amendments, including joint allocation under contention. | S scope, S eval | Contention fixture: only a joint plan recovers both events. | A | Not started |
-| WF-08 | Recovery preserves unaffected assignments and accounts for every unresolved requirement. | S scope | Assertion: unaffected lines are byte-identical before and after. | A+B | Not started |
-| WF-09 | Recovery distinguishes **complete recovery**, **authorized partial recovery** and **escalation**. | S scope | Proposal enum; one fixture each. | A | Not started |
-| WF-10 | The reviewer approves the full amendment set, and the app commits it **together**. | S scope | Transaction test: all or nothing. | B | Not started |
-| WF-11 | The original reservation history is retained (append-only revisions and audit trail). | S scope | Test: prior versions remain readable after commit. | B | Not started |
+| WF-01 | An authenticated requester submits event and loan dates, equipment needs, pickup constraints and acceptable substitutions, with validated input. | S scope | API and UI test; invalid input rejected. | Aditya | Not started |
+| WF-02 | Initial allocation: Hermes discovers the owning department per resource, checks availability through that department's channel, and assembles a complete bundle and pickup itinerary with policy citations. | S scope | E2E for an ordinary request. | Aditya | Not started |
+| WF-03 | A reviewer approves or rejects an allocation proposal in the browser. | S scope | E2E. | Both | Not started |
+| WF-04 | If another reservation takes an item or slot before commit, the stale approval is rejected. Hermes uses the conflict details to revise and requests new approval. | S scope | E2E for the competing-reservation case. | Both | Not started |
+| WF-05 | Recovery: staff record a storage closure or an inventory-condition change. | S scope | API and UI for staff events. | Aditya | Not started |
+| WF-06 | The app identifies **every** affected approved reservation and **blocks pickup** of affected items. | S scope | Test: a closure marks exactly the affected lines blocked and leaves others untouched. | Aditya | Not started |
+| WF-07 | Hermes compares impacted requests **together** and proposes a coordinated set of amendments, including joint allocation under contention. | S scope, S eval | Contention fixture: only a joint plan recovers both events. | Aditya | Not started |
+| WF-08 | Recovery preserves unaffected assignments and accounts for every unresolved requirement. | S scope | Assertion: unaffected lines are byte-identical before and after. | Both | Not started |
+| WF-09 | Recovery distinguishes **complete recovery**, **authorized partial recovery** and **escalation**. | S scope | Proposal enum; one fixture each. | Aditya | Not started |
+| WF-10 | The reviewer approves the full amendment set, and the app commits it **together**. | S scope | Transaction test: all or nothing. | Aditya | Not started |
+| WF-11 | The original reservation history is retained (append-only revisions and audit trail). | S scope | Test: prior versions remain readable after commit. | Aditya | Not started |
 
 ## 8. Domain model and business rules
 
 | ID | Requirement | Source | Acceptance evidence | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| DOM-01 | Furniture (folding tables, stackable chairs): check size, quantity, condition, location, and availability for the loan period. | S resources | Unit tests per attribute. | A | Not started |
-| DOM-02 | Presentation equipment: projectors, displays, screens, cables and adapters work together and match the requester's device and room needs. | S resources | Compatibility matrix tests (HDMI, USB-C). | A | Not started |
-| DOM-03 | An approved display may substitute for a projector setup only when **both** the policy and the request allow it. | S resources | Tests for all four allow/deny combinations. | A | Not started |
-| DOM-04 | Transport: determine whether the pickup site requires a transport aid, and reserve the right cart or dolly for the handoff window. | S resources | Tests. | A | Not started |
-| DOM-05 | Pickup capacity: staff or loading capacity per slot and location, transport-gear availability, and handoff before the event deadline. | S resources | Tests including capacity of zero. | A | Not started |
-| DOM-06 | A reservation can contain several required bundles. | S resources | Schema plus a test. | A | Not started |
-| DOM-07 | A projector bundle is complete only with the necessary screen and a compatible signal path. | S resources | Test: items available individually but not forming a valid bundle are rejected (also EVL-05). | A | Not started |
-| DOM-08 | A furniture pickup at a site that requires a cart needs equipment, cart and an available slot together. | S resources | Test. | A | Not started |
-| DOM-09 | Bundles may proceed independently when the request allows it. Otherwise a missing component escalates the bundle or uses a policy-permitted substitute. | S resources | Tests. | A | Not started |
-| DOM-10 | Staff see exactly what remains unresolved. | S resources | UI test. | B | Not started |
-| DOM-11 | Plans are compared under documented priority and substitution rules. On ties, prefer complete commitments, then fewer pickup changes. | S resources | Tie-break unit tests. | A | Not started |
-| DOM-12 | Precedence and tie-breakers are **explicit, versioned and testable** policy data, not prose in a prompt. | S scenarios | Policy data file plus tests reading it. | A | Not started |
-| DOM-13 | No double-booking across overlapping loan periods. | S durable state, S eval | Property and stress test (QA-07). | A+B | Not started |
+| DOM-01 | Furniture (folding tables, stackable chairs): check size, quantity, condition, location, and availability for the loan period. | S resources | Unit tests per attribute. | Aditya | Not started |
+| DOM-02 | Presentation equipment: projectors, displays, screens, cables and adapters work together and match the requester's device and room needs. | S resources | Compatibility matrix tests (HDMI, USB-C). | Aditya | Not started |
+| DOM-03 | An approved display may substitute for a projector setup only when **both** the policy and the request allow it. | S resources | Tests for all four allow/deny combinations. | Aditya | Not started |
+| DOM-04 | Transport: determine whether the pickup site requires a transport aid, and reserve the right cart or dolly for the handoff window. | S resources | Tests. | Aditya | Not started |
+| DOM-05 | Pickup capacity: staff or loading capacity per slot and location, transport-gear availability, and handoff before the event deadline. | S resources | Tests including capacity of zero. | Aditya | Not started |
+| DOM-06 | A reservation can contain several required bundles. | S resources | Schema plus a test. | Aditya | Not started |
+| DOM-07 | A projector bundle is complete only with the necessary screen and a compatible signal path. | S resources | Test: items available individually but not forming a valid bundle are rejected (also EVL-05). | Aditya | Not started |
+| DOM-08 | A furniture pickup at a site that requires a cart needs equipment, cart and an available slot together. | S resources | Test. | Aditya | Not started |
+| DOM-09 | Bundles may proceed independently when the request allows it. Otherwise a missing component escalates the bundle or uses a policy-permitted substitute. | S resources | Tests. | Aditya | Not started |
+| DOM-10 | Staff see exactly what remains unresolved. | S resources | UI test. | Arya | Not started |
+| DOM-11 | Plans are compared under documented priority and substitution rules. On ties, prefer complete commitments, then fewer pickup changes. | S resources | Tie-break unit tests. | Aditya | Not started |
+| DOM-12 | Precedence and tie-breakers are **explicit, versioned and testable** policy data, not prose in a prompt. | S scenarios | Policy data file plus tests reading it. | Aditya | Not started |
+| DOM-13 | No double-booking across overlapping loan periods. | S durable state, S eval | Property and stress test (QA-07). | Both | Not started |
 
 ## 9. Departments, adapters and operator queue
 
 | ID | Requirement | Source | Acceptance evidence | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| DEP-01 | Department directory: resource categories, ownership, building and pickup details, supported request channel, policy references. | S departments | `fixtures/` directory file plus a schema. | A | Not started |
-| DEP-02 | Hermes uses the directory to choose which tools to call and which policy to retrieve. | S departments | Trace; EVL-07 channel-selection metric. | A | Not started |
-| DEP-03 | Facilities channel: inventory API (stock and loading availability) for North Hall furniture cage and Athletics Annex. | S departments | Adapter plus contract test. | A | Not started |
-| DEP-04 | Media Services channel: booking portal with a dedicated adapter (availability and reservation) for North Hall AV locker and Library Media Desk. | S departments | Adapter plus contract test. | A | Not started |
-| DEP-05 | Event Logistics channel: booking portal with time-limited transport slots and cart availability at Operations Dock. | S departments | Adapter plus contract test. | A | Not started |
-| DEP-06 | Engineering AV channel: staff operator queue. An authorized operator confirms or declines a specific asset and handoff window, **with an expiry time**. | S departments | Operator page, a queue record, and an expiry field. | A+B | Not started |
-| DEP-07 | Every adapter returns a normalized result: department, location, availability, source version, request status. | S departments | Shared contract test over all four adapters. | A | Not started |
-| DEP-08 | A delayed or unavailable department leaves the line pending or triggers an alternate-site search. | S departments | Fault-injection test per adapter. | A | Not started |
-| DEP-09 | Operator requests and decisions are visible to the requester and the reviewer. | S departments | UI test. | B | Not started |
-| DEP-10 | Separate request interfaces, department-specific rules and **scoped operator roles**: an operator acts only for their own department. | S departments, S guardrails | Authorization-matrix test (SAF-03). | B | Not started |
-| DEP-11 | All channels share the Firestore reservation service for the final atomic commit. | S departments | Code inspection plus transaction test. | B | Not started |
-| DEP-12 | The commit rechecks the reviewer's approval **and** a matching, unexpired operator confirmation where one is required. A changed asset or window needs a new matching, timely confirmation. | S departments, S eval | Tests: expired, mismatched-asset and mismatched-window confirmations each block the commit. | B | Not started |
+| DEP-01 | Department directory: resource categories, ownership, building and pickup details, supported request channel, policy references. | S departments | `fixtures/` directory file plus a schema. | Aditya | Not started |
+| DEP-02 | Hermes uses the directory to choose which tools to call and which policy to retrieve. | S departments | Trace; EVL-07 channel-selection metric. | Aditya | Not started |
+| DEP-03 | Facilities channel: inventory API (stock and loading availability) for North Hall furniture cage and Athletics Annex. | S departments | Adapter plus contract test. | Aditya | Not started |
+| DEP-04 | Media Services channel: booking portal with a dedicated adapter (availability reads; reservation writes go through the approved application commit service) for North Hall AV locker and Library Media Desk. | S departments | Adapter plus contract test. | Aditya | Not started |
+| DEP-05 | Event Logistics channel: booking portal with time-limited transport slots and cart availability at Operations Dock. | S departments | Adapter plus contract test. | Aditya | Not started |
+| DEP-06 | Engineering AV channel: staff operator queue. An authorized operator confirms or declines a specific asset and handoff window, **with an expiry time**. | S departments | Operator page, a queue record, and an expiry field. | Both | Not started |
+| DEP-07 | Every adapter returns a normalized result: department, location, availability, source version, request status. | S departments | Shared contract test over all four adapters. | Aditya | Not started |
+| DEP-08 | A delayed or unavailable department leaves the line pending or triggers an alternate-site search. | S departments | Fault-injection test per adapter. | Aditya | Not started |
+| DEP-09 | Operator requests and decisions are visible to the requester and the reviewer. | S departments | UI test. | Arya | Not started |
+| DEP-10 | Separate request interfaces, department-specific rules and **scoped operator roles**: an operator acts only for their own department. | S departments, S guardrails | Authorization-matrix test (SAF-03). | Aditya | Not started |
+| DEP-11 | All channels share the Firestore reservation service for the final atomic commit. | S departments | Code inspection plus transaction test. | Aditya | Not started |
+| DEP-12 | The commit rechecks the reviewer's approval **and** a matching, unexpired operator confirmation where one is required. A changed asset or window needs a new matching, timely confirmation. | S departments, S eval | Tests: expired, mismatched-asset and mismatched-window confirmations each block the commit. | Aditya | Not started |
 
 ## 10. Itinerary
 
 | ID | Requirement | Source | Acceptance evidence | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| ITN-01 | Each event's itinerary is a list of ordered stops: pickup address, resource or bundle, appointment window, handling time, prerequisites, travel time from the preceding stop. | S itinerary | Schema plus contract test. | A | Not started |
-| ITN-02 | Fixed travel-time matrix for the fictional campus. | S itinerary | `fixtures/` matrix, versioned. | A | Not started |
-| ITN-03 | The validator checks pickup windows, capacity, cart-before-furniture ordering, and arrival plus setup before the event. | S itinerary | Unit tests per rule, including exact boundary minutes. | A | Not started |
-| ITN-04 | If time or a department decision makes the itinerary infeasible, Hermes proposes a different time, resource or route, and escalates any remaining gap. | S itinerary | E2E for scenario SCN-03. | A | Not started |
-| ITN-05 | A feasible route spans three or more buildings. | S eval | Scenario SCN-01 Event B (Operations Dock, Athletics Annex, Library). | A | Not started |
+| ITN-01 | Each event's itinerary is a list of ordered stops: pickup address, resource or bundle, appointment window, handling time, prerequisites, travel time from the preceding stop. | S itinerary | Schema plus contract test. | Aditya | Not started |
+| ITN-02 | Fixed travel-time matrix for the fictional campus. | S itinerary | `fixtures/` matrix, versioned. | Aditya | Not started |
+| ITN-03 | The validator checks pickup windows, capacity, cart-before-furniture ordering, and arrival plus setup before the event. | S itinerary | Unit tests per rule, including exact boundary minutes. | Aditya | Not started |
+| ITN-04 | If time or a department decision makes the itinerary infeasible, Hermes proposes a different time, resource or route, and escalates any remaining gap. | S itinerary | E2E for scenario SCN-03. | Aditya | Not started |
+| ITN-05 | A feasible route spans three or more buildings. | S eval | Scenario SCN-01 Event B (Operations Dock, Athletics Annex, Library). | Aditya | Not started |
 
 ## 11. Reference scenarios (repeatable fixtures)
 
@@ -168,53 +168,54 @@ All times are fixture values. The travel matrix and windows must be chosen so th
 
 | ID | Scenario and expected result | Source | Acceptance evidence | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| SCN-01 | **Shared disruption.** North Hall closes, blocking the Facilities furniture cage and the Media Services AV locker. Events A and B both lose equipment. Event A (standard or compact tables, HDMI, flexible collection) gets standard tables and an HDMI kit. Event B (compact tables, USB-C, ready by 10:00) gets: cart at Operations Dock 8:40, compact tables at Athletics Annex 9:00, projector setup with the only USB-C adapter at Library Media Desk 9:25. Chairs at the unaffected site are preserved. | S scenarios | E2E asserting the exact stops, times and preserved chairs. | Both | Not started |
-| SCN-02 | **Stock changes during review.** After the reviewer opens the proposal, an independent approved booking takes the Library's only USB-C adapter. The stale approval records a conflict and commits nothing. Hermes keeps the viable cart and furniture stops and finds a USB-C display at Engineering AV. The operator confirms a 9:30 handoff: 9:30 + 3 min handoff + 15 min travel + 10 min setup = **9:58**, before 10:00. Hermes cites the substitution and Engineering pickup policies, proposes the updated route, and waits for fresh approval. | S scenarios | E2E plus the **showcase video** path. Arithmetic asserted in the test. | Both | Not started |
+| SCN-01 | **Shared disruption.** North Hall closes, blocking the Facilities furniture cage and the Media Services AV locker. Events A and B both lose equipment. Event A (standard or compact tables, HDMI, flexible collection) gets standard tables and an HDMI kit. Event B (compact tables, USB-C, ready by 10:00) gets: cart at Operations Dock 8:40, compact tables at Athletics Annex 9:00, projector setup with the only USB-C adapter at Library Media Desk 9:25. Chairs at the unaffected site are preserved. Compact tables only cover B and one early loading claim is available. A's individually feasible early compact choice would block B, so the expected joint plan reserves both scarce resources for B. | S scenarios | E2E asserting the exact stops, times and preserved chairs. | Both | Not started |
+| SCN-02 | **Stock changes during review.** After the reviewer opens the proposal, an independent approved booking takes the Library's only USB-C adapter. The stale approval records a conflict and commits nothing. Hermes keeps the viable cart and furniture stops and finds a USB-C display at Engineering AV. The operator confirms a 9:30 handoff: 9:30 + 3 min handoff + 15 min travel + 10 min setup = **9:58**, before 10:00. The first search omits the applicable Engineering handoff rule. Hermes chooses a narrower search and cites the newly retrieved section and the substitution policy, proposes the updated route, and waits for fresh approval. | S scenarios | E2E plus the **showcase video** path. Arithmetic asserted in the test. | Both | Not started |
 | SCN-03 | **No valid substitute.** The operator declines, or times out before the planning cutoff, or offers only 9:50 (9:50 + 3 + 15 + 10 = 10:18, which is late). B's presentation bundle is escalated. A's verified recovery can still proceed. B's furniture is kept only if B agreed to partial fulfillment **and** policy permits a separate pickup. Unaffected commitments are preserved, and disrupted items stay blocked. | S scenarios | Three E2E variants (decline, timeout, late window), each with a final-state assertion. | Both | Not started |
-| SCN-04 | **Showcase acceptance.** On the deployed app: a multi-department recovery proposal opens; a stale approval is blocked after an intervening reservation; a real operator response comes through the synthetic queue; Hermes replans and cites the alternate route; the newly approved changes are committed exactly once. Repeatable fixture and real endpoints. | S eval | Deployed run log plus the video segment. | Both | Not started |
+| SCN-04 | **Showcase 2 — coordinated recovery.** On the deployed app: a multi-department recovery proposal opens; a stale approval is blocked after an intervening reservation; a real operator response comes through the synthetic queue; Hermes replans and cites the alternate route; the newly approved changes are committed exactly once. The prior allocations and slot capacities are unchanged after the stale attempt; replaying the new approval returns the original commit receipt. Repeatable fixture and real endpoints. | S eval | Deployed run log plus the video segment. | Both | Not started |
+| SCN-05 | **Showcase 1 — new loan.** An initial policy lookup omits the Facilities cart-release rule. Hermes follows up and plans a cart-first route. A separate booking takes the 9:15 a.m. loading slot before validation. Hermes replans for 9:40 a.m., reaches setup by 10:40 a.m. for an 11 a.m. deadline, and a reviewer approves the exact revised proposal. The confirmed loan records the new slot. | S scenarios | Deployed case timeline and E2E state assertions for both plans, the validation conflict, and one new booking at the revised slot. | Both | Not started |
 
 ## 12. Architecture, deployment and persistence
 
 | ID | Requirement | Source | Acceptance evidence | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| ARC-01 | **Path 1:** Hermes Agent running on a Google **Cloud Run Instance**, with Cloud Logging and Monitoring. | M §4, S impl | Deploy config in `deploy/`; console capture. | B | Not started |
-| ARC-02 | An authenticated browser app with requester, reviewer and department-operator views. | S impl | UI tests per role. | B | Not started |
-| ARC-03 | A narrow Hermes plugin exposing only: policy search, department adapters, case reads, itinerary validation and proposal submission. | S impl | Plugin tool list; test that no other tool is registered. | A | Not started |
-| ARC-04 | Hermes runs the tool loop. The **application** performs authoritative validation, accepts human decisions and owns reservation writes. | S impl | Code inspection: no write path exists from the plugin except `submit_proposal`. | Both | Not started |
-| ARC-05 | The tested Hermes version and model are pinned in deployment config. | S impl | Pinned values in config; recorded in STATUS. | B | Not started |
-| ARC-06 | Model: USC ChatGPT Edu via Hermes native Codex OAuth is primary (try GPT-5.6 Sol). Pin only after a real **deployed** tool-call round trip, token reporting and sign-in recovery. Fallback: Claude Sonnet 5.5 via the Anthropic API as the single provider. | S model, M §3 | Deployed smoke log; decision recorded. See Q-01. | B | Not started |
-| ARC-07 | Credentials stored securely (Secret Manager), with access limited to the runtime identity. | S model | IAM capture; secret scan of the repo is clean. | B | Not started |
-| ARC-08 | Firestore holds versioned department inventory, equipment and transport availability, slot capacity, operator requests and confirmations, reservations, immutable proposal revisions, review decisions, and audit events, plus the policy source versions used. In-process stores are caches only. | M §4, S state | Schema doc plus code inspection. | B | Not started |
-| ARC-09 | A pending review and a committed reservation survive an **instance restart** and a **redeploy**, with the same durable store across instance replacement. | M §4, §8, S observability | `scripts/` durability check with before/after captures. | B | Not started |
-| ARC-10 | The commit transaction validates: reviewer and revision, policy and reservation versions, equipment compatibility, overlapping loan periods, pickup capacity, route feasibility, and matching unexpired operator confirmations. | S state | One integration test per check. | B | Not started |
-| ARC-11 | Accepted reservation, inventory, transport and slot changes are applied in **one** transaction. | S state | Test: a fault injected mid-transaction leaves no partial writes. | B | Not started |
-| ARC-12 | A stable decision ID makes the commit idempotent; a repeated request returns the recorded result. | S state | Test: duplicate approval returns the same outcome with one write set. | B | Not started |
-| ARC-13 | A stale approval leaves every allocation and capacity record intact, records the rejection, and resumes planning with the new facts. | S state | Test with a full state diff. | B | Not started |
+| ARC-01 | **Path 1:** Hermes Agent running on a Google **Cloud Run Instance**, with Cloud Logging and Monitoring. | M §4, S impl | Deploy config in `deploy/`; console capture. | Aditya | Not started |
+| ARC-02 | An authenticated browser app with requester, reviewer and department-operator views. | S impl | UI tests per role. | Both | Not started |
+| ARC-03 | A narrow Hermes plugin exposing only: policy search, department adapters, case reads, itinerary validation, proposal submission, and scoped operator availability inquiries. | S impl | Capture and test the effective toolset exposed to the deployed Hermes run, including configuration and plugin registration. | Aditya | Not started |
+| ARC-04 | Hermes runs the tool loop. The **application** performs authoritative validation, accepts human decisions and owns reservation writes. | S impl | Code and authorization tests: Hermes can open a scoped availability inquiry and submit a proposal; only the application executes approved booking writes. | Both | Not started |
+| ARC-05 | The tested Hermes version and model are pinned in deployment config. | S impl | Pinned values in config; recorded in STATUS. | Aditya | Not started |
+| ARC-06 | Model: USC ChatGPT Edu via Hermes native Codex OAuth is primary (try GPT-5.6 Sol). Pin only after a real **deployed** tool-call round trip, token reporting and sign-in recovery. Fallback: Claude Sonnet 5.5 via the Anthropic API as the single provider. | S model, M §3 | Deployed smoke log; decision recorded. See Q-01. | Aditya | Not started |
+| ARC-07 | Credentials stored securely (Secret Manager), with access limited to the runtime identity. | S model | IAM capture; secret scan of the repo is clean. | Aditya | Not started |
+| ARC-08 | Firestore holds versioned department inventory, equipment and transport availability, slot capacity, operator requests and confirmations, reservations, immutable proposal revisions, review decisions, and audit events, plus the policy source versions used. In-process stores are caches only. | M §4, S state | Schema doc plus code inspection. | Aditya | Not started |
+| ARC-09 | A pending review and a committed reservation survive an **instance restart** and a **redeploy**, with the same durable store across instance replacement. | M §4, §8, S observability | `scripts/` durability check with before/after captures. | Aditya | Not started |
+| ARC-10 | The commit transaction validates: reviewer and revision, policy and reservation versions, equipment compatibility, overlapping loan periods, aggregate equipment and pickup capacity across the entire amendment, route feasibility, and matching unexpired operator confirmations. | S state | One integration test per check. | Aditya | Not started |
+| ARC-11 | Accepted reservation, inventory, transport and slot changes are applied in **one** transaction. | S state | Test: a fault injected mid-transaction leaves no partial writes. | Aditya | Not started |
+| ARC-12 | A stable decision ID bound to the authorized case, exact revision, and decision makes the commit idempotent; a matching repetition returns the recorded result. | S state | Test: duplicate approval returns the same outcome with one write set. | Aditya | Not started |
+| ARC-13 | A stale approval leaves every allocation and capacity record intact, records the rejection, and resumes planning with the new facts. | S state | Test with a full state diff. | Aditya | Not started |
 
 ## 13. Safety and guardrails (all enforced in code)
 
 | ID | Requirement | Source | Acceptance evidence | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| SAF-01 | Requester ownership is checked server-side. | S guardrails | Authorization-matrix test. | B | Not started |
-| SAF-02 | Reviewer role is checked server-side for approve and reject. | S guardrails | Test: wrong role gets 403 and the state is unchanged. | B | Not started |
-| SAF-03 | Operator department scope is enforced. | S guardrails | Test: Engineering operator cannot act on a Media Services request. | B | Not started |
-| SAF-04 | Case scope: tools and users see only their own case. | S guardrails | Test. | A+B | Not started |
-| SAF-05 | Input validation on every API and every tool argument (Pydantic, with bounds). | M §5, S guardrails | Fuzz and negative tests. | A+B | Not started |
-| SAF-06 | Bounded search and replan attempts. | S guardrails | F1-02, F2-06. | A | Not started |
-| SAF-07 | The app's agent entry point is rate-limited. | M §5, S guardrails | Test: request N+1 within the window gets 429. | B | Not started |
-| SAF-08 | Hermes is restricted to project tools and configured department channels. | S guardrails | ARC-03 test plus Hermes config. | A | Not started |
-| SAF-09 | Descriptions, inventory notes and retrieved text are treated as **data**, never instructions. Rules come from validated policy data and code. | S guardrails | INJ tests. | A | Not started |
+| SAF-01 | Requester ownership is checked server-side. | S guardrails | Authorization-matrix test. | Aditya | Not started |
+| SAF-02 | Reviewer role is checked server-side for approve and reject. | S guardrails | Test: wrong role gets 403 and the state is unchanged. | Aditya | Not started |
+| SAF-03 | Operator department scope is enforced. | S guardrails | Test: Engineering operator cannot act on a Media Services request. | Aditya | Not started |
+| SAF-04 | Case scope: requester-owned requests, assigned reviewer and staff cases, assigned department operator requests, and server-enumerated reservation IDs for each recovery run. Apply scope to APIs, tools, timeline, citations, and exports. | S guardrails, S shared contract | Tests for both authorized cross-reservation reads and denied unrelated-case reads. | Both | Not started |
+| SAF-05 | Input validation on every API and every tool argument (Pydantic, with bounds). | M §5, S guardrails | Fuzz and negative tests. | Both | Not started |
+| SAF-06 | Bounded search and replan attempts. | S guardrails | F1-02, F2-06. | Aditya | Not started |
+| SAF-07 | The app's agent entry point is rate-limited. | M §5, S guardrails | Test: request N+1 within the window gets 429. | Aditya | Not started |
+| SAF-08 | Hermes is restricted to project tools and configured department channels. | S guardrails | ARC-03 test plus Hermes config. | Aditya | Not started |
+| SAF-09 | Descriptions, inventory notes and retrieved text are treated as **data**, never instructions. Rules come from validated policy data and code. | S guardrails | INJ tests. | Aditya | Not started |
 | SAF-10 | A model response cannot grant a role, record approval or change a reservation. | S guardrails | F3-10 plus ARC-04 tests. | Both | Not started |
-| SAF-11 | Output check: the proposal is schema-validated and citation-verified before review. Free text is escaped in the UI. | M §5 | F1-05 plus an XSS test on the review page. | A+B | Not started |
+| SAF-11 | Output check: the proposal is schema-validated and citation-verified before review. Free text is escaped in the UI. | M §5 | F1-05 plus an XSS test on the review page. | Both | Not started |
 | SAF-12 | At least one guardrail visibly engages in the video (stale approval or unauthorized action blocked). | M §6.2, S checklist | VID-06. | Both | Not started |
 
 ## 14. Observability
 
 | ID | Requirement | Source | Acceptance evidence | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| OBS-01 | Workflow, retrieval, validation and approval events are correlated by case ID and run ID in Cloud Logging. | S observability | Log query capture. | B | Not started |
-| OBS-02 | Cloud Monitoring shows request latency, errors, provider failures, and counts of blocked or stale approvals. | S observability | Dashboard capture. | B | Not started |
-| OBS-03 | An alert is configured for sustained application or provider errors. | S observability | Alert policy in `deploy/`; console capture. | B | Not started |
+| OBS-01 | Workflow, retrieval, validation and approval events are correlated by case ID and run ID in Cloud Logging. | S observability | Log query capture. | Aditya | Not started |
+| OBS-02 | Cloud Monitoring shows request latency, errors, provider failures, and counts of blocked or stale approvals. | S observability | Dashboard capture. | Aditya | Not started |
+| OBS-03 | An alert is configured for sustained application or provider errors. | S observability | Alert policy in `deploy/`; console capture. | Aditya | Not started |
 | OBS-04 | The video briefly verifies durable state and monitoring. | S checklist | VID-08. | Both | Not started |
 
 ## 15. Evaluation
@@ -223,12 +224,12 @@ All times are fixture values. The travel matrix and windows must be chosen so th
 | --- | --- | --- | --- | --- | --- |
 | EVL-01 | Custom harness with versioned fixtures and **independently defined** acceptable outcomes, written before any run. | M §5, S eval | `eval/` harness; expectations committed before the results. | Both | Not started |
 | EVL-02 | Each run records fixture version, sample size, run date, model and test settings. | M §6.4, S eval | Result JSON header. | Both | Not started |
-| EVL-03 | Two modes, same model, policies, fixtures and safeguards: a **one-pass baseline** (one retrieval per decision) against the **full agent** (iterative). | S eval | Harness flag; both result sets. | A | Not started |
-| EVL-04 | Results compared overall **and** on the subset that actually needs a follow-up lookup. | S eval | Report table. | A | Not started |
+| EVL-03 | Two modes, same model, policies, fixtures and safeguards: a **one-pass baseline** (one retrieval per decision) against the **full agent** (iterative). | S eval | Harness flag; both result sets. | Aditya | Not started |
+| EVL-04 | Results compared overall **and** on the subset that actually needs a follow-up lookup. | S eval | Report table. | Aditya | Not started |
 | EVL-05 | Allocation and recovery correctness: task success and allocation quality, broken out by ordinary, competing reservations, shared disruptions, partial recovery, shortages and escalation. Checks: bundle completeness, device compatibility, deadlines and capacity, preserved commitments, no double-booking. Must include an "individually available but not a valid bundle" case and a contention case needing joint allocation. | S eval | Report table per category. | Both | Not started |
-| EVL-06 | Retrieval and replanning: citation validity, support for material claims, whether the second lookup changed the evidence, and recovery after a verified conflict, with before/after plans and the conflict result saved. | S eval | Metrics plus saved artifacts. | A | Not started |
-| EVL-07 | Department and route coordination: correct channel selection; a feasible route across ≥3 buildings; operator confirm, decline and timeout; a substitute whose window misses the deadline; a changed asset or window requiring a new matching, timely confirmation. | S eval | Metrics plus tests. | A+B | Not started |
-| EVL-08 | Approval, concurrency and durability: wrong role, rejection, stale proposal, duplicate approval, conflicting writes, restart, redeploy. Final inventory and reservation state asserted, and the approved revision is verified to be the one committed. | S eval | Test suite output plus durability captures. | B | Not started |
+| EVL-06 | Retrieval and replanning: citation validity, support for material claims, whether the second lookup changed the evidence, and recovery after a verified conflict, with before/after plans and the conflict result saved. | S eval | Metrics plus saved artifacts. | Aditya | Not started |
+| EVL-07 | Department and route coordination: correct channel selection; a feasible route across ≥3 buildings; operator confirm, decline and timeout; a substitute whose window misses the deadline; a changed asset or window requiring a new matching, timely confirmation. | S eval | Metrics plus tests. | Both | Not started |
+| EVL-08 | Approval, concurrency and durability: wrong role, rejection, stale proposal, duplicate approval, conflicting writes, aggregate demand across multiple amendments in one plan, restart, redeploy. Final inventory and reservation state asserted, and the approved revision is verified to be the one committed. | S eval | Test suite output plus durability captures. | Aditya | Not started |
 | EVL-09 | Repeat runs for model-dependent cases, with observed variation reported (for example, mean ± spread over n runs). | M §5, S eval | Report table with n. | Both | Not started |
 | EVL-10 | Every reported number is regenerated by committed code from committed or logged traces. | M §8 | `eval/` script reproduces the report tables. | Both | Not started |
 
@@ -247,9 +248,9 @@ All times are fixture values. The travel matrix and windows must be chosen so th
 
 | ID | Requirement | Source | Acceptance evidence | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| PRF-01 | Median and 95th-percentile latency per workflow. | S eval, M §5 | Harness output. | B | Not started |
-| PRF-02 | Observed input and output tokens per session. | M §6.4, S eval | Token log from the provider response. | A | Not started |
-| PRF-03 | Estimated weekly deployment cost, with stated usage assumptions. Model subscription or API cost is kept separate from cloud infrastructure cost. | M §6.4, S eval | Report cost table with pricing sources and the access date. | B | Not started |
+| PRF-01 | Median and 95th-percentile latency per workflow. | S eval, M §5 | Harness output. | Aditya | Not started |
+| PRF-02 | Observed input and output tokens per session. | M §6.4, S eval | Token log from the provider response. | Aditya | Not started |
+| PRF-03 | Estimated weekly deployment cost, with stated usage assumptions. Model subscription or API cost is kept separate from cloud infrastructure cost. | M §6.4, S eval | Report cost table with pricing sources and the access date. | Aditya | Not started |
 | PRF-04 | Significant failures, their triggers and mitigations are documented. | M §5, S eval | Report failure-mode table. | Both | Not started |
 
 ## 18. Demo video (5–10 min)
@@ -259,7 +260,7 @@ The shot list is written before recording, timed, and kept in `docs/VIDEO_SCRIPT
 | ID | Must appear on screen | Source | Status |
 | --- | --- | --- | --- |
 | VID-01 | The deployed app running end to end (the Cloud Run URL or console is visible). | M §6.2, S checklist | Not started |
-| VID-02 | Allocation workflow and coordinated recovery workflow. | S checklist | Not started |
+| VID-02 | Showcase 1 (new loan, changed pickup slot before review) and Showcase 2 (coordinated recovery, stale approval, operator confirmation). | S checklist | Not started |
 | VID-03 | F1: a follow-up lookup happening, plus citations with document, section and version. | M §6.2 | Not started |
 | VID-04 | F2: a conflict result, then a revised plan, with the diff. | M §6.2 | Not started |
 | VID-05 | F3: review page, rejection, approval of a fresh revision, one commit. | M §6.2 | Not started |
@@ -302,44 +303,44 @@ The shot list is written before recording, timed, and kept in `docs/VIDEO_SCRIPT
 | LOG-02 | Each log covers its author's own contribution, written in that author's own voice. | M §7 | Not started |
 | INT-01 | Code adapted from external sources carries `# Adapted from <source URL> — <one-line rationale>` and is listed in the process log. | M §7 | Not started |
 | INT-02 | LLM use is disclosed in the process log; no source attribution is needed for LLM output. | M §7 | Not started |
-| INT-03 | No source code is shared with other teams beyond framework boilerplate. | M §7 | Not started |
+| INT-03 | No source code is shared with other teams beyond framework boilerplate. Confirm the course's public repository guidance and submission access before publishing implementation on the currently public repository. | M §7 | Not started |
 | INT-04 | Each teammate understands and can explain the whole system: AI assists, it does not replace understanding. | M §7 | Not started |
 
 ## 22. Quality assurance (our standard, from AGENTS.md)
 
 | ID | Requirement | Acceptance evidence | Owner | Status |
 | --- | --- | --- | --- | --- |
-| QA-01 | Unit tests for domain, validator, retrieval and policy precedence, including boundary cases. | `tests/unit/` green in CI. | A | Not started |
+| QA-01 | Unit tests for domain, validator, retrieval and policy precedence, including boundary cases. | `tests/unit/` green in CI. | Aditya | Not started |
 | QA-02 | Contract tests for every shared schema and adapter. | Green in CI. | Both | Not started |
-| QA-03 | Integration tests against the Firestore emulator for every ARC-10..ARC-13 check. | Green in CI. | B | Not started |
-| QA-04 | Agent-loop tests with a scripted fake model (deterministic tool-call sequences). | Green in CI. | A | Not started |
+| QA-03 | Integration tests against the Firestore emulator for every ARC-10..ARC-13 check. | Green in CI. | Aditya | Not started |
+| QA-04 | Agent-loop tests with a scripted fake model (deterministic tool-call sequences). | Green in CI. | Aditya | Not started |
 | QA-05 | E2E tests for SCN-01..SCN-03 through HTTP, asserting final state. | Green in CI. | Both | Not started |
-| QA-06 | Security tests: authorization matrix, input validation, rate limit, XSS escaping. | Green in CI. | B | Not started |
-| QA-07 | Stress and concurrency: N parallel approvals and reservations on contested stock produce zero double-bookings and one commit per decision ID. | Stress report. | B | Not started |
-| QA-08 | Deployed smoke check after every deploy (health, sign-in, tool round trip, Firestore read and write, logs). | Script output. | B | Not started |
+| QA-06 | Security tests: authorization matrix, input validation, rate limit, XSS escaping. | Green in CI. | Both | Not started |
+| QA-07 | Stress and concurrency: N parallel approvals and reservations on contested stock produce zero double-bookings and one commit per decision ID. | Stress report plus a single-plan test where each line fits individually but combined demand exceeds stock or slot capacity. | Aditya | Not started |
+| QA-08 | Deployed smoke check after every deploy (health, sign-in, tool round trip, Firestore read and write, logs). | Script output. | Aditya | Not started |
 | QA-09 | Map checker: a script verifies that every README map path and line range exists and contains the named symbol at HEAD. | Script output on the frozen commit. | Both | Not started |
-| QA-10 | CI runs lint and format checks (ruff), type checks (mypy), security scans (bandit, pip-audit) and the full offline suite with zero failures and zero skips. | CI badge or run link. | B | Not started |
+| QA-10 | CI runs lint and format checks (ruff), type checks (mypy), security scans (bandit, pip-audit) and the full offline suite with zero failures and zero skips. | CI badge or run link. | Aditya | Not started |
 
 ## 23. Operations console (front end) — major requirement
 
-Added Dec 6 at Arya's request. Anyone watching the app must be able to see **everything the system does**, with nothing that has to be inferred from a chat session, raw logs or the Firestore console. The console is also the main surface for the demo video, so it carries much of the Presentation and Technical Implementation evidence. It extends ARC-02 and F3-01 and does not replace them. Every role check stays server-side (SAF-01..SAF-04). The console only **displays** state and calls the same authenticated app endpoints; it never becomes a second write path.
+The console makes both showcases understandable from role-scoped application views. Build the case timeline, review and operator actions, itinerary, revision diff, and loan receipt first. Add standalone inventory and audit views after both showcase flows work through the shared API. UI-01 through UI-14 remain team requirements. Every action uses the authenticated server API and server-side authorization (SAF-01..SAF-04).
 
 | ID | Requirement | Source | Acceptance evidence | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| UI-01 | A single authenticated web console, served by the app, from which a non-developer can follow any case end to end: request → retrieval → plan → validation → conflict → revision → operator decision → review → commit. | Arya (Dec 6), ARC-02 | Walkthrough by the teammate who did not build it, done without reading logs. | B | Not started |
-| UI-02 | **Case timeline:** every workflow step of every run in order, with timestamp, case ID, run ID, actor (requester, Hermes, app, operator, reviewer) and outcome. It updates while the agent runs (polling or server-sent events), with no manual refresh. | Arya (Dec 6), OBS-01 | E2E test asserts timeline entries for SCN-02; screen capture of a live update. | A+B | Not started |
-| UI-03 | **Agent trace panel:** each Hermes tool call with validated arguments, a result summary, its duration and token usage. Refused or out-of-bounds calls are shown as refused. | Arya (Dec 6), F2-02, PRF-02 | Trace panel populated from the persisted run record, not from in-memory state. | A+B | Not started |
-| UI-04 | **Retrieval panel:** every query, the evidence IDs it returned, the coverage judgment that triggered a follow-up, and each citation (document, section, version) linked to the cited policy text. | Arya (Dec 6), F1-03, F1-06, F1-07 | Screenshot for the SCN-02 follow-up lookup. | A+B | Not started |
-| UI-05 | **Plan and revision view:** the structured plan with its assumptions, the validation result, any failed assumption with current facts, and a side-by-side diff between revisions. | Arya (Dec 6), F2-03, F2-05, F3-02 | UI test on a two-revision case. | B | Not started |
-| UI-06 | **Itinerary view:** each event's ordered stops on a timeline, showing pickup window, handoff, travel, setup, ready-by time and the event deadline. Infeasible or late stops are flagged with the reason (for example 9:50 + 3 + 15 + 10 = 10:18 > 10:00). | Arya (Dec 6), ITN-01, ITN-03 | UI test for SCN-02 (9:58 feasible) and the SCN-03 late variant. | B | Not started |
-| UI-07 | **Inventory and reservation state:** current durable state per department and site: reserved, available and blocked items, slot capacity and transport gear. Before and after a commit can be compared. | Arya (Dec 6), WF-06, WF-08, ARC-08 | Screenshot before and after the SCN-04 commit. | B | Not started |
-| UI-08 | **Operator queue view:** pending, confirmed, declined and expired operator requests with asset, window and expiry countdown, visible to requester and reviewer (read-only) and actionable by the scoped operator. | Arya (Dec 6), DEP-06, DEP-09 | UI test per state. | B | Not started |
-| UI-09 | **Guardrail and audit view:** every blocked action (stale approval, wrong role, wrong department, rate limit, rejected citation, refused tool call, injection-related refusal) with its reason, and the append-only audit trail. | Arya (Dec 6), SAF-\*, WF-11 | E2E test triggers each block and asserts it is listed. | B | Not started |
-| UI-10 | **Scenario controls for repeatable demos:** staff-only actions to record a closure or condition change, place the competing booking for SCN-02, and reset to a named fixture version. Each action is role-checked and audited. Reset is disabled outside the demo/eval environment. | Arya (Dec 6), WF-05, SCN-04 | Security test: non-staff gets 403; audit entry recorded. | B | Not started |
-| UI-11 | Role-aware navigation: each role (requester, reviewer, department operator, staff) sees only its permitted views. All free text, including requester descriptions, inventory notes and policy text, is escaped. | Arya (Dec 6), SAF-01..04, SAF-11 | Authorization-matrix test covers console routes; XSS test. | B | Not started |
-| UI-12 | Clear and recordable: consistent layout, readable at 1080p screen recording, status shown with text labels and not by color alone, and no browser console errors on the demo path. | Arya (Dec 6), M §6.2 | Manual check on the deployed app before recording; recorded in STATUS. | B | Not started |
-| UI-13 | Browser-level tests for the key console pages on the showcase path run in CI. | Arya (Dec 6), QA-05 | Green in CI. | B | Not started |
-| UI-14 | The demo video uses the console as its main surface for showing all three features, a guardrail and the final state. | Arya (Dec 6), VID-01..08 | Shot list in `docs/VIDEO_SCRIPT.md` references console views. | Both | Not started |
+| UI-01 | A single authenticated web console, served by the app, where a non-developer can follow any case within their role scope end to end: request → retrieval → plan → validation → conflict → revision → operator decision → review → commit. | Arya (Dec 6), ARC-02 | Walkthrough by the teammate who did not build it, done without reading logs. | Arya | Not started |
+| UI-02 | **Case timeline:** every workflow step of every run in order, with timestamp, case ID, run ID, actor (requester, Hermes, app, operator, reviewer) and outcome. It updates while the agent runs (polling or server-sent events), with no manual refresh. | Arya (Dec 6), OBS-01 | E2E test asserts timeline entries for SCN-02; screen capture of a live update. | Both | Not started |
+| UI-03 | **Agent trace panel:** each visible Hermes tool call with a redacted argument and result summary and tool duration. Show measured input and output tokens per model turn and session, with unavailable values identified. Refused or out-of-bounds calls are shown as refused. | Arya (Dec 6), F2-02, PRF-02 | Trace panel populated from the persisted run record, not from in-memory state. | Both | Not started |
+| UI-04 | **Retrieval panel:** every query, the evidence IDs it returned, the coverage judgment that triggered a follow-up, and each citation (document, section, version) linked to the cited policy text. | Arya (Dec 6), F1-03, F1-06, F1-07 | Screenshot for the SCN-02 follow-up lookup. | Both | Not started |
+| UI-05 | **Plan and revision view:** the structured plan with its assumptions, the validation result, any failed assumption with current facts, and a side-by-side diff between revisions. | Arya (Dec 6), F2-03, F2-05, F3-02 | UI test on a two-revision case. | Arya | Not started |
+| UI-06 | **Itinerary view:** each event's ordered stops on a timeline, showing pickup window, handoff, travel, setup, ready-by time and the event deadline. Infeasible or late stops are flagged with the reason (for example 9:50 + 3 + 15 + 10 = 10:18 > 10:00). | Arya (Dec 6), ITN-01, ITN-03 | UI test for SCN-02 (9:58 feasible) and the SCN-03 late variant. | Arya | Not started |
+| UI-07 | **Inventory and reservation state:** current durable state per department and site: reserved, available and blocked items, slot capacity and transport gear. Before and after a commit can be compared. | Arya (Dec 6), WF-06, WF-08, ARC-08 | Screenshot before and after the SCN-04 commit. | Arya | Not started |
+| UI-08 | **Operator queue view:** pending, confirmed, declined and expired operator requests with asset, window and expiry countdown, visible to requester and reviewer (read-only) and actionable by the scoped operator. | Arya (Dec 6), DEP-06, DEP-09 | UI test per state. | Arya | Not started |
+| UI-09 | **Guardrail and audit view:** each blocked action visible to the viewer's role (stale approval, wrong role, wrong department, rate limit, rejected citation, refused tool call, injection-related refusal) with its reason, and the append-only audit trail. | Arya (Dec 6), SAF-\*, WF-11 | E2E test triggers each block and asserts it is listed. | Arya | Not started |
+| UI-10 | **Scenario controls for repeatable demos:** staff-only actions to record a closure or condition change, place the competing bookings for both showcases through the real application endpoint, and reset to a named fixture version. Each action is role-checked and audited. Reset is disabled outside the demo/eval environment. | Arya (Dec 6), WF-05, SCN-04 | Security test: non-staff gets 403; audit entry recorded. | Both | Not started |
+| UI-11 | Role-aware navigation: each role (requester, reviewer, department operator, staff) sees only its permitted views. All free text, including requester descriptions, inventory notes and policy text, is escaped. | Arya (Dec 6), SAF-01..04, SAF-11 | Authorization-matrix test covers console routes; XSS test. | Arya | Not started |
+| UI-12 | Clear and recordable: consistent layout, readable at 1080p screen recording, status shown with text labels and not by color alone, and no browser console errors on the demo path. | Arya (Dec 6), M §6.2 | Manual check on the deployed app before recording; recorded in STATUS. | Arya | Not started |
+| UI-13 | Browser-level tests for the key console pages on the showcase path run in CI. | Arya (Dec 6), QA-05 | Green in CI. | Arya | Not started |
+| UI-14 | The demo video uses the console as its main surface for showing both showcases, all three features, a guardrail and each final loan state. | Arya (Dec 6), VID-01..08 | Shot list in `docs/VIDEO_SCRIPT.md` references console views. | Both | Not started |
 
 ---
 
@@ -347,7 +348,7 @@ Added Dec 6 at Arya's request. Anyone watching the app must be able to see **eve
 
 | ID | Question | Why it matters | Current handling |
 | --- | --- | --- | --- |
-| Q-01 | M §3 sets a course priority order for models: Edu OAuth, then NVIDIA NIM, then Gemini, then Claude API, then local. S goes straight from Edu OAuth to Claude Sonnet 5.5. | A grader may expect a reason for skipping the NIM and Gemini tiers. | If we fall back, the README and slides must justify the choice (for example, reliable tool calling inside Hermes for multi-step plans, measured in the deployed check). Or we test NIM first. **Arya and Aditya to decide.** |
+| Q-01 | Which Edu model and Hermes build pass the deployed check? | The team selected Edu OAuth as primary and Claude Sonnet 5.5 via the paid Anthropic API as the fallback, subject to budget approval. | Try GPT-5.6 Sol if available. Verify actual tool calling, effective tools, usage reporting, and re-authentication before pinning. Record the rationale if fallback is needed. NVIDIA NIM, Gemini, and local inference are outside the selected setup. |
 | Q-02 | M §6.5 refers to the "Academic Integrity template" for the process log. We do not have that template. | The log format could be graded. | Ask whether Brightspace has a template file. Meanwhile, cover the five required topics in order. |
 | Q-03 | M §2 cites LangGraph `interrupt()` as the canonical HITL pattern. We use a Hermes tool loop with a Firestore-persisted pause. | "Other frameworks have equivalents" allows this, but we must show the equivalence. | Slides and map explain: the pause is persisted, resume is keyed by revision, and the approval surface is a web form. |
 | Q-04 | Budget for Cloud Run, Firestore and any paid model. | The cost section and the fallback choice depend on it. | Arya and Aditya to decide together (Arya, Dec 6). |
