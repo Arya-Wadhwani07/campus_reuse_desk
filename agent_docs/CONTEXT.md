@@ -20,7 +20,7 @@ This file is the handoff between every working session, human or AI, for **Arya*
    Then summarize the current state and the next tasks for <your name> before writing code.
    ```
 
-3. Check out your personal branch (`arya` or `aditya`) and confirm you are on it. Never work directly on `main` (see [AGENTS.md → Version-control workflow](AGENTS.md#version-control-workflow)).
+3. For implementation, check out your personal branch (`arya` or `aditya`) after it includes the shared planning update. Confirm your working branch and follow the [version-control workflow](AGENTS.md#version-control-workflow).
 
 ## Reading order
 
@@ -44,41 +44,39 @@ This file is the handoff between every working session, human or AI, for **Arya*
 
 | Person | Track | Owns (see the module table in AGENTS.md) |
 | --- | --- | --- |
-| Arya | A or B (to confirm) | — |
-| Aditya | A or B (to confirm) | — |
+| Arya | Frontend | Interactive operations console and browser checks. [Arya's workflow](Arya_workflow.md) |
+| Aditya | Backend | Agents, department integrations, planning, Firestore, role enforcement, APIs, Cloud Run, and backend checks. [Aditya's workflow](Aditya_workflow.md) |
 
-- **Track A:** fixtures, policies and retrieval, department adapters, itinerary planning, Hermes tools.
-- **Track B:** Firestore workflow and transactional commit, auth and roles, reviewer, operator and requester UI, Cloud Run deployment, monitoring.
-- **Shared:** `src/campus_reuse_desk/contracts/` (changes need both approvals), integration, injection tests, evaluation, slides, video.
+- **Shared:** use the selected [API contract and fixture responses](API_CONTRACT.md). Aditya verifies the entire backend, then hands it off to Arya for console implementation. Both teammates verify the integrated app and final grading evidence.
 - **Individual:** each person writes and submits their own `process_logs/<name>/PROCESS_LOG.md` (200–300 words).
 
 ## Current state
 
-_Last updated: 2026-12-06 by Arya's Claude Code session._
+_Last updated: 2026-12-06 by Aditya and Codex._
 
 **Done**
 - Read the master PDF, the spec, the brief and the Capability-to-Code Map template.
 - Created the folder skeleton (see [AGENTS.md → Project structure](AGENTS.md#project-structure)), `.gitignore` and a README stub with an empty Capability-to-Code Map.
-- Wrote `AGENTS.md` (working agreement), `REQUIREMENTS.md` (176 requirement IDs plus 5 open questions, all `Not started`) and this file.
+- Wrote the working agreement, requirements baseline, and this handoff. Requirement statuses remain tied to runtime evidence.
 - Renamed the local project folder from `Capstone` to `campus_reuse_desk`.
 
 - GitHub repository created: <https://github.com/Arya-Wadhwani07/campus_reuse_desk> (public). Local git initialized on `main` with `origin` set; first commit `a40f1a6` (scaffold).
 - Added the **operations console** as a major team requirement (REQUIREMENTS §23, UI-01..UI-14), reflected in the spec and AGENTS.md.
 - Tightened standards in AGENTS.md: checkpoint commits with Conventional Commits, typing/mypy, settings module, structured logging, pre-commit hooks. Added root `CLAUDE.md` and `AGENTS.md` pointers (D7 resolved).
+- Aditya cloned the repository and verified a local `aditya` branch tracking `origin/aditya`. The shared planning update was prepared on his local `main` by request.
+- Addressed the documentation audit: server-scoped recovery reads, app-owned commits with aggregate validation, evidence and timing requirements for the console, model constraints, and two showcase fixtures. Added both personal workflows.
+- Finalized the console stack and API v1. Added versioned sample exchanges for both showcases.
+- Clarified operational workflows, added normal staff disruption intake, and set measurable speed targets and the durable reviewer gate for both workflows.
 
 **Not done yet**
-- Repository set up (Dec 6): `main`, `arya` and `aditya` branches exist; the first PR from `arya` merged into `main`; branch protection on `main` (1 approval, no force-push or deletion); merge-commit-only merges; PR template added. Aditya is **not yet a collaborator** (Arya needs to send the invite; his GitHub username is not recorded yet).
-- **No code starts until Aditya is set up.** Arya will say when.
-- Front-end stack not confirmed (D8 / Q-06; proposed FastAPI + Jinja + HTMX).
-- No code, no `pyproject.toml`, no CI, no GCP resources.
+- Repository set up (Dec 6): remote `main`, `arya`, and `aditya` branches exist. Protection and merge settings are recorded in the session log. The last available Arya handoff records a collaborator invitation; acceptance and write access still need confirmation.
+- Application code, CI, deployment, and runtime evidence are pending.
 
 **Next tasks, in order**
-1. Arya: invite Aditya as a collaborator (Settings → Collaborators, or tell the assistant his GitHub username). Aditya: accept, clone, `git switch aditya`, and start the assistant with the new-session prompt above.
-   Then add the CI status check to `main`'s protection once the CI workflow exists.
-2. Both: confirm the Track A / Track B assignment (update the Team table above).
-3. Both: agree on and commit the shared contracts in `contracts/`, with contract tests.
-4. Both: settle the budget and model choice (Q-01, Q-04 in REQUIREMENTS.md), then do the deployed Hermes tool-call check on Dec 7.
-5. Then follow the Dec 7 track work in the schedule.
+1. Both: confirm repository collaborator and submission access, and share the planning update through the protected-branch workflow.
+2. Aditya: switch to `aditya` after syncing `main`. Confirm GCP project, region, budget, and deployment approval. Set up Path 1 and verify the deployed Hermes tool call, model usage, and auth recovery.
+3. Aditya: finish and test both backend workflows with real Hermes calls and Firestore. Hand off the tested commit, API access and startup instructions, both walkthroughs, and evidence.
+4. Arya: start the console on `arya` after the handoff. Then verify both showcases through the integrated app together.
 
 ## Key decisions
 
@@ -90,12 +88,14 @@ _Last updated: 2026-12-06 by Arya's Claude Code session._
 | 2026-12-06 | No code copied from Assignment 3; only lessons carried over. | AGENTS.md |
 | 2026-12-06 | Python with `uv`, FastAPI, Pydantic, Firestore. Exact versions pinned when added. | AGENTS.md → Engineering standards |
 | 2026-12-06 | Folder and repository name: `campus_reuse_desk`, matching the Python package name. | This file |
-| 2026-12-06 | The operations console is a major team requirement: everything the system does is visible in the web app, not only in chat or logs. | REQUIREMENTS.md §23, AGENTS.md |
+| 2026-12-06 | Build the role-scoped case workspace first. Use it for the new-loan and coordinated-recovery showcases. | REQUIREMENTS.md §23, AGENTS.md |
 | 2026-12-06 | Assistants commit at every meaningful checkpoint on their working branch, using Conventional Commits. | AGENTS.md → Version-control workflow |
+| 2026-12-06 | Aditya owns backend and Arya owns frontend. Edu OAuth is primary, and Claude is the paid fallback. | Personal workflows, REQUIREMENTS.md Q-01 |
+| 2026-12-06 | Use FastAPI, Jinja2, HTMX, plain CSS, and a small browser script. Build the frontend and backend against API v1 with two fixture exchanges. | API_CONTRACT.md, Arya_workflow.md, REQUIREMENTS.md Q-06 |
 
 ## Open decisions
 
-The source of truth is [AGENTS.md → Open decisions](AGENTS.md#open-decisions) and [REQUIREMENTS.md → Open questions](REQUIREMENTS.md#open-questions-and-source-conflicts). Most urgent: the Track A/B assignment, the GitHub repository, the budget, and the primary model versus the fallback.
+The source of truth is [AGENTS.md → Open decisions](AGENTS.md#open-decisions) and [REQUIREMENTS.md → Open questions](REQUIREMENTS.md#open-questions-and-source-conflicts). Priority items are collaborator access, course guidance on public source, cloud project and budget, and the model and Hermes build verified by the deployed check.
 
 ## Session log
 
@@ -108,3 +108,7 @@ Append one line per session, newest last. Say who, what changed, and what is lef
 | 2026-12-06 | Arya + Claude Code | First commit on `main`. On branch `arya/frontend-and-standards`: added the operations console requirement (UI-01..UI-14, Q-06, D8), checkpoint-commit and coding standards, root `CLAUDE.md`/`AGENTS.md` pointers. | Push and PR pending the visibility decision; D8 front-end stack. |
 | 2026-12-06 | Arya + Claude Code | Pushed `main` publicly; renamed the working branch to the long-lived personal branch `arya` and pushed it; switched the branch convention in AGENTS.md to personal branches. Coding paused until Aditya is set up. | Aditya onboarding, branch protection, D8, PR from `arya` to `main`. |
 | 2026-12-06 | Arya + Claude Code | Added the PR template; switched to merge-commit-only merges; opened and merged the first PR (`arya` → `main`); enabled branch protection on `main`; created the `aditya` branch. | Aditya's collaborator invite; CI check to require once CI exists; D1, D8. |
+| 2026-12-06 | Aditya + Codex | Completed the audit follow-up on local `main`. Set ownership and model choices, clarified permission and transaction requirements, added two demo cases and both personal workflows. | Shared contract sign-off, collaborator access, cloud setup, and implementation. |
+| 2026-12-06 | Aditya + Codex | Selected the frontend stack, fixed the v1 API and browser boundaries, and wrote two versioned fixture exchanges and independent setup steps. | Publish the planning changes, then start console work and Cloud Run setup on the personal branches. |
+| 2026-12-06 | Aditya + Codex | Clarified operational scope, separated showcase controls, and documented p95 response-time targets and the exact approval gate. | Implement and measure those behaviors after setup. |
+| 2026-12-06 | Aditya + Codex | Recorded backend-first delivery. Aditya will verify the complete backend and Hermes before Arya starts the console. | Publish planning changes, sync `aditya`, then begin Cloud Run setup. |

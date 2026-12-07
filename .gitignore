@@ -10,6 +10,7 @@ service-account*.json
 application_default_credentials.json
 /secrets/
 /credentials/
+/.hermes/
 
 # Local runtime state, raw logs and recordings (curated evidence goes in eval/results or docs/evidence).
 /state/
