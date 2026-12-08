@@ -263,20 +263,24 @@ def test_department_routes_availability_and_unavailable_channel(
             )
 
 
-def test_policy_search_budget_and_scope_are_durable(local: LocalCampus) -> None:
-    workflow = local.workflow
+@pytest.mark.parametrize("limit", [1, 4])
+def test_policy_search_budget_and_scope_are_durable(local: LocalCampus, limit: int) -> None:
+    workflow = Workflow(
+        local.workflow.store.client, local.workflow.clock, policy_search_limit=limit
+    )
     case = workflow.submit(REQUESTER, "Lookup", request_event("event-club"), ASSIGNMENT)
     run = workflow.start_run(case.case_id)
     query = SearchQuery(query="campus loan eligibility for a club event", limit=1)
-    for _ in range(4):
+    for _ in range(limit):
         assert workflow.search_policy(run, query, local.index.search)[0].evidence_id == "ev-elig"
+    resumed = Workflow(workflow.store.client, workflow.clock, policy_search_limit=limit)
     expect_error(
-        "SEARCH_BUDGET_EXHAUSTED", lambda: workflow.search_policy(run, query, local.index.search)
+        "SEARCH_BUDGET_EXHAUSTED", lambda: resumed.search_policy(run, query, local.index.search)
     )
     searches = [
         row for row in workflow.events(REVIEWER, case.case_id) if row.kind == "retrieval_completed"
     ]
-    assert len(searches) == 4 and {row.run_id for row in searches} == {run.run_id}
+    assert len(searches) == limit and {row.run_id for row in searches} == {run.run_id}
     assert all(
         row.data == {"query": query.query, "evidence_ids": ["ev-elig"], "missing_rule": None}
         for row in searches

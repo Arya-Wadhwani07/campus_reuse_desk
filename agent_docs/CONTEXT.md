@@ -105,14 +105,14 @@ _Last updated: 2026-12-08 by Aditya and Codex._
 - Added policy evidence, pickup itineraries, revision comparison, commit receipts, and interactive staff, reviewer and operator fixture actions. We verified both local browser showcases through their final outcomes.
 - Wired the console to the authenticated Firestore service. Both local browser showcases and an ordinary Viterbi Club Showcase request passed with live Hermes through USC Edu. [Local evidence](../eval/results/checkpoint8-local-console.json)
 - Verified both authenticated browser showcases on private Cloud Run. We restored ordinary Firestore mode and checked existing records without reseeding. [Cloud console evidence](../eval/results/checkpoint8-cloud-console.json)
+- Evaluated full Hermes and one-pass retrieval over 18 live-model trials with the same policies, safeguards, and local Firestore fixtures. Full Hermes passed 9 of 9 and one pass passed 3 of 9. All six baseline misses escalated without altering reservations. [Evaluation report](../docs/EVALUATION_REPORT.md)
 
 **Not done yet**
 - The capstone operator owns browser renewal. Publishing and verifying a replacement grant is still pending.
-- Both planning p95 targets remain open. Repeated browser timing, the comparative evaluation, alert delivery evidence, and CI verification are pending.
+- Both planning p95 targets remain open. Repeated browser timing, alert delivery evidence, and CI verification are pending.
 
 **Next tasks, in order**
-1. Aditya: run the comparative evaluation against the one-pass baseline and keep local, deployed, and candidate measurements separate.
-2. We capture final grading evidence against the frozen deployment and code.
+1. At Checkpoint 10, we verify the release and capture final grading evidence against the frozen deployment and code.
 
 ## Key decisions
 
@@ -172,3 +172,4 @@ Append one line per session, newest last. Say who, what changed, and what is lef
 | 2026-12-08 | Aditya + Codex | Verified interactive allocation and recovery browser replays, including stale approval, exact operator confirmation, fresh reviewer approval, failure alternatives, and receipts. | Checkpoint 8 authenticated integration and deployed verification. |
 | 2026-12-08 | Aditya + Codex | Verified authenticated console intake, operator confirmation, and review in three local real-Hermes browser runs with Firestore receipts. | Verify the pinned console build in Cloud Run. |
 | 2026-12-08 | Aditya + Codex | Verified both private Cloud Run browser showcases at 2 vCPUs and confirmed ordinary Firestore mode with fixture controls disabled. | Comparative evaluation and final submission evidence. |
+| 2026-12-08 | Aditya + Codex | Compared full Hermes with one-pass retrieval over 18 live-model trials, recorded the traces and evaluation report, and passed 78 local regression tests. | Release verification and final submission evidence. |

@@ -68,9 +68,18 @@ def _can_view(actor: Actor, case: Case) -> bool:
 class Workflow:
     """Shared service called with identities and assignments from trusted application code."""
 
-    def __init__(self, client: Client, clock: Callable[[], datetime] | None = None) -> None:
+    def __init__(
+        self,
+        client: Client,
+        clock: Callable[[], datetime] | None = None,
+        *,
+        policy_search_limit: int = _MAX_POLICY_SEARCHES,
+    ) -> None:
+        if not 1 <= policy_search_limit <= _MAX_POLICY_SEARCHES:
+            raise ValueError("The policy search limit must fit the production search cap.")
         self.store = Store(client)
         self.clock = clock if clock is not None else lambda: datetime.now(UTC)
+        self.policy_search_limit = policy_search_limit
 
     def submit(
         self,
@@ -507,7 +516,7 @@ class Workflow:
 
         def operation(tx: Transaction) -> list[Evidence]:
             case = self._active_case(tx, run)
-            if case.decision_search_count >= _MAX_POLICY_SEARCHES:
+            if case.decision_search_count >= self.policy_search_limit:
                 raise WorkflowError(
                     429,
                     "SEARCH_BUDGET_EXHAUSTED",

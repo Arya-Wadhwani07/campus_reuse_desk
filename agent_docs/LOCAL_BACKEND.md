@@ -36,3 +36,14 @@ uv run --locked pytest -q tests/integration/test_live_console.py
 ```
 
 The browser checks start the application with scoped grants and a new emulator project for each case. Set `CAPSTONE_TEST_HERMES_ROOT`, `HERMES_HOME`, and `HERMES_WRITE_SAFE_ROOT` as in the [live Hermes setup](#run-the-local-verification) to use actual Hermes. The verification optionally writes run evidence under `CAPSTONE_TEST_CONSOLE_RESULTS`. The Viterbi test accepts an alternate valid loan payload through `CAPSTONE_TEST_VITERBI_REQUEST`, a path to a local JSON file.
+
+## Reproduce the retrieval comparison
+
+Use the same loopback emulator and private Hermes home. Run the paired evaluator with the pinned Hermes checkout and interpreter. This changes the search allowance only in the evaluator's isolated Firestore workflow instances.
+
+```powershell
+uv run --locked python -m eval.compare_retrieval --hermes-root "$hermesRoot" --hermes-python "$hermesRoot\.venv\Scripts\python.exe" --repeats 3 --output .cache/retrieval-comparison.json
+uv run --locked python -m eval.summarize_retrieval .cache/retrieval-comparison.json
+```
+
+Set `$hermesRoot` to the installed Hermes v0.22.7 checkout. Use a fresh output path for each complete comparison. After an infrastructure interruption, `--resume` will continue only if the saved prefix, settings, and input hashes still match. [Evaluation report](../docs/EVALUATION_REPORT.md)

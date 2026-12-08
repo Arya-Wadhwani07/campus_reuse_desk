@@ -309,3 +309,16 @@ We deployed the integrated image on the same private 2-vCPU Cloud Run Instance. 
 Both Cloud Run browser showcases passed. Allocation confirmed one loan after the 09:40 pickup revision and returned its existing receipt on a duplicate decision. Recovery blocked a stale approval, confirmed the Engineering handoff, and amended two reservations after the next review. Firestore confirmed the exact revisions and the eight preserved chairs. We restored the ordinary database, verified that fixture actions returned 404, and opened a persisted case and loan from the authenticated console. [Cloud browser and deployment evidence](../eval/results/checkpoint8-cloud-console.json)
 
 We stopped the instance after verification. Generation `149` reported the pinned console digest, 2 vCPUs, 1 GiB, and ordinary Firestore mode. Cloud Run IAM remains private.
+
+## Checkpoint 9 paired retrieval evaluation
+
+We ran 18 trials on December 8, 2026 PT. Both arms used Hermes v0.22.7 and GPT-5.6 Sol through USC Edu, the same authenticated API, the same policies and fixtures, and fresh local Firestore databases. Each scenario ran three times per arm. The arms differed in the allowed policy searches per decision. The opening lookup counted toward both limits.
+
+| Scenario | Full Hermes | One pass |
+| --- | ---: | ---: |
+| Ordinary chair loan | 3/3 | 3/3 |
+| Allocation with a competing pickup | 3/3 | 0/3 |
+| Coordinated recovery | 3/3 | 0/3 |
+| Total | 9/9 | 3/9 |
+
+All six one-pass misses escalated for missing evidence with no booking receipt and no change to the affected reservations. The full regression suite passed **78 tests**. The comparison used local Firestore and left the existing Cloud Run deployment stopped. The report records local timing, model usage, the grading criteria, and the separate Cloud Run evidence. [Evaluation report](../docs/EVALUATION_REPORT.md) · [Trace](../eval/results/checkpoint9-retrieval-comparison.json)

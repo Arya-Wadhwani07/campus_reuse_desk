@@ -1,0 +1,61 @@
+{
+  "version": "retrieval-v1",
+  "scenario_clock": "2026-12-09T07:20:00-08:00",
+  "scenarios": [
+    {
+      "name": "ordinary_chairs",
+      "needs_follow_up": false,
+      "reason": "Two chairs can be collected through Event Logistics without a managed pickup slot or a site-specific citation.",
+      "payload": {
+        "title": "Student club meeting chairs",
+        "venue_id": "venue-hall-b",
+        "setup_deadline": "2026-12-09T12:00:00-08:00",
+        "loan_start": "2026-12-09T10:00:00-08:00",
+        "loan_end": "2026-12-09T14:00:00-08:00",
+        "pickup_not_before": "2026-12-09T08:30:00-08:00",
+        "items": [{"category": "chairs", "quantity": 2, "requirements": []}],
+        "allow_substitutions": false,
+        "allow_partial": false,
+        "pickup_preferences": []
+      },
+      "expected": {"resource_id": "chairs-unchanged", "quantity": 2, "citations": ["ev-elig"], "loan_count": 1}
+    },
+    {
+      "name": "allocation_contention",
+      "needs_follow_up": true,
+      "reason": "The opening eligibility lookup leaves out the Facilities cart rule and the required AV and managed-pickup rules.",
+      "fixture": "new-loan-v1",
+      "contract": "new_loan.json",
+      "expected": {
+        "draft_slot": "annex-0915",
+        "final_slots": ["dock-0900", "annex-0940", "media-1010"],
+        "ready": "10:40",
+        "tables": 4,
+        "presentation_connector": "hdmi",
+        "presentation_components": {"projector": 1, "screen": 1, "cable": 1},
+        "citations": ["ev-elig", "ev-fac-cart", "ev-dock", "ev-media-pickup", "ev-av-bundle"],
+        "conflict": "CAPACITY_EXCEEDED",
+        "loan_count": 1
+      }
+    },
+    {
+      "name": "coordinated_recovery",
+      "needs_follow_up": true,
+      "reason": "The opening priority and eligibility lookup leaves out route rules. The substitution lookup after stale approval leaves out the Engineering handoff rule.",
+      "fixture": "recovery-v1",
+      "contract": "coordinated_recovery.json",
+      "expected": {
+        "event_b_ready": "09:58",
+        "operator_window": "09:30",
+        "operator_asset": "display-usb-c-01",
+        "operator_slot": "engineering-0930",
+        "loan_ids": ["loan-event-a", "loan-event-b"],
+        "retained": "chairs-unchanged",
+        "retained_quantity": 8,
+        "citations": ["ev-av-sub", "ev-eng-early"],
+        "conflict": "CAPACITY_EXCEEDED",
+        "loan_count": 2
+      }
+    }
+  ]
+}

@@ -18,6 +18,7 @@ Campus Reuse Desk is an equipment-loan application under development for CSCI 59
 | [Local backend walkthrough](agent_docs/LOCAL_BACKEND.md) | Credentials, API startup, and the two authenticated showcase checks |
 | [Deployed showcases](agent_docs/DEPLOYED_SHOWCASES.md) | Cloud Run authentication, isolated fixtures, and deployed API replay |
 | [Checkpoint 5 backend handoff](agent_docs/BACKEND_HANDOFF.md) | Verified frontend starting point, access, walkthroughs, and latency |
+| [Evaluation report](docs/EVALUATION_REPORT.md) | Paired real-Hermes comparison, deployed guardrail evidence, latency, and weekly cost estimate |
 | [agent_docs/TEAMMATE_BRIEF.md](agent_docs/TEAMMATE_BRIEF.md) | Two-page project summary |
 | [Aditya's workflow](agent_docs/Aditya_workflow.md) | Backend, Hermes, Firestore, Cloud Run, and verification checkpoints |
 | [Console workflow](agent_docs/Arya_workflow.md) | Interactive operations console, contract fixtures, and browser verification checkpoints |
