@@ -30,4 +30,15 @@
       {% if fixture_mode %}<p>Switch to Reviewer or Staff to see both recorded cases.</p>{% endif %}
     </section>
   {% endif %}
+  {% if fixture_mode and 'staff' in identity.roles %}
+    <section class="panel fixture-actions" aria-label="Fixture setup">
+      <h2>Reset recorded cases</h2>
+      <p class="muted">Start either scenario over in this browser.</p>
+      <form action="{{ url_for('fixture_action').path }}" method="post">
+        <input type="hidden" name="action" value="reset_fixture">
+        <button class="button quiet" name="fixture_version" value="new-loan-v1">Reset allocation</button>
+        <button class="button quiet" name="fixture_version" value="recovery-v1">Reset recovery</button>
+      </form>
+    </section>
+  {% endif %}
 {% endblock %}

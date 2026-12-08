@@ -22,7 +22,7 @@ uv sync --locked --python 3.12
 uv run --locked uvicorn campus_reuse_desk.console.dev_app:app --host 127.0.0.1 --port 8000
 ```
 
-The [README](../README.md#development-fixture-console) has the locked Playwright commands. Example requests replay the recorded agent and human activity automatically. Other valid requests get a local case ID and acknowledgement. Full live integration is Checkpoint 8.
+The [README](../README.md#development-fixture-console) has the locked Playwright commands. The examples replay recorded agent responses and pause at fixture actions by Staff, Operator and Reviewer. Other valid requests get a local case ID and acknowledgement. Full live integration is Checkpoint 8.
 
 **Check:** The local app opens at `http://127.0.0.1:8000/console/cases`. It renders both sample cases, lets you switch between fixture roles, and loads HTMX and CSS from local assets. Each action has an exact request and response example.
 
@@ -66,7 +66,7 @@ Use case panels that remain readable at 1080p. Give the viewer distinct sections
 
 Once both paths are usable, finish the deeper inventory, audit, and browser test coverage listed in UI-01 to UI-14. Include an operator decline or late-window case, a role denial, and a reconnect in verification.
 
-**Check:** The other teammate can follow both paths from the browser without raw logs. Record browser test results and a dry-run timing. No browser errors appear on the showcase path. The fixture mode is clearly labeled in any screenshots used during development.
+**Check:** Follow both paths from the browser without consulting server logs. Record browser test results and dry-run timings. The fixture mode is visibly labeled. Staff can reset either scenario from the case list.
 
 ## 6. Integrate and record the real workflows
 

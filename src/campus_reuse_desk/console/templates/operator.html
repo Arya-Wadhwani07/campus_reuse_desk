@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Handoff queue · Campus Reuse Desk{% endblock %}
+{% block main %}
+  <section class="page-heading"><div><h1>Handoff queue</h1><p class="muted">Confirm availability for your assigned department.</p></div></section>
+  {% include "action_error.html" %}
+  {% for entry in entries %}
+    <article class="panel handoff-card">
+      <div class="card-top"><h2>{{ entry.department }}</h2><span class="status">{{ entry.state|capitalize }}</span></div>
+      <dl class="details handoff-details">
+        <dt>Asset</dt><dd><code>{{ entry.asset_id }}</code></dd>
+        <dt>Site</dt><dd>{{ entry.site }}</dd>
+        <dt>Pickup window</dt><dd>{{ entry.window_start|campus_time }}–{{ entry.window_end|campus_clock }}</dd>
+        <dt>Respond by</dt><dd>{{ entry.expires_at|campus_time }}</dd>
+        <dt>Case</dt><dd><code>{{ entry.case_id }}</code></dd>
+      </dl>
+      {% if entry.state == 'pending' %}
+        <p class="muted">Confirming this handoff records availability. Reviewer approval is required to change a loan.</p>
+        <form method="post" action="{{ url_for('operator_decision', request_id=entry.request_id).path }}" data-single-submit>
+          <input type="hidden" name="asset_id" value="{{ entry.asset_id }}">
+          <input type="hidden" name="window_start" value="{{ entry.window_start.isoformat() }}">
+          <label>Decision note <span class="optional">optional</span><textarea name="reason" rows="2" maxlength="500"></textarea></label>
+          <div class="actions">
+            <button class="button primary" name="decision" value="confirm">Confirm handoff</button>
+            <button class="button quiet" name="decision" value="decline">Decline handoff</button>
+          </div>
+        </form>
+      {% elif entry.confirmation_id %}<p>Confirmation <code>{{ entry.confirmation_id }}</code></p>{% endif %}
+    </article>
+  {% else %}
+    <section class="panel empty"><h2>No assigned handoffs</h2></section>
+  {% endfor %}
+{% endblock %}

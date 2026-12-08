@@ -7,3 +7,9 @@
 {% if case.current_revision_id %}
   <p class="muted small">Revision <code>{{ case.current_revision_id }}</code></p>
 {% endif %}
+{% if workspace.current or workspace.evidence %}
+  <nav class="actions small" aria-label="Case inspection">
+    {% if workspace.current %}<a href="#revisions">View itinerary</a>{% endif %}
+    {% if workspace.evidence %}<a href="#policy-evidence">Policy evidence</a>{% endif %}
+  </nav>
+{% endif %}

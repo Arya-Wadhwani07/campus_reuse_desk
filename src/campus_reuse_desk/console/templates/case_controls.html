@@ -1,0 +1,39 @@
+{% set case = workspace.case %}
+{% if 'approve' in case.allowed_actions or 'reject' in case.allowed_actions %}
+  <section class="panel">
+    <h2>Review revision</h2>
+    <p class="muted">Review <strong>{{ case.current_revision_id }}</strong>. Approval applies to this revision only.</p>
+    {% if 'approve' not in case.allowed_actions %}
+      <p>Place the recorded competing booking as Staff to continue this recovery exercise.</p>
+    {% endif %}
+    <form method="post" action="{{ url_for('review_case', case_id=case.case_id).path }}" data-single-submit>
+      <input name="revision_id" type="hidden" value="{{ case.current_revision_id }}">
+      <input name="decision_id" type="hidden" value="{{ decision_id }}">
+      <label>Decision note <span class="optional">optional</span>
+        <textarea name="reason" maxlength="500" rows="2"></textarea>
+      </label>
+      <div class="actions">
+        {% if 'approve' in case.allowed_actions %}<button class="button primary" name="decision" value="approve">Approve revision</button>{% endif %}
+        {% if 'reject' in case.allowed_actions %}<button class="button quiet" name="decision" value="reject">Reject revision</button>{% endif %}
+      </div>
+    </form>
+  </section>
+{% elif fixture_mode and 'staff' in identity.roles and workspace.scripted and (case.allowed_actions or (workspace.operator and workspace.operator.state == 'pending')) %}
+  <section class="panel">
+    <h2>Staff fixture controls</h2>
+    {% if case.allowed_actions %}
+      {% set action = case.allowed_actions[0] %}
+      <p class="muted">Record the competing booking for this case.</p>
+      <form method="post" action="{{ url_for('fixture_action').path }}" data-single-submit>
+        <input name="action" type="hidden" value="{{ action }}">
+        <input name="case_id" type="hidden" value="{{ case.case_id }}">
+        <input name="fixture_version" type="hidden" value="{{ workspace.fixture_version }}">
+        <button class="button primary">{{ 'Book the 09:15 loading slot' if action == 'take_loading_slot' else 'Book the USB-C adapter elsewhere' }}</button>
+      </form>
+    {% elif workspace.operator.state == 'pending' %}
+      <form method="post" action="{{ url_for('fixture_expire').path }}" data-single-submit>
+        <button class="button quiet">Simulate expired handoff</button>
+      </form>
+    {% endif %}
+  </section>
+{% endif %}

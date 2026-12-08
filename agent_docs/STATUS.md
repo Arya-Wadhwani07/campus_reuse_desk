@@ -275,3 +275,17 @@ We ran `uv run --locked --offline pytest -q` with local Firestore and Chromium o
 | Independent input and layout | Custom request text stayed escaped and the case list reopened that request. We checked the desktop list and workspace and the form at desktop width and at 390 px without horizontal overflow. |
 
 Polling stopped after both recorded commits. Checkpoint 7 adds evidence and itinerary panels and interactive reviewer, operator, and staff actions. [Run the fixture console](../README.md#development-fixture-console) · [Browser tests](../tests/e2e/console/test_foundation.py)
+
+## Checkpoint 7 interactive console showcases
+
+We verified both interactive fixture paths in Chromium on December 8, 2026 PT. Staff, operator, and reviewer actions advance the local case explicitly. The fixture provider serves the recorded API projections and has no Firestore write path. [Run the console](../README.md#development-fixture-console)
+
+| Workflow | Browser verification |
+| --- | --- |
+| Allocation | The policy query exposes the missing Facilities rule and links to the follow-up citation. Staff books the 09:15 slot. The comparison shows the 09:40 pickup and 10:40 readiness in `loan-r2`. Approval creates recorded receipt `commit-loan-01`. Repeating the exact decision shows the same receipt once. A separate rejection creates no loan. |
+| Recovery | Staff reports the closure and books the adapter. Reviewer sees a 409 `STALE_REVISION` and unchanged loans. The operator confirms the Engineering display for 09:30. Event B is ready at 09:58 on the new route and its eight chairs remain in place. The loans stay unchanged until the reviewer approves `recovery-r2`, which produces recorded receipt `commit-recovery-01` for two amendments. |
+| Alternatives | A declined or expired handoff escalates while preserving the existing loans. We verified the 09:50 fallback would be ready at 10:18, after Event B's 10:00 deadline. An expired handoff rendered read-only and a confirmation attempt returned 409. A requester review returned 403. |
+
+We ran `uv run --locked --offline pytest -q --durations=8` with the local Firestore emulator. **74 tests passed** including eight browser tests. The allocation and recovery browser checks each took 3.67 s with the test fixture clock and scripted browser interactions. These times are local replay durations. Ruff, strict mypy, and Bandit passed. The full suite reported the existing Starlette test-client deprecation warning.
+
+We checked an independent request using a Viterbi Club Showcase title and verified escaped input, local acknowledgement, and reopening from the case list. Real planning for independent requests, live roles and audit, and deployed browser timing belong to Checkpoint 8. [Browser coverage](../tests/e2e/console/test_foundation.py)

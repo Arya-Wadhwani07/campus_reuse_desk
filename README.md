@@ -48,7 +48,9 @@ Start the standalone console from the repository root after the locked setup abo
 uv run --locked uvicorn campus_reuse_desk.console.dev_app:app --host 127.0.0.1 --port 8000
 ```
 
-Open <http://127.0.0.1:8000/console/cases>. The Reviewer role can open both recorded cases. To test intake, switch to Requester, choose **New loan request**, and select **Load allocation example**. The example progresses through recorded timeline and loan states. A different valid request is acknowledged in memory for form testing. Its planning requires the live backend when we integrate the console.
+Open <http://127.0.0.1:8000/console/cases>. The Reviewer role can open both recorded cases. To test allocation intake, switch to Requester, choose **New loan request**, and select **Load allocation example**. Switch to Staff to book the competing slot, then switch to Reviewer to compare and approve the new revision. For recovery, switch to Staff and open **Report disruption**. Select **Load recovery example**, submit it, and book the competing adapter. As Reviewer, attempt the stale approval. Use the Operator queue to confirm the handoff before returning to Reviewer to approve the fresh revision. [Console workflow](agent_docs/Arya_workflow.md#5-walk-each-showcase-before-integration)
+
+We replay recorded agent responses around interactive fixture decisions. A different valid request or disruption is acknowledged in memory for form testing. Planning those submissions requires the live backend.
 
 To run the browser checks in VS Code PowerShell:
 

@@ -25,11 +25,11 @@ def page() -> Iterator[Page]:
 
 @pytest.fixture(scope="session")
 def console_url() -> Iterator[str]:
-    """Start a disposable fixture app with slower milestones than its poll interval."""
+    """Start a disposable fixture app with a short scripted planning pause."""
     with socket(AF_INET, SOCK_STREAM) as listener:
         listener.bind(("127.0.0.1", 0))
         port = listener.getsockname()[1]
-        server = uvicorn.Server(uvicorn.Config(create_app(), log_level="error"))
+        server = uvicorn.Server(uvicorn.Config(create_app(interval=0.5), log_level="error"))
         worker = Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
         worker.start()
         try:

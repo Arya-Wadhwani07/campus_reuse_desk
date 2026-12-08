@@ -1,0 +1,101 @@
+{% macro revision_plan(revision) %}
+  <div class="revision">
+    <h3>{{ revision.revision_id }}</h3>
+    <p class="muted small">{{ revision.state|replace('_', ' ')|capitalize }}</p>
+    {% if revision.assumptions %}
+      <strong>Assumptions</strong>
+      <ul>{% for assumption in revision.assumptions %}<li>{{ assumption }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% for plan in revision.plans %}
+      <section aria-label="{{ plan.event_id }} in {{ revision.revision_id }}" class="event-plan">
+        <h4>{{ plan.event_id }} · {{ venues.get(plan.venue_id, plan.venue_id) }}</h4>
+        <p>Ready <strong>{{ plan.ready_at|campus_clock if plan.ready_at else 'Unscheduled' }}</strong> · Deadline {{ plan.setup_deadline|campus_clock }}</p>
+        <p class="muted small">{{ plan.setup_deadline|campus_time }} · {{ plan.travel_to_venue_minutes if plan.travel_to_venue_minutes is not none else 'Unknown' }} min final travel · {{ plan.setup_minutes }} min setup</p>
+        <ul class="allocation-list">
+          {% for item in plan.allocations %}<li>{{ item.quantity }} × {{ item.label }}{% if item.disposition == 'retain' %} <span class="muted">(retained)</span>{% endif %}</li>{% endfor %}
+        </ul>
+        <ol class="stop-list">
+          {% for stop in plan.stops %}
+            <li>
+              <strong>{{ stop.site }}</strong> · {{ stop.window_start|campus_clock }}–{{ stop.window_end|campus_clock }}
+              {% if stop.slot_id %}<code>{{ stop.slot_id }}</code>{% endif %}
+              <p class="muted small">
+                {{ stop.resource_ids|join(', ') }}
+                {% if stop.handoff_minutes is not none %} · {{ stop.handoff_minutes }} min handoff{% endif %}
+                {% if stop.travel_from_previous_minutes is not none %} · {{ stop.travel_from_previous_minutes }} min travel{% endif %}
+              </p>
+              {% if stop.depends_on %}<p class="small">After {{ stop.depends_on|join(', ') }}</p>{% endif %}
+            </li>
+          {% endfor %}
+        </ol>
+      </section>
+    {% endfor %}
+    {% if revision.unresolved %}
+      <h4>Unresolved items</h4>
+      <ul>{% for item in revision.unresolved %}<li>{{ item.event_id }}{% if item.need_id %} · {{ item.need_id }}{% endif %} · {{ item.reason|replace('_', ' ') }}{% if item.missing_quantity is not none %} ({{ item.missing_quantity }} missing){% endif %}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if revision.citations %}
+      <h4>Citations</h4>
+      <ul class="citations">
+        {% for citation in revision.citations %}
+          <li><a href="#evidence-{{ citation.evidence_id }}">{{ citation.document_id }} · {{ citation.section }}</a> <span class="muted">{{ citation.version }}</span></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+{% endmacro %}
+{% if workspace.current %}
+  <section class="panel inspection" id="revisions">
+    <h2>{{ 'Revision comparison and pickup itineraries' if workspace.previous else 'Proposal and pickup itinerary' }}</h2>
+    {% if workspace.previous %}
+      <ul class="revision-changes">
+        {% for plan in workspace.current.plans %}
+          {% set prior = workspace.previous.plans|selectattr('event_id', 'equalto', plan.event_id)|first|default(none) %}
+          {% if prior and (prior.stops != plan.stops or prior.allocations != plan.allocations) %}
+            <li><strong>{{ plan.event_id }}</strong>
+              {% if prior.stops != plan.stops %}Pickup route changed.{% endif %}
+              {% if prior.allocations != plan.allocations %}Equipment allocation changed.{% endif %}
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    {% endif %}
+    <div class="{{ 'revision-grid' if workspace.previous else 'revision-single' }}">
+      {% if workspace.previous %}{{ revision_plan(workspace.previous) }}{% endif %}
+      {{ revision_plan(workspace.current) }}
+    </div>
+  </section>
+{% endif %}
+{% if workspace.evidence %}
+  <section class="panel inspection" id="policy-evidence">
+    <h2>Policy evidence</h2>
+    {% for item in workspace.evidence %}
+      <details class="evidence" id="evidence-{{ item.evidence_id }}">
+        <summary>{{ item.title }} <code>{{ item.evidence_id }}</code></summary>
+        <p class="muted small">{{ item.document_id }} · {{ item.section }} · {{ item.version }}</p>
+        <p>{{ item.text }}</p>
+      </details>
+    {% endfor %}
+  </section>
+{% endif %}
+{% if workspace.operator %}
+  <section class="panel inspection" aria-label="Department handoff">
+    <h2>Department handoff</h2>
+    <p>{{ workspace.operator.department }} · {{ workspace.operator.site }} · <strong>{{ workspace.operator.state|capitalize }}</strong></p>
+    <p>{{ workspace.operator.asset_id }} · {{ workspace.operator.window_start|campus_clock }}–{{ workspace.operator.window_end|campus_clock }}</p>
+    {% if workspace.operator.confirmation_id %}<p>Confirmation <code>{{ workspace.operator.confirmation_id }}</code></p>{% endif %}
+  </section>
+{% endif %}
+{% if workspace.inventory %}
+  <section class="panel inspection">
+    <h2>Inventory after commit</h2>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Resource</th><th scope="col">Department and site</th><th scope="col">Status</th><th scope="col">Available</th></tr></thead>
+      <tbody>
+        {% for item in workspace.inventory %}
+          <tr><td>{{ item.label }}</td><td>{{ item.department }} · {{ item.site }}</td><td>{{ item.status|capitalize }}</td><td>{{ item.available_quantity }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+{% endif %}

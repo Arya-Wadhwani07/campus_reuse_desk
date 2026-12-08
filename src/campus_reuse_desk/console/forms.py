@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 
 from starlette.datastructures import FormData
 
-from campus_reuse_desk.contracts.api import LoanRequest
+from campus_reuse_desk.contracts.api import DisruptionRequest, LoanRequest
 
 CAMPUS_TIME = ZoneInfo("America/Los_Angeles")
 DATE_FIELDS = ("loan_start", "setup_deadline", "loan_end", "pickup_not_before")
@@ -17,6 +17,11 @@ ITEM_FIELDS = ("category", "quantity", "requirements")
 def display_time(value: datetime) -> str:
     """Display an aware timestamp in the campus timezone."""
     return value.astimezone(CAMPUS_TIME).strftime("%b %d, %Y · %H:%M %Z")
+
+
+def clock_time(value: datetime) -> str:
+    """Display a campus-local clock time for a stop on a dated plan."""
+    return value.astimezone(CAMPUS_TIME).strftime("%H:%M")
 
 
 def fields_from_sample(sample: LoanRequest) -> dict[str, Any]:
@@ -71,6 +76,32 @@ def loan_command(values: dict[str, Any]) -> LoanRequest:
             ],
         }
     )
+
+
+def disruption_command(values: dict[str, str]) -> DisruptionRequest:
+    """Convert campus time and a typed target into a disruption request."""
+    kind = values["kind"]
+    return DisruptionRequest.model_validate(
+        {
+            "kind": kind,
+            "site_id": values["target"] if kind == "site_closure" else None,
+            "asset_id": values["target"] if kind == "asset_unavailable" else None,
+            "effective_at": _aware(values["effective_at"]),
+            "reason": values["reason"],
+        }
+    )
+
+
+def disruption_example(sample: DisruptionRequest) -> dict[str, str]:
+    """Populate the staff form from the recorded closure request."""
+    return {
+        "kind": sample.kind,
+        "target": sample.site_id or sample.asset_id or "",
+        "effective_at": sample.effective_at.astimezone(CAMPUS_TIME).isoformat(timespec="minutes")[
+            :16
+        ],
+        "reason": sample.reason,
+    }
 
 
 def _quantity(raw: str) -> int | str:

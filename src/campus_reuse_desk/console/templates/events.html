@@ -6,5 +6,34 @@
     </div>
     <p><strong>{{ 'Request received' if entry.kind == 'request_submitted' else entry.kind|replace('_', ' ')|capitalize }}</strong></p>
     <p>{{ entry.summary }}</p>
+    {% if entry.kind == 'retrieval_completed' %}
+      <details class="event-details">
+        <summary>Query and evidence</summary>
+        <p><strong>Query</strong> {{ entry.data.query }}</p>
+        {% if entry.data.missing_rule %}<p><strong>Rule still missing</strong> {{ entry.data.missing_rule }}</p>{% endif %}
+        <p><strong>Evidence</strong>
+        {% for evidence_id in entry.data.evidence_ids %}
+          <a href="#evidence-{{ evidence_id }}">{{ evidence_id }}</a>{% if not loop.last %}, {% endif %}
+        {% else %}No sections returned{% endfor %}</p>
+      </details>
+    {% elif entry.kind in ('model_turn_completed', 'tool_completed', 'approval_blocked', 'validation_conflict') %}
+      <details class="event-details">
+        <summary>Recorded details</summary>
+        {% if entry.run_id %}<p><strong>Run</strong> <code>{{ entry.run_id }}</code></p>{% endif %}
+        {% if entry.kind == 'model_turn_completed' %}
+          <p><strong>Turn tokens</strong> {{ entry.data.input_tokens|default('Unavailable') if entry.data.input_tokens is not none else 'Unavailable' }} in · {{ entry.data.output_tokens|default('Unavailable') if entry.data.output_tokens is not none else 'Unavailable' }} out</p>
+          <p><strong>Session tokens</strong> {{ entry.data.session_input_tokens|default('Unavailable') if entry.data.session_input_tokens is not none else 'Unavailable' }} in · {{ entry.data.session_output_tokens|default('Unavailable') if entry.data.session_output_tokens is not none else 'Unavailable' }} out</p>
+        {% elif entry.kind == 'tool_completed' %}
+          <p><strong>Tool</strong> {{ entry.data.tool }} <strong>Outcome</strong> {{ entry.data.outcome }}</p>
+          {% if entry.data.result is string %}<p>{{ entry.data.result }}</p>
+          {% elif entry.data.result is mapping %}<dl class="details">
+            {% for key, value in entry.data.result.items() %}<dt>{{ key|replace('_', ' ')|capitalize }}</dt><dd>{{ value if value is string else value|tojson }}</dd>{% endfor %}
+          </dl>{% endif %}
+        {% else %}
+          <p><strong>Conflict</strong> {{ entry.data.code }}{% if entry.data.resource_ids %} · {{ entry.data.resource_ids|join(', ') }}{% endif %}</p>
+        {% endif %}
+        {% if entry.data.duration_ms is defined %}<p><strong>Duration</strong> {{ (entry.data.duration_ms ~ ' ms') if entry.data.duration_ms is not none else 'Unavailable' }}</p>{% endif %}
+      </details>
+    {% endif %}
   </li>
 {% endfor %}

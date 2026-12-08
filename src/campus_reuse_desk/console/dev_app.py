@@ -5,17 +5,16 @@ from pathlib import Path
 from typing import Annotated
 from uuid import uuid4
 
-from fastapi import FastAPI, Form, Request
+from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from campus_reuse_desk.console.fixture import FixtureData, FixtureGateway, FixtureSession
-from campus_reuse_desk.console.gateway import ConsoleGateway
 from campus_reuse_desk.console.routes import ROOT, create_router
-from campus_reuse_desk.workflow.models import Role
+from campus_reuse_desk.workflow.models import Role, WorkflowError
 
-COOKIE = "campus_fixture_session"
+COOKIE = "campus_console_fixture"
 FIXTURES = Path("fixtures/contracts/v1")
 
 
@@ -48,7 +47,7 @@ def create_app(*, interval: float = 3.0) -> FastAPI:
         session: FixtureSession = request.state.fixture
         return session
 
-    def gateway(request: Request) -> ConsoleGateway:
+    def gateway(request: Request) -> FixtureGateway:
         return FixtureGateway(data, browser(request), interval)
 
     @app.get("/", include_in_schema=False)
@@ -57,19 +56,22 @@ def create_app(*, interval: float = 3.0) -> FastAPI:
 
     @app.post("/console/fixtures/role", include_in_schema=False, name="fixture_role")
     def select_role(request: Request, role: Annotated[Role, Form()]) -> RedirectResponse:
-        browser(request).role = role
+        session = browser(request)
+        with session.lock:
+            session.role = role
         return RedirectResponse("/console/cases", status_code=303)
 
-    @app.post("/console/fixtures/replay", include_in_schema=False, name="fixture_replay")
-    def restart_replay(request: Request, case_id: Annotated[str, Form()]) -> RedirectResponse:
-        if case_id not in {data.allocation.case_id, data.recovery.case_id}:
-            return RedirectResponse("/console/cases", status_code=303)
-        browser(request).started.pop(case_id, None)
+    @app.post("/console/fixtures/expire", include_in_schema=False, name="fixture_expire")
+    def expire_handoff(request: Request) -> RedirectResponse:
+        try:
+            gateway(request).expire_handoff()
+        except WorkflowError as error:
+            raise HTTPException(error.status, error.conflict.message) from error
         return RedirectResponse(
-            request.url_for("case_detail", case_id=case_id).path, status_code=303
+            request.url_for("case_detail", case_id=data.recovery.case_id).path, status_code=303
         )
 
-    app.include_router(create_router(gateway, sample=data.sample))
+    app.include_router(create_router(gateway, sample=data.sample, disruption=data.disruption))
     return app
 
 

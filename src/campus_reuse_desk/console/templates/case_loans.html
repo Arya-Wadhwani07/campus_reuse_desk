@@ -1,4 +1,10 @@
 <h2>Loan results</h2>
+{% if workspace.receipt %}
+  <p class="commit-receipt"><strong>Commit receipt</strong> <code>{{ workspace.receipt.commit_id }}</code><br>
+  <time datetime="{{ workspace.receipt.committed_at.isoformat() }}">{{ workspace.receipt.committed_at|campus_time }}</time></p>
+{% elif workspace.loans %}
+  <p class="muted small">Existing loans remain in place until an amendment is approved.</p>
+{% endif %}
 {% for loan in workspace.loans %}
   <article class="loan">
     <h3>{{ loan.event_id }}</h3>

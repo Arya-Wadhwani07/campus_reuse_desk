@@ -21,7 +21,7 @@ h2 { font-size: 1.16rem; line-height: 1.3; letter-spacing: -.017em; }
 h3 { font-size: 1rem; }
 a { color: var(--accent); text-underline-offset: .2em; }
 a:hover { text-decoration-thickness: 2px; }
-button, input, select { font: inherit; }
+button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid #256db2; outline-offset: 3px; }
 [hidden] { display: none; }
@@ -111,6 +111,29 @@ input:not([type="checkbox"]), select { display: block; width: 100%; min-width: 0
 .form-error { max-width: 54rem; border: 1px solid #d29b93; border-radius: .45rem; background: #fff2ef; color: var(--error); padding: .65rem .9rem; margin-bottom: 1rem; }
 .field-error { display: block; color: var(--error); margin-top: .22rem; font-size: .85rem; }
 [aria-invalid="true"] { border-color: var(--error) !important; }
+
+textarea { display: block; width: 100%; margin-top: .3rem; padding: .45rem .55rem; border: 1px solid #a9baaf; border-radius: .4rem; resize: vertical; }
+.actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .7rem; }
+.fixture-actions, .inspection { margin-top: 1rem; }
+.fixture-actions form, .handoff-card form, #case-controls form { margin-top: .65rem; }
+.handoff-card { max-width: 45rem; margin-bottom: 1rem; }
+.handoff-details { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; margin-bottom: .7rem; }
+.commit-receipt { background: #dcefe2; padding: .5rem .7rem; border-radius: .35rem; margin-bottom: .8rem; }
+.event-details, .evidence { margin-top: .55rem; }
+.event-details summary, .evidence summary { cursor: pointer; color: var(--accent); font-weight: 650; }
+.evidence { border-top: 1px solid var(--line); padding-block: .6rem; scroll-margin-top: 1rem; }
+.evidence[open] > p, .event-details[open] > p { padding-top: .25rem; }
+.revision-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: .8rem; margin-top: .8rem; }
+.revision-single { margin-top: .8rem; }
+.revision { min-width: 0; background: #f8faf8; border: 1px solid var(--line); border-radius: .5rem; padding: .9rem; overflow-wrap: anywhere; }
+.revision h4 { margin: .5rem 0 .2rem; }
+.revision ul, .revision ol { margin-block: .35rem; padding-inline-start: 1.2rem; }
+.event-plan + .event-plan { border-top: 1px solid var(--line); margin-top: .8rem; padding-top: .35rem; }
+.stop-list li { padding-bottom: .3rem; }
+.revision-changes { padding-inline-start: 1.2rem; }
+.table-scroll { overflow-x: auto; }
+.table-scroll table { width: 100%; border-collapse: collapse; margin-top: .5rem; }
+.table-scroll th, .table-scroll td { text-align: left; padding: .55rem; border-bottom: 1px solid var(--line); }
 
 @media (max-width: 740px) {
   .content-width, .masthead-inner { width: calc(100% - 2rem); }

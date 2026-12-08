@@ -3,21 +3,31 @@
 from collections.abc import Callable
 from pathlib import Path
 from typing import Annotated, Any
+from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from campus_reuse_desk.console.forms import (
+    clock_time,
     display_time,
+    disruption_command,
+    disruption_example,
     fields_from_form,
     fields_from_sample,
     loan_command,
 )
 from campus_reuse_desk.console.gateway import CaseWorkspace, ConsoleGateway
-from campus_reuse_desk.contracts.api import LoanRequest
-from campus_reuse_desk.workflow.models import Role
+from campus_reuse_desk.contracts.api import (
+    DemoAction,
+    DemoCommand,
+    DisruptionRequest,
+    FixtureVersion,
+    LoanRequest,
+)
+from campus_reuse_desk.workflow.models import OperatorDecision, ReviewDecision, Role, WorkflowError
 
 ROOT = Path(__file__).parent
 TERMINAL = frozenset({"committed", "rejected", "escalated"})
@@ -41,6 +51,10 @@ FORM_LABELS = {
     "category": "Category",
     "quantity": "Quantity",
     "requirements": "Compatibility requirements",
+    "effective_at": "Effective time",
+    "reason": "Reason",
+    "site_id": "Site ID",
+    "asset_id": "Asset ID",
 }
 VENUES = {
     "venue-hall-a": "Hall A",
@@ -63,11 +77,13 @@ def create_router(
     provider: Callable[[Request], ConsoleGateway],
     *,
     sample: LoanRequest | None = None,
+    disruption: DisruptionRequest | None = None,
 ) -> APIRouter:
     """Create same-origin console routes around a request-scoped provider."""
     router = APIRouter(prefix="/console")
     templates = Jinja2Templates(directory=ROOT / "templates")
     templates.env.filters["campus_time"] = display_time
+    templates.env.filters["campus_clock"] = clock_time
     templates.env.globals.update(
         state_labels=STATE_LABELS,
         terminal_states=TERMINAL,
@@ -88,7 +104,7 @@ def create_router(
         return templates.TemplateResponse(
             request=request,
             name=name,
-            context={"identity": gateway.session, **context},
+            context={"identity": gateway.session, "decision_id": uuid4().hex, **context},
             status_code=status,
             headers={"Cache-Control": "no-store"},
         )
@@ -130,6 +146,129 @@ def create_router(
         workspace = case_workspace(gateway, case_id)
         return render(request, gateway, "workspace.html", workspace=workspace)
 
+    @router.post("/cases/{case_id}/review", name="review_case")
+    def review_case(
+        request: Request,
+        gateway: Gateway,
+        case_id: str,
+        revision_id: Annotated[str, Form()],
+        decision_id: Annotated[str, Form()],
+        decision: Annotated[str, Form()],
+        reason: Annotated[str, Form()] = "",
+    ) -> Response:
+        require_role(gateway, Role.REVIEWER)
+        command = _validated(
+            ReviewDecision,
+            revision_id=revision_id,
+            decision_id=decision_id,
+            decision=decision,
+            reason=reason or None,
+        )
+        try:
+            gateway.review(case_id, command)
+        except WorkflowError as error:
+            return render(
+                request,
+                gateway,
+                "workspace.html",
+                error.status,
+                workspace=case_workspace(gateway, case_id),
+                action_error=error.conflict,
+            )
+        return case_redirect(request, case_id)
+
+    @router.get("/operator", response_class=HTMLResponse, name="operator_queue")
+    def operator_queue(request: Request, gateway: Gateway) -> Response:
+        require_role(gateway, Role.OPERATOR)
+        return render(request, gateway, "operator.html", entries=gateway.operator_queue())
+
+    @router.post("/operator/{request_id}/decision", name="operator_decision")
+    def operator_decision(
+        request: Request,
+        gateway: Gateway,
+        request_id: str,
+        decision: Annotated[str, Form()],
+        asset_id: Annotated[str, Form()],
+        window_start: Annotated[str, Form()],
+        reason: Annotated[str, Form()] = "",
+    ) -> Response:
+        require_role(gateway, Role.OPERATOR)
+        command = _validated(
+            OperatorDecision,
+            decision=decision,
+            asset_id=asset_id,
+            window_start=window_start,
+            reason=reason or None,
+        )
+        try:
+            gateway.decide_handoff(request_id, command)
+        except WorkflowError as error:
+            return render(
+                request,
+                gateway,
+                "operator.html",
+                error.status,
+                entries=gateway.operator_queue(),
+                action_error=error.conflict,
+            )
+        return RedirectResponse(request.url_for("operator_queue").path, status_code=303)
+
+    @router.get("/disruptions/new", response_class=HTMLResponse, name="disruption_form")
+    def disruption_form(request: Request, gateway: Gateway, example: bool = False) -> Response:
+        require_role(gateway, Role.STAFF)
+        values = disruption_example(disruption) if example and disruption is not None else {}
+        return render(request, gateway, "disruption.html", values=values, errors={})
+
+    @router.post("/disruptions/new", name="submit_disruption")
+    def submit_disruption(
+        request: Request,
+        gateway: Gateway,
+        kind: Annotated[str, Form()],
+        target: Annotated[str, Form()],
+        effective_at: Annotated[str, Form()],
+        reason: Annotated[str, Form()],
+    ) -> Response:
+        require_role(gateway, Role.STAFF)
+        values = {"kind": kind, "target": target, "effective_at": effective_at, "reason": reason}
+        try:
+            intake = gateway.report_disruption(disruption_command(values))
+        except ValidationError as error:
+            return render(
+                request, gateway, "disruption.html", 422, values=values, errors=_form_errors(error)
+            )
+        return case_redirect(request, intake.case_id)
+
+    @router.post("/fixtures/actions", name="fixture_action")
+    def fixture_action(
+        request: Request,
+        gateway: Gateway,
+        action: Annotated[DemoAction, Form()],
+        fixture_version: Annotated[FixtureVersion, Form()],
+        case_id: Annotated[str, Form()] = "",
+    ) -> Response:
+        if sample is None:
+            raise HTTPException(404)
+        require_role(gateway, Role.STAFF)
+        command = _validated(
+            DemoCommand, action=action, fixture_version=fixture_version, case_id=case_id or None
+        )
+        try:
+            gateway.demo_action(command)
+        except WorkflowError as error:
+            if case_id:
+                return render(
+                    request,
+                    gateway,
+                    "workspace.html",
+                    error.status,
+                    workspace=case_workspace(gateway, case_id),
+                    action_error=error.conflict,
+                )
+            raise HTTPException(error.status, error.conflict.message) from error
+        if case_id:
+            return case_redirect(request, case_id)
+        return RedirectResponse(request.url_for("case_list").path, status_code=303)
+
     @router.get("/cases/{case_id}/timeline", response_class=HTMLResponse, name="case_timeline")
     def timeline(
         request: Request, gateway: Gateway, case_id: str, after: int = Query(0, ge=0)
@@ -147,6 +286,24 @@ def create_router(
         )
 
     return router
+
+
+def _validated[T: BaseModel](model: type[T], **values: object) -> T:
+    try:
+        return model.model_validate(values)
+    except ValidationError as error:
+        raise HTTPException(422, "Check the submitted action details.") from error
+
+
+def require_role(gateway: ConsoleGateway, role: Role) -> None:
+    """Return a scoped failure before executing a role-specific application action."""
+    if role not in gateway.session.roles:
+        raise HTTPException(403, f"The {role.value} role is required.")
+
+
+def case_redirect(request: Request, case_id: str) -> RedirectResponse:
+    """Open the current workspace after a completed action."""
+    return RedirectResponse(request.url_for("case_detail", case_id=case_id).path, status_code=303)
 
 
 def _form_errors(error: ValidationError) -> dict[str, str]:

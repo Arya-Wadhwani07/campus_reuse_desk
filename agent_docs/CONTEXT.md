@@ -52,7 +52,7 @@ This file is the handoff between every working session, human or AI, for **Arya*
 
 ## Current state
 
-_Last updated: 2026-12-07 by Aditya and Codex._
+_Last updated: 2026-12-08 by Aditya and Codex._
 
 **Done**
 - Read the master PDF, the spec, the brief and the Capability-to-Code Map template.
@@ -102,14 +102,15 @@ _Last updated: 2026-12-07 by Aditya and Codex._
 
 - Closed Checkpoint 5 backend verification. Rechecked the pinned 2-vCPU deployment, reran the full test suite on the verified runtime source, and prepared [Arya's handoff](BACKEND_HANDOFF.md) for private delivery.
 - Implemented the local case list, requester intake, and cursor-based workspace on the verified backend base. Both recordings use the standalone [development fixture console](../README.md#development-fixture-console).
+- Added policy evidence, pickup itineraries, revision comparison, commit receipts, and interactive staff, reviewer and operator fixture actions. We verified both local browser showcases through their final outcomes.
 
 **Not done yet**
 - The capstone operator owns browser renewal. Publishing and verifying a replacement grant is still pending.
-- Both planning p95 targets remain open on the final retention image. Live browser progress, remaining console actions, the final evaluation report, alert delivery evidence, and CI verification are pending.
+- Both planning p95 targets remain open on the final retention image. Authenticated browser integration, deployed browser timing, the final evaluation report, alert delivery evidence, and CI verification are pending.
 
 **Next tasks, in order**
-1. Aditya: complete Checkpoint 7 on `aditya-console`. Add the evidence, proposal revisions, itinerary, and reviewer, operator, and staff actions.
-2. Aditya: integrate the browser with the authenticated backend. We verify both live workflows and keep the verified-image benchmark and subsequent optimization samples separate in the evaluation report.
+1. Aditya: complete Checkpoint 8 on `aditya-console`. Connect the console to the authenticated application service and verify the flows against the local emulator before deployment.
+2. We verify both deployed browser workflows and keep the verified-image benchmark and subsequent optimization samples separate in the evaluation report.
 
 ## Key decisions
 
@@ -166,3 +167,4 @@ Append one line per session, newest last. Say who, what changed, and what is lef
 | 2026-12-08 | Aditya + Codex | Verified fewer model calls across five passing samples per workflow and captured a failed partial recovery separately. Verified the ordinary Firestore database and approved image at 2 vCPUs and stopped the instance. | Both p95 targets and candidate release acceptance. |
 | 2026-12-08 | Aditya + Codex | Reverified the pinned source and 2-vCPU deployment, reconciled the API notes with the runtime, and prepared Arya's private handoff. | Arya's live access check, console development, and joint integration evidence. |
 | 2026-12-08 | Aditya + Codex | Built the Checkpoint 6 console foundation and two local fixture replays on the verified backend base. | Checkpoint 7 console actions and evidence panels, then authenticated integration. |
+| 2026-12-08 | Aditya + Codex | Verified interactive allocation and recovery browser replays, including stale approval, exact operator confirmation, fresh reviewer approval, failure alternatives, and receipts. | Checkpoint 8 authenticated integration and deployed verification. |

@@ -19,6 +19,12 @@
         {% if 'requester' in identity.roles %}
           <a href="{{ url_for('new_loan').path }}">New loan</a>
         {% endif %}
+        {% if 'staff' in identity.roles %}
+          <a href="{{ url_for('disruption_form').path }}">Report disruption</a>
+        {% endif %}
+        {% if 'operator' in identity.roles %}
+          <a href="{{ url_for('operator_queue').path }}">Handoff queue</a>
+        {% endif %}
       </nav>
       {% if fixture_mode %}
         <form class="role-form" method="post" action="{{ url_for('fixture_role').path }}">

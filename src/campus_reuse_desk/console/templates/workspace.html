@@ -9,19 +9,14 @@
       <h1>{{ case.title }}</h1>
       <p class="case-ref">{{ case.case_id }}</p>
     </div>
-    {% if fixture_mode and workspace.scripted %}
-      <form method="post" action="{{ url_for('fixture_replay').path }}">
-        <input type="hidden" name="case_id" value="{{ case.case_id }}">
-        <button type="submit" class="button quiet">Restart replay</button>
-      </form>
-    {% endif %}
   </section>
   {% if fixture_mode %}
     <p class="fixture-note">
-      {% if workspace.scripted %}Recorded example. Agent, reviewer, and operator activity advances automatically.
-      {% else %}Request received in the local fixture. The live backend is required to plan this request.{% endif %}
+      {% if workspace.scripted %}Recorded agent responses. Switch fixture roles to complete staff, operator, and reviewer actions.
+      {% else %}Submission received in the local fixture. The live backend is required to plan this request.{% endif %}
     </p>
   {% endif %}
+  {% include "action_error.html" %}
   <div class="workspace">
     <section class="panel timeline" aria-labelledby="timeline-heading">
       <header><h2 id="timeline-heading">Case timeline</h2><p class="muted" id="connection-message" role="status" hidden></p></header>
@@ -36,6 +31,7 @@
       <section class="panel" id="case-status" aria-label="Current case status" aria-live="polite">
         {% include "case_status.html" %}
       </section>
+      <div id="case-controls" data-cursor="{{ workspace.next_after }}">{% include "case_controls.html" %}</div>
       <section class="panel">
         <h2>Schedule</h2>
         <dl class="details">
@@ -56,4 +52,5 @@
       </section>
     </aside>
   </div>
+  <div id="case-inspection" data-cursor="{{ workspace.next_after }}">{% include "inspection.html" %}</div>
 {% endblock %}

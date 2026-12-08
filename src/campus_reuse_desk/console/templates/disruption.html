@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% macro error_for(key) %}
+  {% if errors.get(key) %}<span class="field-error">{{ errors[key] }}</span>{% endif %}
+{% endmacro %}
+{% block title %}Report disruption · Campus Reuse Desk{% endblock %}
+{% block main %}
+  <p class="crumb"><a href="{{ url_for('case_list').path }}">← All cases</a></p>
+  <section class="page-heading">
+    <div><h1>Report disruption</h1><p class="muted">Report a closure or unavailable asset so affected loans can be reviewed.</p></div>
+    {% if fixture_mode %}<a class="button quiet" href="{{ url_for('disruption_form').path }}?example=true">Load recovery example</a>{% endif %}
+  </section>
+  {% if errors %}
+    <div class="form-error" role="alert"><strong>Check the highlighted report details.</strong>{{ error_for('form') }}</div>
+  {% endif %}
+  <form class="panel request-form" method="post" action="{{ url_for('submit_disruption').path }}" data-single-submit>
+    <fieldset>
+      <legend>Disruption details</legend>
+      <div class="form-grid">
+        <label>Disruption type
+          <select name="kind">
+            <option value="site_closure"{% if values.kind == 'site_closure' %} selected{% endif %}>Site closure</option>
+            <option value="asset_unavailable"{% if values.kind == 'asset_unavailable' %} selected{% endif %}>Unavailable asset</option>
+          </select>
+          {{ error_for('kind') }}
+        </label>
+        <label>Site or asset ID
+          <input name="target" required value="{{ values.target|default('') }}" placeholder="e.g. north-hall">
+          {{ error_for('site_id') }} {{ error_for('asset_id') }}
+        </label>
+        <label>Effective time (Pacific)
+          <input type="datetime-local" name="effective_at" required value="{{ values.effective_at|default('') }}">
+          {{ error_for('effective_at') }}
+        </label>
+        <label>Reason
+          <textarea name="reason" rows="3" required maxlength="500">{{ values.reason|default('') }}</textarea>
+          {{ error_for('reason') }}
+        </label>
+      </div>
+    </fieldset>
+    <div class="form-footer"><button class="button primary">Submit disruption</button></div>
+  </form>
+{% endblock %}
