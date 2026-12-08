@@ -56,6 +56,8 @@ Use a limited project toolset. Hermes starts from the persisted request or disru
 
 **Check:** Both flows work through the API using deterministic integration tests and real model runs. Each model trace shows the reason for the follow-up search, the observed conflict, and a consequential plan change. The operator decline, timeout, and late-window variants end in the expected escalation. Application harnesses assert final Firestore state, including preserved chairs and one recovery commit receipt.
 
+See the [local API and Hermes walkthrough](LOCAL_BACKEND.md) and [checkpoint 4 verification record](STATUS.md#backend-checkpoint-4).
+
 ## 6. Verify the full backend and hand it off
 
 Before handoff, use the deployed authenticated API to run a new, independently entered loan request and a disruption affecting an existing loan, plus both showcase cases. Verify real Hermes tool calls and follow-up retrieval, itinerary revision, operator confirmation, the pending-review gate, stale and repeated approvals, durable receipts, and restart recovery. Complete the backend security tests, including the three real injection runs against the operating evaluation environment. Record the observed API and planning latency, security traces, and any remaining limitations.

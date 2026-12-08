@@ -13,7 +13,7 @@ Use Python 3.12, FastAPI, and Pydantic 2 for versioned JSON under `/api/v1`. Adi
 
 The production FastAPI process serves both surfaces on the same origin. JSON routes and HTML routes call the same authenticated application service using the current request's actor and scope. Jinja renders the service response and HTMX requests HTML fragments. Arya's standalone development app injects a fixture provider behind that same interface. Switching to production changes the provider wiring and preserves the templates. The production entry point uses the live provider and cannot select the fixture provider by a browser parameter.
 
-The browser uses the application's authenticated session. Live form actions enforce role, case scope, and CSRF checks on the server. Case actions are hints for what to render. Aditya rechecks the authorization and state on every write. Requesters never receive other organizations' records, operators see only assigned requests, and a Hermes disruption run gets only the affected reservations enumerated by the server.
+The browser exchanges an assigned application bearer grant at `POST /api/v1/session`. The server returns the session as a Secure, HttpOnly, SameSite=Strict cookie and a CSRF value in the JSON body. Cookie-authenticated writes require `X-CSRF-Token`, and `DELETE /api/v1/session` clears the cookie. Direct API clients use an application bearer grant. The Hermes USC Edu login is separate. Live form actions enforce role, case scope, and CSRF checks on the server. Case actions are hints for what to render. Aditya rechecks the authorization and state on every write. Requesters never receive other organizations' records, operators see only assigned requests, and a Hermes disruption run gets only the affected reservations enumerated by the server.
 
 ## Routes
 
@@ -21,9 +21,11 @@ All paths in the table are relative to `/api/v1`. A role in the table still requ
 
 | Method and path | Input | Success response | Who uses it |
 |---|---|---|---|
-| GET `/session` | Authenticated session | `200` with `actor_id`, `display_name`, `roles[]`, and `allowed_demo_actions[]` for global staff actions | Any signed-in console user |
+| GET `/session` | Authenticated session | `200` with `actor_id`, `display_name`, `roles[]`, `allowed_demo_actions[]`, and `csrf_token` | Any signed-in console user |
+| POST `/session` | Authorized application bearer grant | `200` with the session view and a session cookie | Application grant holder |
+| DELETE `/session` | Active session | `204` and the session cookie cleared | Any signed-in console user |
 | POST `/loan-requests` | `LoanRequest` | `202` with durable `case_id` and `state: planning` | Requester |
-| POST `/disruptions` | `DisruptionRequest` | `202` with durable `case_id` and `state: planning` | Authorized staff |
+| POST `/disruptions` | `DisruptionRequest` | `202` with durable `case_id` and `state`. The app escalates if there are no affected loans or the scope exceeds the planning limit. | Authorized staff |
 | GET `/cases` | Optional `state` filter | `200` with scoped `cases[]` of `CaseView` | Requester, reviewer, or staff |
 | GET `/cases/{case_id}` | Case ID | `200` with `CaseView` | Authorized requester, reviewer, or staff |
 | GET `/cases/{case_id}/events?after=0` | Last cursor. Start at 0. | `200` with `case_id`, `events[]`, and `next_after` | Authorized requester, reviewer, or staff |
@@ -38,7 +40,7 @@ All paths in the table are relative to `/api/v1`. A role in the table still requ
 
 Both intake routes persist the case and queue work before returning. The UI opens the case immediately and polls for progress while Hermes works asynchronously. Use the normal disruption route to report a closure in both operational and showcase runs.
 
-Demo actions are `reset_fixture`, `take_loading_slot`, and `take_usb_c_adapter`. They are available only in the isolated demo/evaluation environment. A competing booking updates that environment's reservation ledger through the same service. The new-loan showcase pauses after its first draft so staff can claim the slot before validation. A successful competing booking resumes that check. Normal requests continue directly to validation.
+Demo actions are `reset_fixture`, `take_loading_slot`, and `take_usb_c_adapter`. The current implementation enables them only in a named loopback emulator database. Use a fresh database for each `reset_fixture` call. An existing dataset returns `409`. A competing booking updates that environment's reservation ledger through the same service. The new-loan showcase pauses after its first draft so staff can claim the slot before validation. A successful competing booking resumes that check. Normal requests continue directly to validation.
 
 ## Data shapes
 
@@ -46,14 +48,14 @@ Use snake_case JSON keys, opaque string IDs, ISO 8601 date-times with an offset,
 
 | Shape | Required fields |
 |---|---|
-| `LoanRequest` | `title`, `venue_id`, `setup_deadline`, `loan_start`, `loan_end`, `items[]` with `category`, `quantity`, `requirements[]`, `allow_substitutions`, `allow_partial`, and `pickup_preferences[]`. Backend validates times, quantities, and supported values. |
+| `LoanRequest` | `title`, `venue_id`, `setup_deadline`, `loan_start`, `loan_end`, `items[]` with `category`, `quantity`, `requirements[]`, `allow_substitutions`, `allow_partial`, and `pickup_preferences[]`. Optional `pickup_not_before` is the earliest allowed collection time. Use null when pickup can begin earlier. Backend validates times, quantities, and supported values. |
 | `DisruptionRequest` | `kind` of `site_closure` or `asset_unavailable`, `effective_at`, and `reason`. For a site closure include `site_id`; for unavailable equipment include `asset_id`. The service determines the affected reservations from current state. |
 | `CaseView` | `case_id`, `kind` (`allocation` or `recovery`), `title`, `state`, `current_revision_id`, `previous_revision_id`, `affected_reservation_ids[]`, `next_action` (short text or null), and `allowed_actions[]`. Supported actions are `approve`, `reject`, and the returned demo-action names. |
 | `TimelineEvent` | `event_id`, `seq`, `occurred_at`, `run_id`, `actor`, `kind`, `summary`, and `data`. Actors are `requester`, `hermes`, `app`, `operator`, `reviewer`, or `staff`. Sort by `seq` and resume from `next_after`. A filtered result can have numeric gaps. |
 | `RevisionView` | `case_id`, `revision_id`, `previous_revision_id`, `state`, `assumptions[]`, `plans[]`, `citations[]`, and `unresolved[]`. Each plan has `event_id`, nullable `reservation_id`, `venue_id`, `loan_start`, `loan_end`, `setup_deadline`, `ready_at`, `travel_to_venue_minutes`, `setup_minutes`, `stops[]`, and `allocations[]`. Allocation entries give `resource_id`, `label`, `quantity`, and a `disposition` of `reserve` or `retain`. A revision's proposed equipment, route, and cited evidence remain immutable after creation. |
 | Itinerary stop | `stop_id`, `site`, `resource_ids[]`, nullable `slot_id`, `window_start`, `window_end`, `handoff_minutes`, `travel_from_previous_minutes`, and `depends_on[]` containing preceding stop IDs. The server computes feasibility. |
 | Citation and `Evidence` | A citation has `evidence_id`, `document_id`, `section`, and `version`. Evidence includes those fields plus `title` and role-filtered plain `text`. |
-| `OperatorRequest` | `request_id`, `case_id`, `department`, `asset_id`, `site`, `window_start`, `window_end`, `expires_at`, `state`, and nullable `confirmation_id`. States are `pending`, `confirmed`, `declined`, and `expired`. Confirmation reserves no equipment by itself. |
+| `OperatorRequest` | `request_id`, `case_id`, `department`, `asset_id`, `site`, `window_start`, `window_end`, `expires_at`, `state`, and nullable `confirmation_id`. A managed window may also return `slot_id`. States are `pending`, `confirmed`, `declined`, and `expired`. Confirmation reserves no equipment by itself. |
 | `ReviewResult` | `case_id`, `revision_id`, `decision_id`, `outcome` of `committed` or `rejected`, and nullable `receipt`. A receipt has `commit_id`, `committed_at`, and `loan_ids[]`. Repeating the same successful decision returns the same receipt. Reusing its ID for a different revision or action returns `409`. |
 | Loan | `loan_id`, `event_id`, `status` of `confirmed`, `committed_revision_id`, `items[]` with `resource_id`, `label`, and `quantity`, plus `pickup_slot_ids[]`. The loans endpoint shows durable confirmed results. |
 | Inventory row | `resource_id`, `label`, `department`, `site`, `status` of `available`, `reserved`, or `blocked`, and `available_quantity`. Pickup capacity can use the same row shape with a slot ID as the resource ID. |
@@ -69,7 +71,7 @@ Use the following `kind` values and relevant fields in `data`. Render unknown ev
 | `request_submitted`, `disruption_recorded` | `case_id`; disruption adds `affected_reservation_ids[]`. |
 | `retrieval_completed` | `query`, `evidence_ids[]`, `missing_rule` (null when covered). |
 | `tool_completed` | `tool`, `outcome` of `completed` or `refused`, `result`, `duration_ms`; safe summaries of inputs and results where authorized. |
-| `model_turn_completed` | `input_tokens`, `output_tokens`, `session_input_tokens`, `session_output_tokens`; unreported values are null. |
+| `model_turn_completed` | `scope` of `model_turn` or `session`, `input_tokens`, `output_tokens`, `session_input_tokens`, `session_output_tokens`, and `duration_ms`. Unreported values are null. |
 | `plan_drafted`, `proposal_ready` | `revision_id`, with `previous_revision_id` where one exists. |
 | `validation_conflict`, `approval_blocked` | `revision_id`, `code`, `resource_ids[]`, and a short description of the currently observed conflict. |
 | `operator_requested`, `operator_decided` | `request_id`, `state`, nullable `confirmation_id`. |

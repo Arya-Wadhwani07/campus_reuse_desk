@@ -53,7 +53,9 @@ class Store:
 
     def read(self, path: str, model: type[T], transaction: Transaction | None = None) -> T | None:
         """Return a typed document or None when it does not exist."""
-        return self._parse(self.client.document(path).get(transaction=transaction), model)
+        return self._parse(
+            self.client.document(path).get(transaction=transaction, timeout=8), model
+        )
 
     def require(self, path: str, model: type[T], transaction: Transaction | None = None) -> T:
         """Report a scoped not-found error for an absent document."""
@@ -70,7 +72,7 @@ class Store:
         if not references:
             return {}
         records: dict[str, T] = {}
-        for row in self.client.get_all(references, transaction=transaction):
+        for row in self.client.get_all(references, transaction=transaction, timeout=8):
             item = self._parse(row, model)
             if item is not None and row.reference is not None:
                 records[row.reference.path] = item
@@ -81,13 +83,23 @@ class Store:
     ) -> list[T]:
         """Read all documents with a later end timestamp for a calendar or disruption."""
         rows = self.client.collection(path).where(filter=FieldFilter(field, ">", after))
-        return [model.model_validate(row.to_dict()) for row in rows.stream(transaction=transaction)]
+        return [
+            model.model_validate(row.to_dict())
+            for row in rows.stream(transaction=transaction, timeout=8)
+        ]
 
     def lookup(
-        self, path: str, field: str, value: str, model: type[T], transaction: Transaction
+        self,
+        path: str,
+        field: str,
+        value: object,
+        model: type[T],
+        transaction: Transaction,
+        *,
+        operator: str = "==",
     ) -> list[T]:
         """Read a department's owned records using its single-field index."""
-        rows = self.client.collection(path).where(filter=FieldFilter(field, "==", value))
+        rows = self.client.collection(path).where(filter=FieldFilter(field, operator, value))
         return [
             model.model_validate(row.to_dict())
             for row in rows.stream(transaction=transaction, timeout=8)
@@ -98,7 +110,7 @@ class Store:
         rows = self.client.collection(path).where(filter=FieldFilter("seq", ">", after))
         return [
             model.model_validate(row.to_dict())
-            for row in rows.order_by("seq").limit(limit).stream()
+            for row in rows.order_by("seq").limit(limit).stream(timeout=8)
         ]
 
     def create(self, transaction: Transaction, path: str, record: Record) -> None:

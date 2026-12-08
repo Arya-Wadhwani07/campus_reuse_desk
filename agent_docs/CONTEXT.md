@@ -74,15 +74,16 @@ _Last updated: 2026-12-07 by Aditya and Codex._
 - Implemented the scoped Firestore workflow, operator handoff, exact-revision review gate, and atomic reservation commits. Named Firestore emulator tests verified approvals, competing capacity claims, and a two-loan amendment. See [checkpoint 2](STATUS.md#backend-checkpoint-2) and [workflow state](WORKFLOW_STATE.md).
 - Implemented and verified the synthetic campus catalog, bounded versioned policy retrieval, four department channels, and itinerary and bundle validation. The emulator scenarios covered both reference paths and the decline, timeout, and late handoff alternatives. See [checkpoint 3](STATUS.md#backend-checkpoint-3).
 
+- Connected the authenticated v1 API and the case-scoped Hermes tool loop. Added durable draft, queue, model usage, and timeline records. Both showcases passed locally through the API with scripted decisions and real GPT-5.6 Sol tool calls. Scripted API tests also covered operator decline, timeout, and a late handoff. See [checkpoint 4](STATUS.md#backend-checkpoint-4).
+
 **Not done yet**
 - The resumed test used a temporary OAuth import. Durable private provisioning and refresh recovery for unattended operation need deployment work.
-- Loan and recovery workflows, CI, and the console are pending.
+- The full deployed backend, three real injection traces, CI, and the console are pending.
 
 **Next tasks, in order**
-1. Aditya: connect Hermes to scoped retrieval, department reads, operator inquiries, itinerary validation, and proposal submission per the [backend workflow](Aditya_workflow.md).
-2. Aditya: provision private OAuth state before unattended deployment and verify refresh and restart recovery.
-3. Aditya: finish and test both backend workflows with real Hermes calls and Firestore. Hand off the tested commit, API access and startup instructions, both walkthroughs, and evidence.
-4. Arya: start the console on `arya` after the handoff. Then verify both showcases through the integrated app together.
+1. Aditya: provision private OAuth state and the isolated deployment fixtures, then verify credentials and restart recovery.
+2. Aditya: verify both deployed workflows, ordinary requests, and backend security evidence before handoff. Measure and improve planning latency.
+3. Arya: start the console on `arya` after the handoff. Then verify both integrated showcases together.
 
 ## Key decisions
 
@@ -123,3 +124,4 @@ Append one line per session, newest last. Say who, what changed, and what is lef
 | 2026-12-07 | Aditya + Codex | Verified a fresh capstone-specific USC Edu browser login and private import on Cloud Run. GPT-5.6 Sol ran one project tool and reported usage. | Durable credential provision and refresh recovery for unattended operation. |
 | 2026-12-07 | Aditya + Codex | Implemented and verified role-scoped Firestore state, the operator wait, exact-revision review, and atomic booking behavior against the local emulator. | Policy corpus, department adapters, HTTP identity wiring, and live Hermes orchestration. |
 | 2026-12-07 | Aditya + Codex | Added the campus policy corpus and catalog, all four channels, and validated itineraries. Verified both scripted showcase paths and partial recovery on the local Firestore emulator. | Live Hermes choices and authenticated HTTP, durable OAuth, and deployed showcase verification. |
+| 2026-12-07 | Aditya + Codex | Added authenticated API routes, role and CSRF checks, and the pinned Hermes tool loop. Verified both local walkthroughs with the real model and with scripted decisions. | Planning latency, durable OAuth, and deployed backend verification. |

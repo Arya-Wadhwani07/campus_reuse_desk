@@ -18,6 +18,12 @@
 !src/campus_reuse_desk/planning/*.py
 !src/campus_reuse_desk/retrieval/
 !src/campus_reuse_desk/retrieval/*.py
+!src/campus_reuse_desk/orchestration/
+!src/campus_reuse_desk/orchestration/*.py
+!src/campus_reuse_desk/web/
+!src/campus_reuse_desk/web/*.py
+!src/campus_reuse_desk/web/api/
+!src/campus_reuse_desk/web/api/*.py
 !policies/
 !policies/documents-v1.json
 !fixtures/
@@ -28,6 +34,9 @@
 !deploy/hermes/
 !deploy/hermes/config.yaml
 !deploy/hermes/check_toolset.py
+!deploy/hermes/run_planning.py
+!deploy/hermes/plugins/campus_reuse_planning/
+!deploy/hermes/plugins/campus_reuse_planning/*.py
 !deploy/hermes/plugins/
 !deploy/hermes/plugins/campus_reuse_desk_checkpoint/
 !deploy/hermes/plugins/campus_reuse_desk_checkpoint/*.py

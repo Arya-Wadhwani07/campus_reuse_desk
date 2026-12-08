@@ -112,6 +112,7 @@
           "setup_deadline": "2026-12-09T11:00:00-08:00",
           "loan_start": "2026-12-09T09:00:00-08:00",
           "loan_end": "2026-12-09T16:00:00-08:00",
+          "pickup_not_before": "2026-12-09T09:00:00-08:00",
           "items": [
             {
               "category": "tables",
@@ -972,6 +973,7 @@
           "setup_deadline": "2026-12-09T11:00:00-08:00",
           "loan_start": "2026-12-09T09:00:00-08:00",
           "loan_end": "2026-12-09T16:00:00-08:00",
+          "pickup_not_before": "2026-12-09T09:00:00-08:00",
           "items": [],
           "allow_substitutions": true,
           "allow_partial": false,

@@ -110,6 +110,7 @@ def _confirm(
         or row.confirmation_id != confirmation_id
         or (row.case_id, row.event_id, row.department, row.operator_id, row.asset_id) != identity
         or row.window != stop.window
+        or (row.slot_id is not None and row.slot_id != stop.slot_id)
         or row.site != stop.site
     ):
         raise conflict(
@@ -275,6 +276,13 @@ def _plan_uses(
                     "PICKUP_SLOT_REQUIRED",
                     "The resource requires a managed pickup slot.",
                     resource.resource_id,
+                    facts={
+                        "confirmation_slot_id": data.confirmations[
+                            selection.confirmation_id
+                        ].slot_id
+                    }
+                    if selection.confirmation_id in data.confirmations
+                    else None,
                 )
             if (
                 resource.slot_required
@@ -333,8 +341,15 @@ def _plan_uses(
         last_site = stop.site
         if last_finish > stop.window.end:
             raise conflict("ROUTE_TIMING", "Handoff cannot finish before the pickup window closes.")
-        if stop.window.start < data.now and any(use not in retained for use in uses[claim_start:]):
-            raise conflict("PICKUP_PASSED", "A proposed pickup start has passed.")
+        if any(use not in retained for use in uses[claim_start:]):
+            if stop.window.start < data.now:
+                raise conflict("PICKUP_PASSED", "A proposed pickup start has passed.")
+            if event.pickup_not_before and stop.window.start < event.pickup_not_before:
+                raise conflict(
+                    "PICKUP_TOO_EARLY",
+                    "A pickup is earlier than the requester can collect.",
+                    facts={"pickup_not_before": event.pickup_not_before.isoformat()},
+                )
         collected.update(categories)
         for category in categories:
             earlier_stops.setdefault(category, position)

@@ -13,9 +13,11 @@ from campus_reuse_desk.workflow.models import (
     Case,
     Hold,
     PlanningRun,
+    Policy,
     Resource,
     Window,
     WorkflowError,
+    add_minutes,
 )
 from campus_reuse_desk.workflow.service import Workflow
 
@@ -40,6 +42,10 @@ class Offer(Record):
     capabilities: tuple[Id, ...]
     available_quantity: int | None
     slot: Window | None = None
+    inputs: tuple[Id, ...] = ()
+    signal: tuple[Id, Id] | None = None
+    ready_if_final: datetime | None = None
+    ready_by_deadline: bool | None = None
 
 
 class Availability(Record):
@@ -175,6 +181,18 @@ class DepartmentAdapters:
                 if row.slot is None
                 or (row.slot.start >= query.pickup.start and row.slot.end <= query.pickup.end)
             ][:50]
+            if channel == "operator_queue":
+                # An asset-filtered operator read still needs its exact managed windows.
+                now = self.workflow.clock()
+                slots = [
+                    row
+                    for row in rows
+                    if row.site == site.site_id
+                    and row.slot
+                    and now <= row.slot.start <= event.setup_deadline
+                    and row.slot.end <= event.loan.end
+                ][:20]
+                resources = list({row.resource_id: row for row in (*resources, *slots)}.values())
             blocks = self.workflow.store.read_many(
                 [
                     f"blocks/site:{site.site_id}",
@@ -188,9 +206,29 @@ class DepartmentAdapters:
                 for target in case.targets
                 if target.reservation_id is not None
             }
-            offers = tuple(
-                self._offer(row, query, event.loan, blocks, replaced, tx) for row in resources
+            policy = self.workflow.store.require("policies/active", Policy, tx)
+            direct = next(
+                (
+                    leg.minutes
+                    for leg in policy.travel
+                    if leg.origin == site.site_id and leg.destination == event.venue
+                ),
+                None,
             )
+            offers = []
+            for row in resources:
+                offer = self._offer(row, query, event.loan, blocks, replaced, tx)
+                if row.slot is not None and direct is not None:
+                    ready_at = add_minutes(
+                        row.slot.start, site.handoff_minutes + direct + event.setup_minutes
+                    )
+                    offer = offer.model_copy(
+                        update={
+                            "ready_if_final": ready_at,
+                            "ready_by_deadline": ready_at <= event.setup_deadline,
+                        }
+                    )
+                offers.append(offer)
             status: Literal["available", "pending", "unavailable"] = "unavailable"
             if channel == "operator_queue" and any(
                 offer.available_quantity is None for offer in offers
@@ -198,7 +236,7 @@ class DepartmentAdapters:
                 status = "pending"
             elif any(offer.available_quantity for offer in offers):
                 status = "available"
-            return self._response(department, site, status, offers=offers)
+            return self._response(department, site, status, offers=tuple(offers))
 
         try:
             return self.workflow.read_for_run(run, read)
@@ -245,6 +283,8 @@ class DepartmentAdapters:
             capabilities=resource.capabilities,
             available_quantity=quantity,
             slot=resource.slot,
+            inputs=resource.inputs,
+            signal=resource.signal,
         )
 
     @staticmethod

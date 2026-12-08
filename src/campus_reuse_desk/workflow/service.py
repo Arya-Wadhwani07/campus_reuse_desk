@@ -15,6 +15,7 @@ from campus_reuse_desk.workflow.models import (
     AvailabilityBlock,
     Case,
     DecisionRecord,
+    Draft,
     Event,
     OperatorDecision,
     OperatorRequest,
@@ -71,7 +72,15 @@ class Workflow:
         self.store = Store(client)
         self.clock = clock if clock is not None else lambda: datetime.now(UTC)
 
-    def submit(self, actor: Actor, title: str, event: Event, assignment: Assignment) -> Case:
+    def submit(
+        self,
+        actor: Actor,
+        title: str,
+        event: Event,
+        assignment: Assignment,
+        *,
+        pause_first_draft: bool = False,
+    ) -> Case:
         """Persist the request in the planning queue before acknowledging it."""
         _role(actor, Role.REQUESTER)
         case = Case(
@@ -81,6 +90,8 @@ class Workflow:
             owner_id=actor.actor_id,
             assignment=assignment,
             targets=(Target(event=event),),
+            demo_checkpoint="armed" if pause_first_draft else None,
+            planning_queued_at=datetime.now(UTC),
         )
 
         def operation(tx: Transaction) -> Case:
@@ -127,6 +138,7 @@ class Workflow:
                 assignment=assignment,
                 targets=targets,
                 state="planning" if 0 < len(targets) <= 12 else "escalated",
+                planning_queued_at=datetime.now(UTC),
             )
             self.store.create(tx, path, report)
             for row in affected:
@@ -179,24 +191,54 @@ class Workflow:
         """Worker-only entry point issuing a lease to one queued case."""
         run = PlanningRun(case_id=key(case_id), run_id=uuid4().hex)
 
-        def operation(tx: Transaction) -> PlanningRun:
+        def operation(tx: Transaction) -> PlanningRun | None:
             case = self.store.require(f"cases/{run.case_id}", Case, tx)
             now = self.clock()
-            if case.state not in _PLANNING or (
-                case.active_run_until is not None and case.active_run_until > now
+            if (
+                case.state not in _PLANNING
+                or case.demo_checkpoint == "paused"
+                or (case.active_run_until is not None and case.active_run_until > now)
             ):
                 raise conflict("CASE_NOT_PLANNING", "This case has no available planning run.")
+            if case.run_count >= 8:
+                case = case.model_copy(update={**_RELEASE_RUN, "state": "escalated"})
+                self._event(
+                    tx,
+                    case,
+                    "app",
+                    "escalated",
+                    "Planning run limit reached.",
+                    {"reason": "planning_run_limit", "revision_id": case.current_revision_id},
+                )
+                return None
             case = case.model_copy(
                 update={
+                    "run_count": case.run_count + 1,
                     "active_run_id": run.run_id,
                     "last_run_id": run.run_id,
                     "active_run_until": now + timedelta(minutes=5),
                 }
             )
-            self._event(tx, case, "app", "planning_started", "Planning worker started.", {})
+            queued = case.planning_queued_at
+            queue_ms = (
+                max(0, round((datetime.now(UTC) - queued).total_seconds() * 1000))
+                if queued
+                else None
+            )
+            self._event(
+                tx,
+                case,
+                "app",
+                "planning_started",
+                "Planning worker started.",
+                {"queue_ms": queue_ms},
+            )
             return run
 
-        return self.store.atomic(operation)
+        result = self.store.atomic(operation)
+        if result is None:
+            raise conflict("RUN_LIMIT", "The case reached its planning-run limit.")
+        return result
 
     def affected_reservation(self, run: PlanningRun, reservation_id: str) -> Reservation:
         """Read only a reservation enumerated by the server for this active recovery run."""
@@ -273,6 +315,38 @@ class Workflow:
                     "This asset cannot be checked for that pickup window.",
                     asset_id,
                 )
+            slot_id = None
+            if asset.slot_required:
+                slots = self.store.lookup("resources", "department", asset.department, Resource, tx)
+                eligible = [
+                    row
+                    for row in slots
+                    if row.site == asset.site
+                    and row.slot
+                    and now < row.slot.start <= event.setup_deadline
+                    and row.slot.end <= event.loan.end
+                    and row.available
+                    and row.capacity > 0
+                    and row.condition == "serviceable"
+                ]
+                matching = [row for row in eligible if row.slot == window]
+                if len(matching) != 1:
+                    raise conflict(
+                        "PICKUP_SLOT_REQUIRED",
+                        "Choose the exact start and end of a managed operator slot.",
+                        asset_id,
+                        facts={
+                            "managed_windows": [
+                                {
+                                    "slot_id": row.resource_id,
+                                    "pickup": row.slot.model_dump(mode="json"),
+                                }
+                                for row in eligible[:10]
+                                if row.slot
+                            ]
+                        },
+                    )
+                slot_id = matching[0].resource_id
             row = OperatorRequest(
                 request_id=request_id,
                 case_id=case.case_id,
@@ -283,6 +357,7 @@ class Workflow:
                 site=asset.site,
                 window=window,
                 expires_at=min(window.start, now + timedelta(minutes=30)),
+                slot_id=slot_id,
             )
             self.store.create(tx, f"operator_requests/{request_id}", row)
             case = case.model_copy(
@@ -290,6 +365,7 @@ class Workflow:
                     **_RELEASE_RUN,
                     "state": "awaiting_operator",
                     "pending_operator_id": request_id,
+                    "last_operator_id": request_id,
                 }
             )
             self._event(
@@ -298,7 +374,13 @@ class Workflow:
                 "app",
                 "operator_requested",
                 "Waiting for operator availability.",
-                {"request_id": request_id, "state": row.state, "confirmation_id": None},
+                {
+                    "request_id": request_id,
+                    "state": row.state,
+                    "confirmation_id": None,
+                    "slot_id": row.slot_id,
+                    "window_start": row.window.start.isoformat(),
+                },
             )
             return row
 
@@ -389,7 +471,13 @@ class Workflow:
         actor: Literal["app", "operator"],
     ) -> None:
         self.store.set(tx, f"operator_requests/{row.request_id}", row)
-        case = case.model_copy(update={"state": "replanning", "pending_operator_id": None})
+        case = case.model_copy(
+            update={
+                "state": "replanning",
+                "pending_operator_id": None,
+                "planning_queued_at": datetime.now(UTC),
+            }
+        )
         self._event(
             tx,
             case,
@@ -412,6 +500,8 @@ class Workflow:
         run: PlanningRun,
         request: SearchQuery,
         search: Callable[[SearchQuery], list[Evidence]],
+        *,
+        missing_rule: str | None = None,
     ) -> list[Evidence]:
         """Consume the case decision's search budget and record exact retrieved evidence."""
 
@@ -429,18 +519,131 @@ class Workflow:
                 raise WorkflowError(
                     503, "POLICY_INDEX_STALE", "The local index does not match the active policy."
                 )
-            case = case.model_copy(update={"search_count": case.search_count + 1})
+            evidence_ids = [row.evidence_id for row in evidence]
+            case = case.model_copy(
+                update={
+                    "search_count": case.search_count + 1,
+                    "retrieved_evidence_ids": tuple(
+                        dict.fromkeys((*case.retrieved_evidence_ids, *evidence_ids))
+                    ),
+                }
+            )
             self._event(
                 tx,
                 case,
                 "app",
                 "retrieval_completed",
                 "Versioned policy sections retrieved.",
-                {"query": request.query, "evidence_ids": [row.evidence_id for row in evidence]},
+                {
+                    "query": request.query,
+                    "evidence_ids": evidence_ids,
+                    "missing_rule": missing_rule,
+                },
             )
             return evidence
 
         return self.store.atomic(operation)
+
+    def draft(self, run: PlanningRun, proposal: Proposal) -> Draft:
+        """Persist a candidate before validation and pause at the isolated fixture gate."""
+        draft_id = uuid4().hex
+
+        def operation(tx: Transaction) -> Draft:
+            case = self._active_case(tx, run)
+            self.check_retrieved(case, proposal)
+            policy = self.store.require("policies/active", Policy, tx)
+            if any(policy.evidence.get(row.evidence_id) != row for row in proposal.citations):
+                raise conflict("INVALID_CITATION", "The draft includes a changed policy reference.")
+            targets = {target.event.event_id: target.reservation_id for target in case.targets}
+            if any(
+                plan.event_id not in targets or targets[plan.event_id] != plan.reservation_id
+                for plan in proposal.plans
+            ):
+                raise conflict("OUTSIDE_CASE_SCOPE", "Draft plans must use the assigned events.")
+            draft = Draft(
+                revision_id=draft_id,
+                previous_revision_id=case.last_draft_id or case.current_revision_id,
+                proposal=proposal,
+            )
+            self.store.create(tx, f"cases/{case.case_id}/drafts/{draft_id}", draft)
+            pause = case.demo_checkpoint == "armed" and any(
+                stop.slot_id == "annex-0915" for plan in proposal.plans for stop in plan.stops
+            )
+            updates: dict[str, object] = {
+                "last_draft_id": draft_id,
+                "first_draft_id": case.first_draft_id or draft_id,
+            }
+            if pause:
+                updates.update(**_RELEASE_RUN, demo_checkpoint="paused")
+            self._event(
+                tx,
+                case.model_copy(update=updates),
+                "hermes",
+                "plan_drafted",
+                "Candidate saved before validation.",
+                {"revision_id": draft_id, "previous_revision_id": draft.previous_revision_id},
+            )
+            return draft
+
+        return self.store.atomic(operation)
+
+    @staticmethod
+    def check_retrieved(case: Case, proposal: Proposal) -> None:
+        """Require each proposed section to have been retrieved for this case."""
+        if not {row.evidence_id for row in proposal.citations}.issubset(
+            case.retrieved_evidence_ids
+        ):
+            raise conflict("UNRETRIEVED_EVIDENCE", "Search for the cited policy before using it.")
+
+    def planning_conflict(self, run: PlanningRun, error: WorkflowError) -> None:
+        """Persist safe validation facts for the next choice or resumed session."""
+
+        def operation(tx: Transaction) -> None:
+            case = self._active_case(tx, run)
+            updated = case.model_copy(update={"last_conflict": error.conflict})
+            self._event(
+                tx,
+                updated,
+                "app",
+                "validation_conflict",
+                error.conflict.message,
+                {"revision_id": case.last_draft_id, **error.conflict.model_dump()},
+            )
+
+        self.store.atomic(operation)
+
+    def run_progress(
+        self,
+        run: PlanningRun,
+        kind: Literal["tool_completed", "model_turn_completed"],
+        data: dict[str, object],
+    ) -> None:
+        """Append redacted progress even when the final tool has yielded to a human."""
+
+        def operation(tx: Transaction) -> None:
+            case = self.store.require(f"cases/{run.case_id}", Case, tx)
+            if case.last_run_id == run.run_id:
+                self._event(tx, case, "hermes", kind, "Planning progress recorded.", data)
+
+        self.store.atomic(operation)
+
+    def finish_run(self, run: PlanningRun, reason: str) -> None:
+        """Release an unfinished active run into an inspectable staff escalation."""
+
+        def operation(tx: Transaction) -> None:
+            case = self.store.require(f"cases/{run.case_id}", Case, tx)
+            if case.active_run_id == run.run_id and case.state in _PLANNING:
+                case = case.model_copy(update={**_RELEASE_RUN, "state": "escalated"})
+                self._event(
+                    tx,
+                    case,
+                    "app",
+                    "escalated",
+                    "Planning requires staff follow-up.",
+                    {"reason": reason, "revision_id": case.current_revision_id},
+                )
+
+        self.store.atomic(operation)
 
     def preview(self, run: PlanningRun, proposal: Proposal) -> ProposalPreview:
         """Compute an itinerary and capacity result without submitting a revision."""
@@ -449,16 +652,20 @@ class Workflow:
             lambda tx, case: validate(self.store, tx, case, proposal, self.clock()).preview(),
         )
 
-    def propose(self, run: PlanningRun, proposal: Proposal) -> Revision:
+    def propose(
+        self, run: PlanningRun, proposal: Proposal, *, retrieved_only: bool = False
+    ) -> Revision:
         """Validate and persist a new immutable revision, then release the run at human review."""
         revision_id = uuid4().hex
 
         def operation(tx: Transaction) -> Revision:
             case = self._active_case(tx, run)
+            if retrieved_only:
+                self.check_retrieved(case, proposal)
             facts = validate(self.store, tx, case, proposal, self.clock())
             revision = Revision(
                 revision_id=revision_id,
-                previous_revision_id=case.current_revision_id,
+                previous_revision_id=case.current_revision_id or case.first_draft_id,
                 run_id=run.run_id,
                 proposal=proposal,
                 policy_version=facts.policy.version,
@@ -544,7 +751,14 @@ class Workflow:
                     update={"outcome": "blocked", "conflict": error.conflict}
                 )
                 if current:
-                    case = case.model_copy(update={"state": "replanning", "search_count": 0})
+                    case = case.model_copy(
+                        update={
+                            "state": "replanning",
+                            "search_count": 0,
+                            "last_conflict": error.conflict,
+                            "planning_queued_at": datetime.now(UTC),
+                        }
+                    )
                 self._event(
                     tx,
                     case,
@@ -582,7 +796,7 @@ class Workflow:
                     "outcome": "committed",
                     "receipt": Receipt(
                         commit_id=commit_id,
-                        committed_at=now,
+                        committed_at=now.astimezone(UTC),
                         loan_ids=loan_ids,
                     ),
                 }
@@ -656,7 +870,7 @@ class Workflow:
         self,
         tx: Transaction,
         case: Case,
-        actor: Literal["app", "requester", "staff", "operator", "reviewer"],
+        actor: Literal["app", "requester", "staff", "operator", "reviewer", "hermes"],
         kind: str,
         summary: str,
         data: dict[str, object],

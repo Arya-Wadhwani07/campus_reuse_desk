@@ -1,8 +1,8 @@
 # Campus Reuse Desk
 
-Campus Reuse Desk is an equipment-loan application under development for CSCI 599 Assignment 4. It is designed for day-to-day use by requesters, equipment operators, and staff reviewers. Hermes will assemble multi-department equipment bundles and pickup itineraries. Staff will approve an exact proposal revision before the application changes any loans in Firestore. The recorded showcases will use synthetic campus data to demonstrate the same application workflows.
+Campus Reuse Desk is an equipment-loan application under development for CSCI 599 Assignment 4. It is designed for day-to-day use by requesters, equipment operators, and staff reviewers. Hermes assembles multi-department equipment bundles and pickup itineraries. An assigned reviewer must approve an exact proposal revision before the application changes any loans in Firestore. The recorded showcases will use synthetic campus data to demonstrate the same application workflows.
 
-> The deployed backend checkpoint includes a health route, a scoped Hermes tool, and a Firestore probe. The role-scoped workflow, campus policies, four department adapters, and itinerary checks have passed local Firestore emulator tests. See the [verification status](agent_docs/STATUS.md).
+> The deployed backend checkpoint includes a health route, a scoped Hermes tool, and a Firestore probe. The role-scoped workflow, campus policies, four department adapters, itinerary checks, and authenticated API have passed local Firestore emulator tests. See the [verification status](agent_docs/STATUS.md).
 
 ## Documentation
 
@@ -15,6 +15,7 @@ Campus Reuse Desk is an equipment-loan application under development for CSCI 59
 | [agent_docs/API_CONTRACT.md](agent_docs/API_CONTRACT.md) | Selected frontend/backend interface and sample responses for both showcases |
 | [agent_docs/WORKFLOW_STATE.md](agent_docs/WORKFLOW_STATE.md) | Firestore schema and application authority for approvals and commits |
 | [agent_docs/CAMPUS_DATA.md](agent_docs/CAMPUS_DATA.md) | Versioned campus data, policy retrieval, department channels, and route rules |
+| [Local backend walkthrough](agent_docs/LOCAL_BACKEND.md) | Credentials, API startup, and the two authenticated showcase checks |
 | [agent_docs/TEAMMATE_BRIEF.md](agent_docs/TEAMMATE_BRIEF.md) | Two-page project summary |
 | [Aditya's workflow](agent_docs/Aditya_workflow.md) | Backend, Hermes, Firestore, Cloud Run, and verification checkpoints |
 | [Arya's workflow](agent_docs/Arya_workflow.md) | Interactive operations console, contract fixtures, and browser verification checkpoints |
@@ -37,7 +38,7 @@ uv sync --locked --python 3.12
 
 ## Run locally
 
-Start the app in one VS Code terminal and call it from another. Expect HTTP 200 and `{"status":"ok"}`.
+Start the app in one VS Code terminal and call it from another. Expect HTTP 200 and `{"status":"ok"}`. Enable authenticated routes using the [local backend walkthrough](agent_docs/LOCAL_BACKEND.md).
 
 ```powershell
 uv run uvicorn campus_reuse_desk.app:app --host 127.0.0.1 --port 8080

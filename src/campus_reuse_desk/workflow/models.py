@@ -1,5 +1,7 @@
 """Validated records exchanged by the workflow service and its trusted callers."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 from datetime import timedelta
 from enum import StrEnum
@@ -82,12 +84,16 @@ class Event(Record):
     setup_minutes: Minutes
     needs: Annotated[tuple[Need, ...], Field(min_length=1, max_length=24)]
     allow_partial: bool = False
+    pickup_preferences: tuple[Id, ...] = ()
+    pickup_not_before: AwareDatetime | None = None
 
     @model_validator(mode="after")
     def consistent(self) -> Self:
         """Reject ambiguous needs and deadlines outside the loan."""
         if len({need.need_id for need in self.needs}) != len(self.needs):
             raise ValueError("need IDs must be unique within an event")
+        if self.pickup_not_before is not None and self.pickup_not_before >= self.setup_deadline:
+            raise ValueError("Collection must be possible before setup is due.")
         if self.setup_deadline > self.loan.end:
             raise ValueError("setup deadline cannot follow the loan end")
         return self
@@ -125,6 +131,14 @@ class Case(Record):
     pending_operator_id: Id | None = None
     event_seq: int = 0
     search_count: int = 0
+    retrieved_evidence_ids: tuple[Id, ...] = ()
+    last_operator_id: Id | None = None
+    last_draft_id: Id | None = None
+    first_draft_id: Id | None = None
+    last_conflict: Conflict | None = None
+    demo_checkpoint: Literal["armed", "paused", "released"] | None = None
+    run_count: int = 0
+    planning_queued_at: AwareDatetime | None = None
 
 
 class PlanningRun(Record):
@@ -231,14 +245,19 @@ class Plan(Record):
     retain_collected: tuple[Id, ...] = ()
 
 
-class Proposal(Record):
+class ProposalDraft(Record):
     """Untrusted proposed changes. The application derives all version pins."""
 
     plans: Annotated[tuple[Plan, ...], Field(min_length=1, max_length=12)]
-    cited_sources: dict[Id, Id] = Field(default_factory=dict, max_length=32)
     citations: tuple[Citation, ...] = Field(default=(), max_length=32)
     assumptions: tuple[Label, ...] = Field(default=(), max_length=16)
     escalated_event_ids: tuple[Id, ...] = Field(default=(), max_length=12)
+
+
+class Proposal(ProposalDraft):
+    """Persist proposals including legacy source-version pins from the workflow service."""
+
+    cited_sources: dict[Id, Id] = Field(default_factory=dict, max_length=32)
 
 
 class Use(Record):
@@ -301,6 +320,7 @@ class OperatorRequest(Record):
     site: Id
     window: Window
     expires_at: AwareDatetime
+    slot_id: Id | None = None
     state: Literal["pending", "confirmed", "declined", "expired"] = "pending"
     confirmation_id: Id | None = None
     reason: Reason | None = None
@@ -335,6 +355,14 @@ class Revision(Record):
     reservation_versions: dict[Id, Version]
     shortfalls: tuple[Shortfall, ...] = ()
     itineraries: tuple[Itinerary, ...] = ()
+
+
+class Draft(Record):
+    """Immutable candidate before authoritative proposal validation."""
+
+    revision_id: Id
+    previous_revision_id: Id | None
+    proposal: Proposal
 
 
 class ProposalPreview(Record):
@@ -421,7 +449,7 @@ class TimelineEvent(Record):
     seq: int
     occurred_at: AwareDatetime
     run_id: Id | None
-    actor: Literal["app", "requester", "staff", "operator", "reviewer"]
+    actor: Literal["app", "requester", "staff", "operator", "reviewer", "hermes"]
     kind: Id
     summary: Label
     data: dict[str, object]

@@ -116,6 +116,14 @@ class PolicyIndex:
             ).fetchall()
         return [self._documents[key] for (key,) in rows]
 
+    def exact(self, identifiers: tuple[str, ...], limit: int) -> list[Evidence]:
+        """Resolve an agent-selected set of exact sections from the published index."""
+        return [
+            self._documents[identifier]
+            for identifier in dict.fromkeys(identifiers)
+            if identifier in self._documents
+        ][:limit]
+
     def close(self) -> None:
         """Release the local FTS connection."""
         with self._lock:

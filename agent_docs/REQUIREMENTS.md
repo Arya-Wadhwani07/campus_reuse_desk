@@ -65,8 +65,8 @@ This baseline records assignment requirements and the team's design commitments,
 | ID | Requirement | Source | Acceptance evidence | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
 | F1-01 | Versioned synthetic policy corpus covering eligibility, substitutions, priority, partial fulfillment, and location-specific pickup, with an explicit version per document. | S scope, S features | `policies/` files with front-matter `doc_id`, `version`, `sections`; a changelog. See [local evidence](STATUS.md#backend-checkpoint-3). | Aditya | Verified |
-| F1-02 | Local full-text index over the corpus, with a **bounded** search tool exposed to Hermes (maximum results and maximum calls per decision). | S features, S model/retrieval | Unit tests for ranking and limits; a call beyond the bound is refused in code. | Aditya | In progress |
-| F1-03 | The agent judges whether retrieved evidence covers the decision and issues a **targeted follow-up query** when a rule is missing or ambiguous (for example, the alternate site's pickup requirements). | M §2, S features | A trace showing query 1, a coverage judgment, and query 2 with different terms and new evidence IDs. | Aditya | Not started |
+| F1-02 | Local full-text index over the corpus, with a **bounded** search tool exposed to Hermes (maximum results and maximum calls per decision). | S features, S model/retrieval | Local ranking and budget tests; the pinned worker registers the bounded tool. See [local evidence](STATUS.md#backend-checkpoint-4). | Aditya | Verified |
+| F1-03 | The agent judges whether retrieved evidence covers the decision and issues a **targeted follow-up query** when a rule is missing or ambiguous (for example, the alternate site's pickup requirements). | M §2, S features | The local USC Edu allocation trace shows the general query and targeted Annex follow-up with a new section. | Aditya | Verified |
 | F1-04 | Each material citation stores document ID, section and version. | S features | Proposal schema field; contract test. See [local evidence](STATUS.md#backend-checkpoint-3). | Aditya | Verified |
 | F1-05 | Citation references and required evidence are **verified in code** before a proposal can go to review. An invalid or missing citation blocks submission. | M §2, S features | Integration test: a fabricated citation is rejected, and a missing required policy class is rejected. See [local evidence](STATUS.md#backend-checkpoint-3). | Aditya | Verified |
 | F1-06 | Search queries and evidence IDs are persisted per run, so a grader can see why the second lookup happened. | S features | Firestore run record; shown on the review page or in the trace export. | Both | In progress |
@@ -77,12 +77,12 @@ This baseline records assignment requirements and the team's design commitments,
 
 | ID | Requirement | Source | Acceptance evidence | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| F2-01 | Hermes produces a **structured plan**: affected reservations, stock selections, pickup constraints, and assumptions to verify. | S features | Plan schema in `contracts/`; contract test. | Aditya | Not started |
-| F2-02 | Hermes calls domain tools to inspect live state and validate the plan before submitting it. | S features | Trace shows read and validate calls before the submit call. | Aditya | Not started |
+| F2-01 | Hermes produces a **structured plan**: affected reservations, stock selections, pickup constraints, and assumptions to verify. | S features | Plan schema in `contracts/`; contract test. | Aditya | In progress |
+| F2-02 | Hermes calls domain tools to inspect live state and validate the plan before submitting it. | S features | The live local runs validate the model proposals before submission. See [checkpoint 4](STATUS.md#backend-checkpoint-4). | Aditya | Verified |
 | F2-03 | A conflict result names the **failed assumption** and the **current facts**. | S features | Validator and commit-conflict payload schema; unit tests. | Both | In progress |
-| F2-04 | Hermes selects a different allocation, pickup strategy or escalation, and submits a new verifiable plan. This is not a fixed chain: verification and revision happen at a decision point. | M §2, S features | E2E test: an injected conflict leads to revision v2 with a different selection, which passes validation. | Aditya | Not started |
-| F2-05 | Both plan versions and the validation result are stored and inspectable, with a diff. | S features | Immutable revisions in Firestore; diff on the review page. | Aditya | Not started |
-| F2-06 | Replan attempts are bounded; when the bound is exhausted, the result is escalation, never a loop. | S guardrails | Unit test at the bound. | Aditya | Not started |
+| F2-04 | Hermes selects a different allocation, pickup strategy or escalation, and submits a new verifiable plan. This is not a fixed chain: verification and revision happen at a decision point. | M §2, S features | The local USC Edu allocation test validates a later Annex slot after the competing claim. See [checkpoint 4](STATUS.md#backend-checkpoint-4). | Aditya | Verified |
+| F2-05 | Both plan versions and the validation result are stored and inspectable, with a diff. | S features | Immutable drafts and review revisions in Firestore with a prior revision reference; the review-page diff follows. | Aditya | In progress |
+| F2-06 | Replan attempts are bounded; when the bound is exhausted, the result is escalation, never a loop. | S guardrails | The worker limits run attempts and tool calls. | Aditya | In progress |
 | F2-07 | Feature visibly triggers in the video (stale conflict leads to a replan). | M §6.2 | VID-04 timestamp. | Both | Not started |
 
 ## 6. Advanced feature F3 — Human-in-the-loop approval
@@ -98,14 +98,14 @@ This baseline records assignment requirements and the team's design commitments,
 | F3-07 | Demonstrate restart and resume. | S features | Durability capture. | Aditya | Not started |
 | F3-08 | Demonstrate a stale approval being blocked. | S features | E2E test plus a video segment. | Aditya | Not started |
 | F3-09 | Demonstrate exactly one successful commit. | S features | Firestore state shows one decision record and one set of writes. | Aditya | In progress |
-| F3-10 | Neither Hermes nor a chat command can record an approval. Approval exists only through the app endpoint with the reviewer role. | S guardrails, A3 lesson | Security test: an agent tool call or forged request cannot approve. | Aditya | Not started |
+| F3-10 | Only the authenticated app endpoint with the assigned reviewer can record a decision. The Hermes toolset has no approval or commit command. | S guardrails, A3 lesson | The authenticated API and tool authority tests deny both paths. See [local evidence](STATUS.md#backend-checkpoint-4). | Aditya | Verified |
 | F3-11 | Feature visibly triggers in the video. | M §6.2 | VID-05 timestamp. | Both | Not started |
 
 ## 7. Core workflows
 
 | ID | Requirement | Source | Acceptance evidence | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| WF-01 | An authenticated requester submits event and loan dates, equipment needs, pickup constraints and acceptable substitutions, with validated input. | S scope | API and UI test; invalid input rejected. | Aditya | Not started |
+| WF-01 | An authenticated requester submits event and loan dates, equipment needs, pickup constraints and acceptable substitutions, with validated input. | S scope | Local authenticated API intake and invalid-payload tests passed; the UI walkthrough follows. | Aditya | In progress |
 | WF-02 | Initial allocation: Hermes discovers the owning department per resource, checks availability through that department's channel, and assembles a complete bundle and pickup itinerary with policy citations. | S scope | E2E for an ordinary request. | Aditya | Not started |
 | WF-03 | A reviewer approves or rejects an allocation proposal in the browser. | S scope | E2E. | Both | Not started |
 | WF-04 | If another reservation takes an item or slot before commit, the stale approval is rejected. Hermes uses the conflict details to revise and requests new approval. | S scope | E2E for the competing-reservation case. | Both | Not started |
@@ -202,8 +202,8 @@ All times are fixture values. The travel matrix and windows must be chosen so th
 | SAF-04 | Case scope: requester-owned requests, assigned reviewer and staff cases, assigned department operator requests, and server-enumerated reservation IDs for each recovery run. Apply scope to APIs, tools, timeline, citations, and exports. | S guardrails, S shared contract | Tests for both authorized cross-reservation reads and denied unrelated-case reads. | Both | In progress |
 | SAF-05 | Input validation on every API and every tool argument (Pydantic, with bounds). | M §5, S guardrails | Fuzz and negative tests. | Both | Not started |
 | SAF-06 | Bounded search and replan attempts. | S guardrails | F1-02, F2-06. | Aditya | Not started |
-| SAF-07 | The app's agent entry point is rate-limited. | M §5, S guardrails | Test: request N+1 within the window gets 429. | Aditya | Not started |
-| SAF-08 | Hermes is restricted to project tools and configured department channels. | S guardrails | ARC-03 test plus Hermes config. | Aditya | Not started |
+| SAF-07 | The app's agent entry point is rate-limited. | M §5, S guardrails | Local API test checks the thirteenth request in a fixed minute returns 429. | Aditya | Verified |
+| SAF-08 | Hermes is restricted to project tools and configured department channels. | S guardrails | Configured restricted registry; each leased tool set is checked before inference. | Aditya | In progress |
 | SAF-09 | Descriptions, inventory notes and retrieved text are treated as **data**, never instructions. Rules come from validated policy data and code. | S guardrails | INJ tests. | Aditya | Not started |
 | SAF-10 | A model response cannot grant a role, record approval or change a reservation. | S guardrails | F3-10 plus ARC-04 tests. | Both | Not started |
 | SAF-11 | Output check: the proposal is schema-validated and citation-verified before review. Free text is escaped in the UI. | M §5 | F1-05 plus an XSS test on the review page. | Both | Not started |
@@ -249,7 +249,7 @@ All times are fixture values. The travel matrix and windows must be chosen so th
 | ID | Requirement | Source | Acceptance evidence | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
 | PRF-01 | Report median and 95th-percentile latency by workflow. Break it down into intake, visible progress, machine planning and replanning, and reviewer action. Report human wait, cold runs, and timeouts separately. | S eval, M §5 | Harness output with model, sample count, deployment conditions, and measurement boundaries. | Both | Not started |
-| PRF-02 | Observed input and output tokens per session. | M §6.4, S eval | Token log from the provider response. | Aditya | Not started |
+| PRF-02 | Observed input and output tokens per session. | M §6.4, S eval | Both local live traces record reported session input and output tokens. See [checkpoint 4](STATUS.md#backend-checkpoint-4). | Aditya | Verified |
 | PRF-03 | Estimated weekly deployment cost, with stated usage assumptions. Model subscription or API cost is kept separate from cloud infrastructure cost. | M §6.4, S eval | Report cost table with pricing sources and the access date. | Aditya | Not started |
 | PRF-04 | Significant failures, their triggers and mitigations are documented. | M §5, S eval | Report failure-mode table. | Both | Not started |
 | PRF-05 | Warm p95 targets: request or disruption acknowledgement ≤1 second, first visible progress ≤3 seconds, reviewer action ≤2 seconds for receipt or typed conflict. | S response-time targets | Measure deployed API and browser timings with the standard fixtures. | Both | Not started |
@@ -313,7 +313,7 @@ The shot list is written before recording, timed, and kept in `docs/VIDEO_SCRIPT
 | ID | Requirement | Acceptance evidence | Owner | Status |
 | --- | --- | --- | --- | --- |
 | QA-01 | Unit tests for domain, validator, retrieval and policy precedence, including boundary cases. | `tests/unit/` green in CI. | Aditya | Not started |
-| QA-02 | Contract tests for every shared schema and adapter. | Green in CI. | Both | Not started |
+| QA-02 | Contract tests for every shared schema and adapter. | Local schemas validate both fixture exchanges; CI remains pending. | Both | In progress |
 | QA-03 | Integration tests against the Firestore emulator for every ARC-10..ARC-13 check. | Green in CI. | Aditya | In progress |
 | QA-04 | Agent-loop tests with a scripted fake model (deterministic tool-call sequences). | Green in CI. | Aditya | Not started |
 | QA-05 | E2E tests for SCN-01..SCN-03 through HTTP, asserting final state. | Green in CI. | Both | Not started |

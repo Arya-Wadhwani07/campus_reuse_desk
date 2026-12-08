@@ -277,7 +277,10 @@ def test_policy_search_budget_and_scope_are_durable(local: LocalCampus) -> None:
         row for row in workflow.events(REVIEWER, case.case_id) if row.kind == "retrieval_completed"
     ]
     assert len(searches) == 4 and {row.run_id for row in searches} == {run.run_id}
-    assert all(row.data == {"query": query.query, "evidence_ids": ["ev-elig"]} for row in searches)
+    assert all(
+        row.data == {"query": query.query, "evidence_ids": ["ev-elig"], "missing_rule": None}
+        for row in searches
+    )
 
 
 def test_new_loan_rereads_citations_and_recovers_from_loading_conflict(local: LocalCampus) -> None:

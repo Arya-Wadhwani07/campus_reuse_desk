@@ -1,0 +1,382 @@
+{
+  "scenario": "new-loan",
+  "model": "gpt-5.6-sol",
+  "fixture": "campus-v1",
+  "events": [
+    {
+      "event_id": "d960fbfc59c94d15bca37b610e84dd63-4",
+      "seq": 4,
+      "occurred_at": "2026-12-09T15:20:00Z",
+      "run_id": "87f9a5fbb0024b2aa5af65beb41212d5",
+      "actor": "hermes",
+      "kind": "model_turn_completed",
+      "summary": "Planning progress recorded.",
+      "data": {
+        "output_tokens": 14,
+        "input_tokens": 6793,
+        "model": "gpt-5.6-sol",
+        "session_output_tokens": 14,
+        "api_calls": 1,
+        "duration_ms": 2764,
+        "session_input_tokens": 6793,
+        "session_id": "20261207_201333_6cc8c5",
+        "scope": "model_turn"
+      }
+    },
+    {
+      "event_id": "d960fbfc59c94d15bca37b610e84dd63-5",
+      "seq": 5,
+      "occurred_at": "2026-12-09T15:20:00Z",
+      "run_id": "87f9a5fbb0024b2aa5af65beb41212d5",
+      "actor": "app",
+      "kind": "retrieval_completed",
+      "summary": "Versioned policy sections retrieved.",
+      "data": {
+        "missing_rule": null,
+        "query": "general equipment loan eligibility",
+        "evidence_ids": [
+          "ev-elig",
+          "ev-priority",
+          "ev-partial",
+          "ev-dock"
+        ]
+      }
+    },
+    {
+      "event_id": "d960fbfc59c94d15bca37b610e84dd63-8",
+      "seq": 8,
+      "occurred_at": "2026-12-09T15:20:00Z",
+      "run_id": "87f9a5fbb0024b2aa5af65beb41212d5",
+      "actor": "hermes",
+      "kind": "model_turn_completed",
+      "summary": "Planning progress recorded.",
+      "data": {
+        "output_tokens": 418,
+        "input_tokens": 1673,
+        "model": "gpt-5.6-sol",
+        "session_output_tokens": 432,
+        "api_calls": 2,
+        "duration_ms": 8399,
+        "session_input_tokens": 8466,
+        "session_id": "20261207_201333_6cc8c5",
+        "scope": "model_turn"
+      }
+    },
+    {
+      "event_id": "d960fbfc59c94d15bca37b610e84dd63-9",
+      "seq": 9,
+      "occurred_at": "2026-12-09T15:20:00Z",
+      "run_id": "87f9a5fbb0024b2aa5af65beb41212d5",
+      "actor": "app",
+      "kind": "retrieval_completed",
+      "summary": "Versioned policy sections retrieved.",
+      "data": {
+        "missing_rule": "Pickup evidence for Athletics Annex and Library Media Desk, plus structured presentation signal-path requirements",
+        "query": "ev-fac-cart ev-media-pickup ev-av-bundle Athletics Annex cart Library Media Desk HDMI presentation bundle signal path",
+        "evidence_ids": [
+          "ev-av-bundle",
+          "ev-media-pickup",
+          "ev-fac-cart",
+          "ev-partial",
+          "ev-av-sub"
+        ]
+      }
+    },
+    {
+      "event_id": "d960fbfc59c94d15bca37b610e84dd63-12",
+      "seq": 12,
+      "occurred_at": "2026-12-09T15:20:00Z",
+      "run_id": "87f9a5fbb0024b2aa5af65beb41212d5",
+      "actor": "hermes",
+      "kind": "model_turn_completed",
+      "summary": "Planning progress recorded.",
+      "data": {
+        "output_tokens": 262,
+        "input_tokens": 3452,
+        "model": "gpt-5.6-sol",
+        "session_output_tokens": 694,
+        "api_calls": 3,
+        "duration_ms": 6077,
+        "session_input_tokens": 11918,
+        "session_id": "20261207_201333_6cc8c5",
+        "scope": "model_turn"
+      }
+    },
+    {
+      "event_id": "d960fbfc59c94d15bca37b610e84dd63-15",
+      "seq": 15,
+      "occurred_at": "2026-12-09T15:20:00Z",
+      "run_id": "87f9a5fbb0024b2aa5af65beb41212d5",
+      "actor": "hermes",
+      "kind": "model_turn_completed",
+      "summary": "Planning progress recorded.",
+      "data": {
+        "output_tokens": 615,
+        "input_tokens": 1165,
+        "model": "gpt-5.6-sol",
+        "session_output_tokens": 1309,
+        "api_calls": 4,
+        "duration_ms": 12162,
+        "session_input_tokens": 13083,
+        "session_id": "20261207_201333_6cc8c5",
+        "scope": "model_turn"
+      }
+    },
+    {
+      "event_id": "d960fbfc59c94d15bca37b610e84dd63-16",
+      "seq": 16,
+      "occurred_at": "2026-12-09T15:20:00Z",
+      "run_id": "87f9a5fbb0024b2aa5af65beb41212d5",
+      "actor": "hermes",
+      "kind": "model_turn_completed",
+      "summary": "Planning progress recorded.",
+      "data": {
+        "output_tokens": 98,
+        "input_tokens": 169,
+        "model": "gpt-5.6-sol",
+        "session_output_tokens": 1407,
+        "api_calls": 5,
+        "duration_ms": 2886,
+        "session_input_tokens": 13252,
+        "session_id": "20261207_201333_6cc8c5",
+        "scope": "model_turn"
+      }
+    },
+    {
+      "event_id": "d960fbfc59c94d15bca37b610e84dd63-17",
+      "seq": 17,
+      "occurred_at": "2026-12-09T15:20:00Z",
+      "run_id": "87f9a5fbb0024b2aa5af65beb41212d5",
+      "actor": "hermes",
+      "kind": "model_turn_completed",
+      "summary": "Planning progress recorded.",
+      "data": {
+        "output_tokens": 1407,
+        "input_tokens": 13252,
+        "model": "gpt-5.6-sol",
+        "session_output_tokens": 1407,
+        "api_calls": 5,
+        "duration_ms": 38109,
+        "session_input_tokens": 13252,
+        "session_id": "20261207_201333_6cc8c5",
+        "scope": "session"
+      }
+    },
+    {
+      "event_id": "d960fbfc59c94d15bca37b610e84dd63-21",
+      "seq": 21,
+      "occurred_at": "2026-12-09T15:20:00Z",
+      "run_id": "c5419e8e9ef54131bda49e04002ebb49",
+      "actor": "hermes",
+      "kind": "model_turn_completed",
+      "summary": "Planning progress recorded.",
+      "data": {
+        "output_tokens": 14,
+        "input_tokens": 3849,
+        "model": "gpt-5.6-sol",
+        "session_output_tokens": 14,
+        "api_calls": 1,
+        "duration_ms": 3670,
+        "session_input_tokens": 3849,
+        "session_id": "20261207_201412_bb58b2",
+        "scope": "model_turn"
+      }
+    },
+    {
+      "event_id": "d960fbfc59c94d15bca37b610e84dd63-22",
+      "seq": 22,
+      "occurred_at": "2026-12-09T15:20:00Z",
+      "run_id": "c5419e8e9ef54131bda49e04002ebb49",
+      "actor": "app",
+      "kind": "validation_conflict",
+      "summary": "Combined booking demand exceeds current capacity.",
+      "data": {
+        "facts": {
+          "capacity": 1,
+          "proposed": 1,
+          "already_booked": 1
+        },
+        "revision_id": "0d9cb5d73a304e8a9d9604a293d85fb1",
+        "message": "Combined booking demand exceeds current capacity.",
+        "resource_ids": [
+          "annex-0915"
+        ],
+        "code": "CAPACITY_EXCEEDED"
+      }
+    },
+    {
+      "event_id": "d960fbfc59c94d15bca37b610e84dd63-24",
+      "seq": 24,
+      "occurred_at": "2026-12-09T15:20:00Z",
+      "run_id": "c5419e8e9ef54131bda49e04002ebb49",
+      "actor": "hermes",
+      "kind": "model_turn_completed",
+      "summary": "Planning progress recorded.",
+      "data": {
+        "output_tokens": 505,
+        "input_tokens": 2289,
+        "model": "gpt-5.6-sol",
+        "session_output_tokens": 519,
+        "api_calls": 2,
+        "duration_ms": 10441,
+        "session_input_tokens": 6138,
+        "session_id": "20261207_201412_bb58b2",
+        "scope": "model_turn"
+      }
+    },
+    {
+      "event_id": "d960fbfc59c94d15bca37b610e84dd63-26",
+      "seq": 26,
+      "occurred_at": "2026-12-09T15:20:00Z",
+      "run_id": "c5419e8e9ef54131bda49e04002ebb49",
+      "actor": "app",
+      "kind": "retrieval_completed",
+      "summary": "Versioned policy sections retrieved.",
+      "data": {
+        "missing_rule": "Need exact pickup evidence for moving table collection from the capacity-exceeded Athletics Annex slot to North Hall.",
+        "query": "North Hall furniture pickup collection rules ev-north-furniture",
+        "evidence_ids": [
+          "ev-north-furniture",
+          "ev-media-pickup",
+          "ev-fac-cart"
+        ]
+      }
+    },
+    {
+      "event_id": "d960fbfc59c94d15bca37b610e84dd63-28",
+      "seq": 28,
+      "occurred_at": "2026-12-09T15:20:00Z",
+      "run_id": "c5419e8e9ef54131bda49e04002ebb49",
+      "actor": "hermes",
+      "kind": "model_turn_completed",
+      "summary": "Planning progress recorded.",
+      "data": {
+        "output_tokens": 305,
+        "input_tokens": 695,
+        "model": "gpt-5.6-sol",
+        "session_output_tokens": 824,
+        "api_calls": 3,
+        "duration_ms": 6676,
+        "session_input_tokens": 6833,
+        "session_id": "20261207_201412_bb58b2",
+        "scope": "model_turn"
+      }
+    },
+    {
+      "event_id": "d960fbfc59c94d15bca37b610e84dd63-31",
+      "seq": 31,
+      "occurred_at": "2026-12-09T15:20:00Z",
+      "run_id": "c5419e8e9ef54131bda49e04002ebb49",
+      "actor": "hermes",
+      "kind": "model_turn_completed",
+      "summary": "Planning progress recorded.",
+      "data": {
+        "output_tokens": 541,
+        "input_tokens": 1308,
+        "model": "gpt-5.6-sol",
+        "session_output_tokens": 1365,
+        "api_calls": 4,
+        "duration_ms": 10792,
+        "session_input_tokens": 8141,
+        "session_id": "20261207_201412_bb58b2",
+        "scope": "model_turn"
+      }
+    },
+    {
+      "event_id": "d960fbfc59c94d15bca37b610e84dd63-33",
+      "seq": 33,
+      "occurred_at": "2026-12-09T15:20:00Z",
+      "run_id": "c5419e8e9ef54131bda49e04002ebb49",
+      "actor": "hermes",
+      "kind": "model_turn_completed",
+      "summary": "Planning progress recorded.",
+      "data": {
+        "output_tokens": 492,
+        "input_tokens": 233,
+        "model": "gpt-5.6-sol",
+        "session_output_tokens": 1857,
+        "api_calls": 5,
+        "duration_ms": 9953,
+        "session_input_tokens": 8374,
+        "session_id": "20261207_201412_bb58b2",
+        "scope": "model_turn"
+      }
+    },
+    {
+      "event_id": "d960fbfc59c94d15bca37b610e84dd63-36",
+      "seq": 36,
+      "occurred_at": "2026-12-09T15:20:00Z",
+      "run_id": "c5419e8e9ef54131bda49e04002ebb49",
+      "actor": "hermes",
+      "kind": "model_turn_completed",
+      "summary": "Planning progress recorded.",
+      "data": {
+        "output_tokens": 501,
+        "input_tokens": 565,
+        "model": "gpt-5.6-sol",
+        "session_output_tokens": 2358,
+        "api_calls": 6,
+        "duration_ms": 10220,
+        "session_input_tokens": 8939,
+        "session_id": "20261207_201412_bb58b2",
+        "scope": "model_turn"
+      }
+    },
+    {
+      "event_id": "d960fbfc59c94d15bca37b610e84dd63-37",
+      "seq": 37,
+      "occurred_at": "2026-12-09T15:20:00Z",
+      "run_id": "c5419e8e9ef54131bda49e04002ebb49",
+      "actor": "hermes",
+      "kind": "model_turn_completed",
+      "summary": "Planning progress recorded.",
+      "data": {
+        "output_tokens": 104,
+        "input_tokens": 225,
+        "model": "gpt-5.6-sol",
+        "session_output_tokens": 2462,
+        "api_calls": 7,
+        "duration_ms": 3270,
+        "session_input_tokens": 9164,
+        "session_id": "20261207_201412_bb58b2",
+        "scope": "model_turn"
+      }
+    },
+    {
+      "event_id": "d960fbfc59c94d15bca37b610e84dd63-38",
+      "seq": 38,
+      "occurred_at": "2026-12-09T15:20:00Z",
+      "run_id": "c5419e8e9ef54131bda49e04002ebb49",
+      "actor": "hermes",
+      "kind": "model_turn_completed",
+      "summary": "Planning progress recorded.",
+      "data": {
+        "output_tokens": 2462,
+        "input_tokens": 9164,
+        "model": "gpt-5.6-sol",
+        "session_output_tokens": 2462,
+        "api_calls": 7,
+        "duration_ms": 59948,
+        "session_input_tokens": 9164,
+        "session_id": "20261207_201412_bb58b2",
+        "scope": "session"
+      }
+    },
+    {
+      "event_id": "d960fbfc59c94d15bca37b610e84dd63-40",
+      "seq": 40,
+      "occurred_at": "2026-12-09T15:20:00Z",
+      "run_id": "c5419e8e9ef54131bda49e04002ebb49",
+      "actor": "app",
+      "kind": "loan_committed",
+      "summary": "Booking committed atomically.",
+      "data": {
+        "revision_id": "a6c93620b90349a8956e8c1c64f1ee73",
+        "commit_id": "d6c3eb3703754be3b84a345ecee7cb3a",
+        "loan_ids": [
+          "loan-d960fbfc59c94d15bca37b610e84dd63"
+        ]
+      }
+    }
+  ]
+}

@@ -44,4 +44,21 @@ Checked December 7, 2026 on `aditya` with the `campus-v1` catalog, independent `
 | Operator decline, timeout, and late offer | The 9:50 a.m. Engineering offer computed a 10:18 a.m. ready time and failed the 10:00 a.m. deadline. Authorized partial recovery preserved B's furniture and chairs where allowed. With partial fulfillment disabled, the approved A-only amendment left B's blocked booking intact and recorded a staff escalation. |
 | Engineering checks | `uv run --locked pytest -q` passed all 42 tests, including 16 checkpoint 3 cases. Ruff lint and format, strict mypy, Bandit, and the dependency audit passed. The Cloud Build source allowlist included the runtime catalog and policy files. |
 
-The local cases drive the backend directly using test identities, independently chosen plans, and recorded operator and reviewer decisions. Live Hermes retrieval decisions and authenticated HTTP integration are the next checkpoint. [Campus data and evidence](CAMPUS_DATA.md)
+The local cases drive the backend directly using test identities, independently chosen plans, and recorded operator and reviewer decisions. [Campus data and evidence](CAMPUS_DATA.md)
+
+## Backend checkpoint 4
+
+The December 7, 2026 runs used the actual authenticated FastAPI routes with a named loopback Firestore emulator. The default tests use scripted planner choices and verify the same dispatcher and domain transactions. The live runs use Hermes v0.22.7, USC Edu, GPT-5.6 Sol, and the synthetic `campus-v1` catalog.
+
+| Check | Local result |
+| --- | --- |
+| Interfaces and permissions | Both v1 sample exchanges validate, including failure examples. Tests cover missing sessions, cross-requester access, operator assignment, cookie-authenticated CSRF, forged reviewer fields, an unavailable approval tool, and the intake rate limit. Ordinary intake survives a worker restart and supports reviewer rejection. |
+| Showcase 1 with scripted planner | The staff action takes the 9:15 a.m. slot. Deployment-independent state assertions verify the 9:40 a.m. replacement, 10:40 a.m. readiness, and a single booking after human review. |
+| Showcase 2 with scripted planner | Stale approval leaves both loans unchanged. The Engineering confirmation supplies availability only. The 9:30 a.m. window makes Event B ready at 9:58 a.m. A fresh review amends both loans, preserves the chairs, and replays the original receipt. Decline, timeout, and late arrival escalate B while A can proceed. |
+| Showcase 1 with the live model | Passed twice. The recorded local walkthrough took 103.50 seconds. The model's first search returned eligibility and omitted the Annex cart rule. Its follow-up found the rule. The model observed the 9:15 a.m. capacity conflict, revised to 9:40 a.m., and the API confirmed one approved loan. The two sessions recorded 38.109 and 59.948 seconds of model-run time. [Local new-loan trace](../eval/results/checkpoint4-local-new-loan.json) |
+| Showcase 2 with the live model | Passed twice. The recorded local walkthrough took 181.18 seconds. The stale review changed neither loan. The first post-conflict search returned general substitution policy. A targeted follow-up found the Engineering handoff, and Hermes paused for the operator. The 9:30 a.m. handoff made Event B ready at 9:58 a.m. One fresh review amended both loans, preserved the chairs, and replayed the same receipt. The three sessions recorded 77.805, 32.514, and 63.911 seconds of model-run time. [Local recovery trace](../eval/results/checkpoint4-local-recovery.json) |
+| Engineering checks | 51 tests passed. Ruff, strict mypy, Bandit, the application dependency audit, and the Cloud Build source allowlist passed. |
+
+Repeat runs exposed a policy-ranking gap and a missing availability field. The planner now batches exact missing policy IDs within the same search budget, and Engineering stock reads include managed windows even when filtered by equipment category. The API suite verifies both options and the typed response for a mismatched window.
+
+Model session time is measured separately from tool durations and server queue time. The live runs exceeded the 30-second allocation and 45-second recovery planning targets. These local runs do not estimate warm p95. Deployment, durable operator-assisted OAuth refresh and restart verification, and the real injection traces remain in the next backend phase.
