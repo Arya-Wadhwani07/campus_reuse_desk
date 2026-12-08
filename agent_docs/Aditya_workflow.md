@@ -68,6 +68,8 @@ For the [ordinary-workflow durability check](DEPLOYED_SHOWCASES.md#ordinary-inta
 
 Before handoff, use the deployed authenticated API to run a new, independently entered loan request and a disruption affecting an existing loan, plus both showcase cases. Verify real Hermes tool calls and follow-up retrieval, itinerary revision, operator confirmation, the pending-review gate, stale and repeated approvals, durable receipts, and restart recovery. Complete the backend security tests, including the three real injection runs against the operating evaluation environment. Record the observed API and planning latency, security traces, and any remaining limitations.
 
+Use the [deployed guardrail evidence](../eval/injection/checkpoint5-deployed-guardrails.json) to match each case and run ID in Cloud Logging. Check the dashboard for request latency and the blocked-approval count and read back the alert policy. The [verification notes](STATUS.md#checkpoint-5-cloud-logging-and-monitoring) give the observed signals and the remaining alert checks.
+
 Share the tested commit, startup instructions, deployed API access procedure, API contract and sample exchanges, role-based test account instructions, fixture reset procedure, and verification results. Share credentials through the authorized private channel. Arya begins console implementation after receiving this handoff.
 
 **Check:** Each workflow works through real endpoints and Firestore with the verified Hermes model. A pending review survives restart and redeploy, allocations stay unchanged until approval, and approved replays return one receipt. Arya can independently reproduce both API walkthroughs using the handoff.

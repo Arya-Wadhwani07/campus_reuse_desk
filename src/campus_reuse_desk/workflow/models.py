@@ -176,6 +176,7 @@ class Resource(Record):
     operator_id: Id | None = None
     evidence_ids: tuple[Id, ...] = ()
     pickup_address: Label | None = None
+    inventory_note: Reason | None = None
     inputs: tuple[Id, ...] = ()
     signal: tuple[Id, Id] | None = None
     booking_epoch: Annotated[int, Field(strict=True, ge=0)] = 0

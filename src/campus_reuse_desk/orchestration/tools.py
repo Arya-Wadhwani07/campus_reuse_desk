@@ -1,5 +1,7 @@
 """Expose validated, run-bound tools to the Hermes process."""
 
+import json
+import logging
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from time import perf_counter
@@ -8,7 +10,7 @@ from typing import Any
 from google.cloud.firestore import Transaction
 from pydantic import ValidationError
 
-from campus_reuse_desk.adapters.availability import Availability, DepartmentAdapters
+from campus_reuse_desk.adapters.availability import Availability, DepartmentAdapters, Offer
 from campus_reuse_desk.contracts.agent import (
     CaseInput,
     Escalation,
@@ -43,6 +45,7 @@ from campus_reuse_desk.workflow.models import (
 from campus_reuse_desk.workflow.service import Workflow
 
 TOOLSET = "campus-reuse-planning"
+logger = logging.getLogger(__name__)
 TOOL_INPUTS: dict[str, tuple[type[Record], str]] = {
     "read_case": (
         CaseInput,
@@ -283,6 +286,17 @@ class CaseTools:
                     }
                     for query, row in zip(lookups, availability, strict=True)
                 ]
+        logger.info(
+            "%s",
+            json.dumps(
+                {
+                    "event": "planning_context_prepared",
+                    "case_id": self.run.case_id,
+                    "run_id": self.run.run_id,
+                    "fields": sorted(context),
+                }
+            ),
+        )
         return context
 
     def _presentation_conflict(self, conflict: object) -> bool:
@@ -415,7 +429,21 @@ class CaseTools:
             "logistics_portal": self.adapters.logistics_portal,
             "operator_queue": self.adapters.engineering,
         }
-        return handlers[query.channel](self.run, query)
+        availability = handlers[query.channel](self.run, query)
+        logger.info(
+            "%s",
+            json.dumps(
+                {
+                    "event": "stock_projected",
+                    "case_id": self.run.case_id,
+                    "run_id": self.run.run_id,
+                    "site_id": availability.site_id,
+                    "resource_ids": [offer.resource_id for offer in availability.offers],
+                    "offer_fields": sorted(Offer.model_fields),
+                }
+            ),
+        )
+        return availability
 
     def _stock(self, args: StockBatch) -> list[dict[str, Any]]:
         with ThreadPoolExecutor(max_workers=3) as pool:

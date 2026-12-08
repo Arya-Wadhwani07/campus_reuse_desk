@@ -910,4 +910,13 @@ class Workflow:
         else:
             self.store.set(tx, path, case)
         self.store.create(tx, f"{path}/events/{seq:09d}", event)
+        self.store.log_after_commit(
+            {
+                "event": kind,
+                "case_id": case.case_id,
+                "run_id": event.run_id,
+                "event_id": event.event_id,
+                "actor": actor,
+            }
+        )
         return case

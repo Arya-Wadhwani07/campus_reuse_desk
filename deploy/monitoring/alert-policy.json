@@ -1,0 +1,45 @@
+{
+  "displayName": "Campus Reuse Desk sustained errors",
+  "combiner": "OR",
+  "enabled": true,
+  "conditions": [
+    {
+      "displayName": "HTTP 5xx persists for five minutes",
+      "conditionThreshold": {
+        "filter": "metric.type = \"run.googleapis.com/request_count\" AND resource.type = \"cloud_run_instance\" AND resource.labels.instance_name = \"campus-reuse-desk\" AND resource.labels.location = \"us-west1\" AND metric.labels.response_code_class = \"5xx\"",
+        "comparison": "COMPARISON_GT",
+        "thresholdValue": 0,
+        "duration": "300s",
+        "aggregations": [
+          {
+            "alignmentPeriod": "60s",
+            "perSeriesAligner": "ALIGN_SUM",
+            "crossSeriesReducer": "REDUCE_SUM"
+          }
+        ],
+        "trigger": {
+          "count": 1
+        }
+      }
+    },
+    {
+      "displayName": "Hermes failures persist for five minutes",
+      "conditionThreshold": {
+        "filter": "metric.type = \"logging.googleapis.com/user/capstone_reuse_hermes_run_failures\" AND resource.type = \"cloud_run_instance\" AND resource.labels.instance_name = \"campus-reuse-desk\" AND resource.labels.location = \"us-west1\"",
+        "comparison": "COMPARISON_GT",
+        "thresholdValue": 0,
+        "duration": "300s",
+        "aggregations": [
+          {
+            "alignmentPeriod": "60s",
+            "perSeriesAligner": "ALIGN_SUM",
+            "crossSeriesReducer": "REDUCE_SUM"
+          }
+        ],
+        "trigger": {
+          "count": 1
+        }
+      }
+    }
+  ]
+}

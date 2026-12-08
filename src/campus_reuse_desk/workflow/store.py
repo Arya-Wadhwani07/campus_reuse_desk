@@ -1,6 +1,9 @@
 """Read validated Firestore records and prepare transaction writes."""
 
+import json
+import logging
 from collections.abc import Callable, Iterable
+from contextvars import ContextVar
 from datetime import datetime
 from typing import Any, TypeVar, cast
 
@@ -15,6 +18,10 @@ from campus_reuse_desk.workflow.models import Id, Record, WorkflowError
 T = TypeVar("T", bound=Record)
 R = TypeVar("R")
 _id_adapter: TypeAdapter[str] = TypeAdapter(Id)
+logger = logging.getLogger(__name__)
+_transaction_logs: ContextVar[list[dict[str, object]] | None] = ContextVar(
+    "transaction_logs", default=None
+)
 
 
 def key(value: str) -> str:
@@ -33,8 +40,18 @@ class Store:
 
     def atomic(self, operation: Callable[[Transaction], R]) -> R:
         """Retry optimistic contention through the official Firestore client."""
+        entries: list[dict[str, object]] = []
+
+        def attempt(tx: Transaction) -> R:
+            entries.clear()
+            context = _transaction_logs.set(entries)
+            try:
+                return operation(tx)
+            finally:
+                _transaction_logs.reset(context)
+
         try:
-            return cast(R, transactional(operation)(self.client.transaction(max_attempts=7)))
+            result = cast(R, transactional(attempt)(self.client.transaction(max_attempts=7)))
         except (Aborted, DeadlineExceeded, RetryError, ServiceUnavailable) as error:
             raise WorkflowError(
                 503, "STORE_UNAVAILABLE", "Firestore is temporarily unavailable."
@@ -45,6 +62,15 @@ class Store:
                     503, "STORE_UNAVAILABLE", "The transaction could not complete in time."
                 ) from error
             raise
+        for entry in entries:
+            logger.info("%s", json.dumps(entry))
+        return result
+
+    def log_after_commit(self, entry: dict[str, object]) -> None:
+        """Stage metadata for the current successful transaction attempt."""
+        entries = _transaction_logs.get()
+        if entries is not None:
+            entries.append(entry)
 
     @staticmethod
     def _parse(row: DocumentSnapshot[Any], model: type[T]) -> T | None:

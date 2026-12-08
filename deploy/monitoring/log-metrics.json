@@ -1,0 +1,12 @@
+[
+  {
+    "name": "capstone_reuse_hermes_run_failures",
+    "description": "Count failed Hermes planning sessions from the capstone instance.",
+    "filter": "resource.type = \"cloud_run_instance\" AND resource.labels.instance_name = \"campus-reuse-desk\" AND resource.labels.location = \"us-west1\" AND jsonPayload.event = \"hermes_run_failed\""
+  },
+  {
+    "name": "capstone_reuse_blocked_approvals",
+    "description": "Count committed blocked-approval events from the capstone instance.",
+    "filter": "resource.type = \"cloud_run_instance\" AND resource.labels.instance_name = \"campus-reuse-desk\" AND resource.labels.location = \"us-west1\" AND jsonPayload.event = \"approval_blocked\""
+  }
+]

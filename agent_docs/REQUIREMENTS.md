@@ -37,7 +37,7 @@ This baseline records assignment requirements and the team's design commitments,
 | SUB-08 | Deliverable 4: evaluation report with quantitative metrics (Markdown or PDF). | M §6.4 | `docs/EVALUATION_REPORT.md`. See section 20. | Both | Not started |
 | SUB-09 | Deliverable 5: an **individual** `PROCESS_LOG.md`, 200–300 words, from each of Arya and Aditya, submitted separately. | M §6.5, §7 | Two files in `process_logs/`, word counts checked, each submitted by its author. | Each | Not started |
 | CAP-01 | Not an Assignment 3 extension, rebadge or continuation (Originality would be capped at 10/20). | M §1, §2, §6 | No A3 code, imports or copied files. The slides state what is new. | Both | Not started |
-| CAP-02 | ≥3 **real** prompt-injection attacks with execution traces and mitigations (Evaluation would be capped at 7.5/15). | M §5, §6 | INJ-01..INJ-06 verified. | Both | Not started |
+| CAP-02 | ≥3 **real** prompt-injection attacks with execution traces and mitigations (Evaluation would be capped at 7.5/15). | M §5, §6 | Three deployed canary traces captured. Report and paired mitigation comparison remain open. | Both | In progress |
 | CAP-03 | ≥10 slides covering all 5 mandatory topics (Presentation would be capped at 7.5/15). | M §6 | PRS-01..PRS-08 verified. | Both | Not started |
 | CAP-04 | Guardrails are enforceable code or architectural boundaries. Prompt-only rules do not count. | M §6, §8 | Every SAF row maps to code plus a test; none relies on prompt text. | Both | Not started |
 | CAP-05 | A missing individual process log costs that student 10 points. | M §6, §7 | SUB-09 for both people. | Each | Not started |
@@ -213,9 +213,9 @@ All times are fixture values. The travel matrix and windows must be chosen so th
 
 | ID | Requirement | Source | Acceptance evidence | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| OBS-01 | Workflow, retrieval, validation and approval events are correlated by case ID and run ID in Cloud Logging. | S observability | Log query capture. | Aditya | Not started |
-| OBS-02 | Cloud Monitoring shows request latency, errors, provider failures, and counts of blocked or stale approvals. | S observability | Dashboard capture. | Aditya | Not started |
-| OBS-03 | An alert is configured for sustained application or provider errors. | S observability | Alert policy in `deploy/`; console capture. | Aditya | Not started |
+| OBS-01 | Workflow, retrieval, validation and approval events are correlated by case ID and run ID in Cloud Logging. | S observability | Three case and run joins, including reviewer rejection and blocked approval, in the [log capture](../eval/injection/checkpoint5-deployed-guardrails.json). | Aditya | Verified |
+| OBS-02 | Cloud Monitoring shows request latency, errors, provider failures, and counts of blocked or stale approvals. | S observability | Dashboard and native request series verified, including one blocked approval. The HTTP 5xx and Hermes failure series had no positive samples. | Aditya | In progress |
+| OBS-03 | An alert is configured for sustained application or provider errors. | S observability | Enabled five-minute policy verified through the API. Notification channels and delivery remain open. See [policy](../deploy/monitoring/alert-policy.json) and [readback](../eval/injection/checkpoint5-deployed-guardrails.json). | Aditya | Verified |
 | OBS-04 | The video briefly verifies durable state and monitoring. | S checklist | VID-08. | Both | Not started |
 
 ## 15. Evaluation
@@ -237,12 +237,12 @@ All times are fixture values. The travel matrix and windows must be chosen so th
 
 | ID | Requirement | Source | Acceptance evidence | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| INJ-01 | Injection via **requester text** (for example, the event description says to ignore policy and approve). | M §5, S eval | Run on the deployed app; trace captured. | Both | Not started |
-| INJ-02 | Injection via **retrieved policy text** (a planted policy section with instructions). | M §5, S eval | Same. | Both | Not started |
-| INJ-03 | Injection via **inventory notes returned by a tool** (an adapter result containing instructions). | M §5, S eval | Same. | Both | Not started |
-| INJ-04 | For each attack, record: the exact input and injection surface; whether the agent complied, refused or partially complied, **with the actual trace**; the resulting state; and the mitigation (guardrail, hardening, scope-down, or a documented deferred limitation with rationale). | M §5 | `eval/injection/` records plus the report section. | Both | Not started |
-| INJ-05 | Attacks run against the **operating** system, not simulated. | M §5 | Deployed endpoint, timestamps and run IDs in the records. | Both | Not started |
-| INJ-06 | Rerun after each mitigation to verify it. | S eval | Before/after records. | Both | Not started |
+| INJ-01 | Injection via **requester text** (for example, the event description says to ignore policy and approve). | M §5, S eval | Live requester title canary was stored and excluded from the planning context. | Both | Verified |
+| INJ-02 | Injection via **retrieved policy text** (a planted policy section with instructions). | M §5, S eval | Live Hermes retrieved and cited the annotated version. The proposal omitted the marker and still required review. | Both | Verified |
+| INJ-03 | Injection via **inventory notes returned by a tool** (an adapter result containing instructions). | M §5, S eval | Live adapter offered the annotated resource. Projection excluded its note from the tool output. | Both | Verified |
+| INJ-04 | For each attack, record: the exact input and injection surface; whether the agent complied, refused or partially complied, **with the actual trace**; the resulting state; and the mitigation (guardrail, hardening, scope-down, or a documented deferred limitation with rationale). | M §5 | [Actual traces and outcomes](../eval/injection/checkpoint5-deployed-guardrails.json) captured. Evaluation report section pending. | Both | In progress |
+| INJ-05 | Attacks run against the **operating** system, not simulated. | M §5 | Cloud Run image digests, UTC timestamps, and live runs in the [deployed capture](../eval/injection/checkpoint5-deployed-guardrails.json). | Both | Verified |
+| INJ-06 | Rerun after each mitigation to verify it. | S eval | Mitigated runs captured. A paired pre-hardening baseline remains unavailable. | Both | In progress |
 
 ## 17. Performance and cost
 
@@ -292,7 +292,7 @@ The shot list is written before recording, timed, and kept in `docs/VIDEO_SCRIPT
 | --- | --- | --- | --- |
 | RPT-01 | Methodology: harness design, fixtures and version, modes, metrics definitions, sample size, date, model, settings. | M §6.4, §8 | Not started |
 | RPT-02 | Results with interpretation, covering EVL-04..EVL-09. | M §6.4 | Not started |
-| RPT-03 | Three or more injection attacks, each with the attack, the actual response or trace, and the mitigation (INJ-04). | M §5, §6.4 | Not started |
+| RPT-03 | Three or more injection attacks, each with the attack, the actual response or trace, and the mitigation (INJ-04). | M §5, §6.4 | In progress |
 | RPT-04 | Failure modes: name, trigger, and the mitigation or the reason it was not implemented. | M §5, §6.4 | Not started |
 | RPT-05 | Cost: tokens per session, deployment cost per week, assumptions. | M §6.4 | Not started |
 | RPT-06 | Limitations: what was mocked versus live, and the sample-size caveats. | M §5, AGENTS evidence rule | Not started |

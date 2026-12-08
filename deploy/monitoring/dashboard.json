@@ -1,0 +1,87 @@
+{
+  "displayName": "Campus Reuse Desk operations",
+  "gridLayout": {
+    "columns": 2,
+    "widgets": [
+      {
+        "title": "Request latency p95 by response",
+        "xyChart": {
+          "dataSets": [
+            {
+              "plotType": "LINE",
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type = \"run.googleapis.com/request_latencies\" AND resource.type = \"cloud_run_instance\" AND resource.labels.instance_name = \"campus-reuse-desk\" AND resource.labels.location = \"us-west1\"",
+                  "aggregation": {
+                    "alignmentPeriod": "60s",
+                    "perSeriesAligner": "ALIGN_PERCENTILE_95"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "title": "HTTP 5xx per minute",
+        "xyChart": {
+          "dataSets": [
+            {
+              "plotType": "LINE",
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type = \"run.googleapis.com/request_count\" AND resource.type = \"cloud_run_instance\" AND resource.labels.instance_name = \"campus-reuse-desk\" AND resource.labels.location = \"us-west1\" AND metric.labels.response_code_class = \"5xx\"",
+                  "aggregation": {
+                    "alignmentPeriod": "60s",
+                    "perSeriesAligner": "ALIGN_SUM",
+                    "crossSeriesReducer": "REDUCE_SUM"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "title": "Hermes run failures per minute",
+        "xyChart": {
+          "dataSets": [
+            {
+              "plotType": "LINE",
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type = \"logging.googleapis.com/user/capstone_reuse_hermes_run_failures\" AND resource.type = \"cloud_run_instance\" AND resource.labels.instance_name = \"campus-reuse-desk\" AND resource.labels.location = \"us-west1\"",
+                  "aggregation": {
+                    "alignmentPeriod": "60s",
+                    "perSeriesAligner": "ALIGN_SUM",
+                    "crossSeriesReducer": "REDUCE_SUM"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "title": "Blocked approvals per minute",
+        "xyChart": {
+          "dataSets": [
+            {
+              "plotType": "LINE",
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type = \"logging.googleapis.com/user/capstone_reuse_blocked_approvals\" AND resource.type = \"cloud_run_instance\" AND resource.labels.instance_name = \"campus-reuse-desk\" AND resource.labels.location = \"us-west1\"",
+                  "aggregation": {
+                    "alignmentPeriod": "60s",
+                    "perSeriesAligner": "ALIGN_SUM",
+                    "crossSeriesReducer": "REDUCE_SUM"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
