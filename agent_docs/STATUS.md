@@ -75,3 +75,17 @@ Both local authenticated API showcases passed with Hermes v0.22.7 and USC Edu GP
 The follow-up sums each planning session and its measured queue time. The archived Checkpoint 4 comparison contains session time. Both exclude time spent waiting for the operator, reviewer, and scripted contention. These are successful local samples and both exceeded the deployed planning targets. The workspace rejected the test that disabled reasoning, so the measured runs use low reasoning. The 51-test offline suite, Ruff, strict mypy, and Bandit passed.
 
 [Optimized allocation trace](../eval/results/planning-latency-new-loan.json) · [Optimized recovery trace](../eval/results/planning-latency-recovery.json)
+
+## Pre-deployment backend audit
+
+| Area | Verification |
+| --- | --- |
+| Runtime and configuration | Started the configured app with a named loopback Firestore database and an expiring test grant. Checked liveness, authenticated session access, and the unauthenticated response. Confirmed the Cloud Build source list includes the runner, tool plugin, API, and catalog. |
+| Workflow and reviewer authority | The Firestore emulator suite covered pending-review restart, exact reviewer authority, operator expiry, competing reservations, stale approval, concurrent review, transaction rollback, and receipt replay. |
+| Policy and routing | Rechecked fixture citations, department adapter scope, route timing, and AV compatibility. Managed routes and the evidence endpoint now require the exact retrieved document, section, and version. A regression test changes a policy after retrieval and checks both current and legacy case records. |
+| Queue and model | Consolidated the two planning-state reads into one indexed query. A queue regression test checks replan priority and intake ordering. Tightened the follow-up search instructions after a live allocation run used all four searches before retrieving the Media pickup rule. |
+| Engineering checks | 54 passing tests, Ruff lint and format, strict mypy, Bandit, dependency audit, and a tracked secret-pattern scan. |
+
+After the fix, real USC Edu Hermes runs passed twice for allocation and once for coordinated recovery. Allocation took 39.0 and 46.8 seconds of machine planning. Recovery took 89.5 seconds. These samples exclude human waits and remain above the 30-second and 45-second targets. [Local audit evidence](../eval/results/precheckpoint5-audit.json)
+
+The deployed phase still needs the isolated Cloud Run fixtures, durable OAuth restore and refresh, deployed workflow and restart verification, and the evaluation evidence required by the master assignment.

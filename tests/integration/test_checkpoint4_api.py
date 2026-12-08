@@ -15,6 +15,7 @@ from campus_reuse_desk.adapters.availability import DepartmentAdapters
 from campus_reuse_desk.adapters.seed import Campus, seed_evaluation
 from campus_reuse_desk.app import create_app
 from campus_reuse_desk.contracts.agent import Usage
+from campus_reuse_desk.contracts.policy import SearchQuery
 from campus_reuse_desk.orchestration.hermes import HermesDriver
 from campus_reuse_desk.orchestration.tools import CaseTools
 from campus_reuse_desk.orchestration.worker import Worker
@@ -24,7 +25,9 @@ from campus_reuse_desk.web.api.service import ApiService
 from campus_reuse_desk.web.auth import Auth, Grant, digest
 from campus_reuse_desk.workflow.models import (
     Assignment,
+    Case,
     Plan,
+    Policy,
     Proposal,
     Reservation,
     Role,
@@ -714,6 +717,122 @@ def test_tool_authority_is_restricted_to_bound_case(harness):
         == "NOT_FOUND"
     )
     assert harness.request("requester", "GET", f"/cases/{case_id}/loans")["loans"] == []
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+def test_policy_update_requires_retrieving_the_exact_new_version(harness, legacy):
+    seed_evaluation(harness.workflow.store.client, harness.service.campus)
+    case_id = harness.request(
+        "requester", "POST", "/loan-requests", exchange("new_loan.json", "/loan-requests"), 202
+    )["case_id"]
+    run = harness.workflow.start_run(case_id)
+    tools = CaseTools(harness.workflow, harness.worker.adapters, harness.worker.index, run)
+    evidence_id = "ev-elig"
+    assert tools.call(
+        "search_policy",
+        {
+            "query": "general eligibility",
+            "exact_evidence_ids": [evidence_id],
+        },
+    )["ok"]
+    path = f"/cases/{case_id}/evidence/{evidence_id}"
+    old = harness.service.evidence[evidence_id]
+    assert harness.request("requester", "GET", path)["version"] == old.version
+
+    store = harness.workflow.store
+    case_path = f"cases/{case_id}"
+    previous = store.require("policies/active", Policy)
+    updated = old.model_copy(update={"version": "audit-v2"})
+    current = previous.model_copy(
+        update={
+            "version": "audit-v2",
+            "sources": {**previous.sources, old.document_id: updated.version},
+            "evidence": {**previous.evidence, evidence_id: updated.citation()},
+        }
+    )
+
+    def publish(tx):
+        case = store.require(case_path, Case, tx) if legacy else None
+        store.set(tx, "policies/active", current)
+        if case is not None:
+            store.set(
+                tx,
+                case_path,
+                case.model_copy(
+                    update={
+                        "search_count": 4,
+                        "retrieved_evidence_ids": (evidence_id,),
+                        "retrieved_citations": {},
+                    }
+                ),
+            )
+
+    store.atomic(publish)
+    harness.service.evidence[evidence_id] = updated
+    harness.request("requester", "GET", path, status=404)
+    response = tools.call(
+        "submit_managed_route",
+        {
+            "routes": [
+                {
+                    "stops": [
+                        {
+                            "slot_id": "dock-0900",
+                            "selections": [{"resource_id": "cart-01", "quantity": 1}],
+                        }
+                    ]
+                }
+            ],
+            "evidence_ids": [evidence_id],
+        },
+    )
+    assert response["error"]["code"] == "UNRETRIEVED_EVIDENCE"
+    assert harness.choose(case_id, "planning")["current_revision_id"] is None
+
+    assert harness.workflow.search_policy(
+        run, SearchQuery(query="general eligibility", limit=1), lambda _query: [updated]
+    ) == [updated]
+    assert harness.request("requester", "GET", path)["version"] == updated.version
+    assert store.require(case_path, Case).search_count == (1 if legacy else 2)
+
+
+def test_worker_prioritizes_replans_then_earlier_intake(harness, monkeypatch):
+    seed_evaluation(harness.workflow.store.client, harness.service.campus)
+    data = exchange("new_loan.json", "/loan-requests")
+    first, second, replan = [
+        harness.request("requester", "POST", "/loan-requests", data, 202)["case_id"]
+        for _ in range(3)
+    ]
+    store = harness.workflow.store
+    now = datetime.now(UTC)
+
+    def set_queue(tx):
+        rows = [
+            (case_id, store.require(f"cases/{case_id}", Case, tx))
+            for case_id in (second, first, replan)
+        ]
+        for index, (case_id, case) in enumerate(rows):
+            store.set(
+                tx,
+                f"cases/{case_id}",
+                case.model_copy(
+                    update={
+                        "planning_queued_at": now + timedelta(seconds=index),
+                        "state": "replanning" if case_id == replan else "planning",
+                    }
+                ),
+            )
+
+    store.atomic(set_queue)
+    seen = []
+
+    def collect(case_id):
+        seen.append(case_id)
+        return False
+
+    monkeypatch.setattr(harness.worker, "run_case", collect)
+    assert not harness.worker.tick()
+    assert seen == [replan, second, first]
 
 
 def _live_evidence(scenario: str, timeline: dict) -> None:

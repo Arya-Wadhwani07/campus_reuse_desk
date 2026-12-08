@@ -78,6 +78,8 @@ _Last updated: 2026-12-07 by Aditya and Codex._
 
 - Reduced model turns by providing scoped stock and conflict facts up front, submitting managed routes by ID, and handing off to humans directly from the tool result. See [local planning timing](STATUS.md#planning-latency-follow-up).
 
+- Audited Checkpoints 1–4 before the deployed phase. The worker now uses one planning-state query, and case-scoped retrieval requires the exact policy version. See [the audit](STATUS.md#pre-deployment-backend-audit).
+
 **Not done yet**
 - The resumed test used a temporary OAuth import. Durable private provisioning and refresh recovery for unattended operation need deployment work.
 - The full deployed backend, three real injection traces, CI, and the console are pending.
@@ -128,3 +130,4 @@ Append one line per session, newest last. Say who, what changed, and what is lef
 | 2026-12-07 | Aditya + Codex | Added the campus policy corpus and catalog, all four channels, and validated itineraries. Verified both scripted showcase paths and partial recovery on the local Firestore emulator. | Live Hermes choices and authenticated HTTP, durable OAuth, and deployed showcase verification. |
 | 2026-12-07 | Aditya + Codex | Added authenticated API routes, role and CSRF checks, and the pinned Hermes tool loop. Verified both local walkthroughs with the real model and with scripted decisions. | Planning latency, durable OAuth, and deployed backend verification. |
 | 2026-12-07 | Aditya + Codex | Streamlined scoped stock reads, candidate submission, and review handoff. Measured local planning sessions against the Checkpoint 4 traces. | Deployed repeated warm latency, durable OAuth, and deployed verification. |
+| 2026-12-07 | Aditya + Codex | Audited the existing backend, pinned retrieved citations to exact policy versions, and reduced planning-queue queries. | Configured cloud evaluation data, durable OAuth and deployed verification. |

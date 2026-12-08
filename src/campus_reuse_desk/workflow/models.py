@@ -131,7 +131,8 @@ class Case(Record):
     pending_operator_id: Id | None = None
     event_seq: int = 0
     search_count: int = 0
-    retrieved_evidence_ids: tuple[Id, ...] = ()
+    retrieved_evidence_ids: tuple[Id, ...] = ()  # Legacy records kept IDs without version pins.
+    retrieved_citations: dict[Id, Citation] = Field(default_factory=dict)
     last_operator_id: Id | None = None
     last_draft_id: Id | None = None
     first_draft_id: Id | None = None
@@ -139,6 +140,13 @@ class Case(Record):
     demo_checkpoint: Literal["armed", "paused", "released"] | None = None
     run_count: int = 0
     planning_queued_at: AwareDatetime | None = None
+
+    @property
+    def decision_search_count(self) -> int:
+        """Allow an older ID-only case to retrieve verified citations for the first time."""
+        return (
+            0 if self.retrieved_evidence_ids and not self.retrieved_citations else self.search_count
+        )
 
 
 class PlanningRun(Record):

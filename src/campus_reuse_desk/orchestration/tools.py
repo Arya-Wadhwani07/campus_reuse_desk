@@ -361,8 +361,12 @@ class CaseTools:
                 "directory": self.adapters.directory.model_dump(mode="json"),
                 "travel": [row.model_dump(mode="json") for row in policy.travel],
                 "required_evidence": policy.required_evidence,
-                "already_retrieved_evidence_ids": case.retrieved_evidence_ids,
-                "decision_search_count": case.search_count,
+                "already_retrieved_evidence_ids": tuple(
+                    identifier
+                    for identifier, citation in case.retrieved_citations.items()
+                    if policy.evidence.get(identifier) == citation
+                ),
+                "decision_search_count": case.decision_search_count,
                 "priority_evidence": policy.priority_evidence,
                 "presentation": policy.presentation.model_dump(mode="json")
                 if policy.presentation
@@ -561,12 +565,18 @@ class CaseTools:
         self, case: Case, tx: Transaction, identifiers: tuple[str, ...]
     ) -> tuple[Citation, ...]:
         policy = self.workflow.store.require("policies/active", Policy, tx)
-        if any(
-            identifier not in case.retrieved_evidence_ids or identifier not in policy.evidence
+        missing = [
+            identifier
             for identifier in identifiers
-        ):
+            if identifier not in policy.evidence
+            or case.retrieved_citations.get(identifier) != policy.evidence[identifier]
+        ]
+        if missing:
             raise WorkflowError(
-                422, "UNRETRIEVED_EVIDENCE", "Retrieve the requested evidence first."
+                422,
+                "UNRETRIEVED_EVIDENCE",
+                "Retrieve the exact requested evidence first.",
+                facts={"evidence_ids": missing},
             )
         return tuple(policy.evidence[identifier] for identifier in dict.fromkeys(identifiers))
 

@@ -507,7 +507,7 @@ class Workflow:
 
         def operation(tx: Transaction) -> list[Evidence]:
             case = self._active_case(tx, run)
-            if case.search_count >= _MAX_POLICY_SEARCHES:
+            if case.decision_search_count >= _MAX_POLICY_SEARCHES:
                 raise WorkflowError(
                     429,
                     "SEARCH_BUDGET_EXHAUSTED",
@@ -522,10 +522,12 @@ class Workflow:
             evidence_ids = [row.evidence_id for row in evidence]
             case = case.model_copy(
                 update={
-                    "search_count": case.search_count + 1,
-                    "retrieved_evidence_ids": tuple(
-                        dict.fromkeys((*case.retrieved_evidence_ids, *evidence_ids))
-                    ),
+                    "search_count": case.decision_search_count + 1,
+                    "retrieved_evidence_ids": (),
+                    "retrieved_citations": {
+                        **case.retrieved_citations,
+                        **{item.evidence_id: item.citation() for item in evidence},
+                    },
                 }
             )
             self._event(
@@ -596,10 +598,17 @@ class Workflow:
     @staticmethod
     def check_retrieved(case: Case, proposal: Proposal) -> None:
         """Require each proposed section to have been retrieved for this case."""
-        if not {row.evidence_id for row in proposal.citations}.issubset(
-            case.retrieved_evidence_ids
-        ):
-            raise conflict("UNRETRIEVED_EVIDENCE", "Search for the cited policy before using it.")
+        missing = [
+            item.evidence_id
+            for item in proposal.citations
+            if case.retrieved_citations.get(item.evidence_id) != item
+        ]
+        if missing:
+            raise conflict(
+                "UNRETRIEVED_EVIDENCE",
+                "Retrieve the exact cited policy before using it.",
+                facts={"evidence_ids": missing},
+            )
 
     def planning_conflict(self, run: PlanningRun, error: WorkflowError) -> None:
         """Persist safe validation facts for the next choice or resumed session."""

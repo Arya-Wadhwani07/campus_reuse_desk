@@ -212,7 +212,7 @@ class ApiService:
         if evidence is not None:
             active = self.workflow.store.require("policies/active", Policy)
             if active.evidence.get(evidence_id) == evidence.citation():
-                if evidence_id in case.retrieved_evidence_ids:
+                if case.retrieved_citations.get(evidence_id) == evidence.citation():
                     return evidence
                 if case.current_revision_id:
                     revision = self.workflow.store.require(

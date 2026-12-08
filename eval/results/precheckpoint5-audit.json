@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-07",
+  "environment": "local authenticated API, loopback Firestore emulator, USC Edu Hermes v0.22.7",
+  "runs": [
+    {
+      "scenario": "new-loan",
+      "model": "gpt-5.6-sol",
+      "fixture": "campus-v1",
+      "planning_ms": 39008,
+      "model_calls": 3,
+      "session_ids": [
+        "20261207_222120_e5218b",
+        "20261207_222142_cda443"
+      ],
+      "conflict_codes": [
+        "CAPACITY_EXCEEDED"
+      ],
+      "follow_up_evidence_ids": [
+        [
+          "ev-dock",
+          "ev-fac-cart",
+          "ev-media-pickup",
+          "ev-av-bundle"
+        ]
+      ],
+      "commit_count": 1,
+      "committed_loan_count": 1
+    },
+    {
+      "scenario": "new-loan",
+      "model": "gpt-5.6-sol",
+      "fixture": "campus-v1",
+      "planning_ms": 46763,
+      "model_calls": 5,
+      "session_ids": [
+        "20261207_222124_830426",
+        "20261207_222148_be2822"
+      ],
+      "conflict_codes": [
+        "CAPACITY_EXCEEDED"
+      ],
+      "follow_up_evidence_ids": [
+        [
+          "ev-dock",
+          "ev-fac-cart",
+          "ev-media-pickup",
+          "ev-av-bundle"
+        ]
+      ],
+      "commit_count": 1,
+      "committed_loan_count": 1
+    },
+    {
+      "scenario": "recovery",
+      "model": "gpt-5.6-sol",
+      "fixture": "campus-v1",
+      "planning_ms": 89487,
+      "model_calls": 10,
+      "session_ids": [
+        "20261207_222131_97cd9c",
+        "20261207_222218_bd8079",
+        "20261207_222234_88a08d"
+      ],
+      "conflict_codes": [
+        "CAPACITY_EXCEEDED"
+      ],
+      "follow_up_evidence_ids": [
+        [
+          "ev-media-pickup",
+          "ev-dock",
+          "ev-fac-cart",
+          "ev-av-bundle"
+        ],
+        [
+          "ev-eng-early"
+        ]
+      ],
+      "commit_count": 1,
+      "committed_loan_count": 2
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 
 import json
 import logging
+from datetime import UTC, datetime
 from typing import Protocol
 
 from google.cloud.firestore import Transaction
@@ -26,9 +27,13 @@ unaffected items in retain_collected. Cart and other support transport have no
 need_id. Keep all components of each AV bundle under the same presentation need_id.
 Use exact slot windows. Order pickups by prerequisites and travel. Try the
 earliest feasible loading slot for an initial allocation.
-Search for missing policy with a focused query and state the gap in missing_rule.
-Use exact_evidence_ids with limit=5 for the missing site and bundle rules together.
-Use exact returned evidence. There are four searches per decision.
+Choose a tentative route from stock before doing follow-up retrieval.
+Identify its policy gaps in missing_rule. In one search_policy call, batch the
+required_evidence, the evidence_ids from each planned pickup location, and the
+applicable bundle or substitution rule, omitting IDs already retrieved. Use
+exact_evidence_ids with limit=5 for that combined lookup. Initial allocation
+does not need recovery-priority policy. There are four searches per decision.
+Leave room to look up a missing rule identified by validation.
 When all stops have managed slots, use submit_managed_route with slot_id and
 selections for each stop, and evidence_ids for citations. Use submit_proposal for
 unmanaged stops or partial plans. Submission saves the draft, validates it and
@@ -72,11 +77,17 @@ class Worker:
         self.driver = driver
 
     def _queued(self, tx: Transaction) -> list[Case]:
-        return [
-            case
-            for state in ("replanning", "planning")
-            for case in self.workflow.store.lookup("cases", "state", state, Case, tx)
-        ]
+        cases = self.workflow.store.lookup(
+            "cases", "state", ["replanning", "planning"], Case, tx, operator="in"
+        )
+        return sorted(
+            cases,
+            key=lambda case: (
+                case.state != "replanning",
+                case.planning_queued_at or datetime.min.replace(tzinfo=UTC),
+                case.case_id,
+            ),
+        )
 
     def tick(self) -> bool:
         """Process an available case or expiration, safe to retry after a restart."""

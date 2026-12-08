@@ -98,7 +98,7 @@ class Store:
         *,
         operator: str = "==",
     ) -> list[T]:
-        """Read a department's owned records using its single-field index."""
+        """Read a filtered collection using its single-field index."""
         rows = self.client.collection(path).where(filter=FieldFilter(field, operator, value))
         return [
             model.model_validate(row.to_dict())
