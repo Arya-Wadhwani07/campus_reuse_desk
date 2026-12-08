@@ -45,6 +45,8 @@ Load the campus directory, policies, inventory, equipment compatibility, travel 
 
 **Check:** Fixtures validate against the contracts. Adapter and policy tests cover wrong channels, fabricated citations, incompatible bundles, boundary times, missing rules, late routes, and authorized partial recovery. The 9:30 a.m. Engineering handoff produces a 9:58 a.m. ready time. A 9:50 a.m. handoff is too late.
 
+See the [versioned campus data and adapter contract](CAMPUS_DATA.md) and the [checkpoint 3 emulator results](STATUS.md#backend-checkpoint-3).
+
 ## 5. Connect the Hermes workflows and verify each separately
 
 Use a limited project toolset. Hermes starts from the persisted request or disruption, chooses resources and searches, records assumptions, asks for validation, and revises from returned facts. Persist progress as it occurs. Batch independent lookups, reuse the versioned policy index, and keep the evidence passed to Hermes focused. Measure queue, model, retrieval, and validation time separately.

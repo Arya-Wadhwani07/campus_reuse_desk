@@ -83,6 +83,16 @@ class Store:
         rows = self.client.collection(path).where(filter=FieldFilter(field, ">", after))
         return [model.model_validate(row.to_dict()) for row in rows.stream(transaction=transaction)]
 
+    def lookup(
+        self, path: str, field: str, value: str, model: type[T], transaction: Transaction
+    ) -> list[T]:
+        """Read a department's owned records using its single-field index."""
+        rows = self.client.collection(path).where(filter=FieldFilter(field, "==", value))
+        return [
+            model.model_validate(row.to_dict())
+            for row in rows.stream(transaction=transaction, timeout=8)
+        ]
+
     def page_events(self, path: str, after: int, model: type[T], limit: int) -> list[T]:
         """Read the case's next page in committed sequence order."""
         rows = self.client.collection(path).where(filter=FieldFilter("seq", ">", after))

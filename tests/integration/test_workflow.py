@@ -1,17 +1,13 @@
 """Exercise application authority and atomic writes against a named Firestore emulator database."""
 
-import os
 import subprocess
 import sys
-from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from threading import Barrier
-from urllib.parse import urlsplit
 from uuid import uuid4
 
 import pytest
-from google.auth.credentials import AnonymousCredentials
 from google.cloud.firestore import Client
 
 from campus_reuse_desk.workflow.models import (
@@ -64,22 +60,6 @@ class Clock:
 
     def __call__(self) -> datetime:
         return self.now
-
-
-@pytest.fixture()
-def db() -> Iterator[Client]:
-    endpoint = urlsplit("//" + os.environ.get("FIRESTORE_EMULATOR_HOST", ""))
-    if endpoint.hostname not in {"127.0.0.1", "::1", "localhost"} or endpoint.port is None:
-        pytest.fail("Start a loopback Firestore emulator and set FIRESTORE_EMULATOR_HOST.")
-    client = Client(
-        project=f"demo-capstone-{uuid4().hex[:8]}",
-        database="checkpoint-tests",
-        credentials=AnonymousCredentials(),
-    )
-    try:
-        yield client
-    finally:
-        client.close()
 
 
 @pytest.fixture()

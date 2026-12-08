@@ -15,6 +15,8 @@ ENV HERMES_HOME=/opt/capstone-hermes \
 WORKDIR /opt/capstone
 COPY pyproject.toml uv.lock README.md ./
 COPY src/ ./src/
+COPY policies/documents-v1.json ./policies/
+COPY fixtures/campus/v1/campus.json ./fixtures/campus/v1/
 RUN uv sync --locked --no-dev --no-editable --python 3.12 \
     && install -d -o 10000 -g 10000 /opt/capstone-hermes
 COPY --chown=10000:10000 deploy/hermes/config.yaml /opt/capstone-hermes/config.yaml

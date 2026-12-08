@@ -5,9 +5,13 @@ from datetime import timedelta
 from enum import StrEnum
 from typing import Annotated, Literal, Self
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import AwareDatetime, Field, StringConstraints, model_validator
 
-Id = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,119}$")]
+from campus_reuse_desk.contracts.common import Id as Id
+from campus_reuse_desk.contracts.common import Record as Record
+from campus_reuse_desk.contracts.policy import Citation, PresentationRule, Priority
+from campus_reuse_desk.planning.itinerary import Itinerary, PlanScore
+
 Quantity = Annotated[int, Field(strict=True, gt=0, le=10000)]
 Minutes = Annotated[int, Field(strict=True, ge=0, le=1440)]
 Version = Annotated[int, Field(strict=True, gt=0)]
@@ -43,12 +47,6 @@ class Actor:
     departments: frozenset[str] = frozenset()
 
 
-class Record(BaseModel):
-    """Fail closed on malformed document and command data."""
-
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-
 class Window(Record):
     """Half-open interval with explicit timezone offsets."""
 
@@ -71,6 +69,7 @@ class Need(Record):
     quantity: Quantity
     capabilities: tuple[Id, ...] = ()
     alternatives: tuple[Id, ...] = ()
+    source_connector: Id | None = None
 
 
 class Event(Record):
@@ -125,6 +124,7 @@ class Case(Record):
     last_run_id: Id | None = None
     pending_operator_id: Id | None = None
     event_seq: int = 0
+    search_count: int = 0
 
 
 class PlanningRun(Record):
@@ -145,12 +145,17 @@ class Resource(Record):
     capacity: Annotated[int, Field(strict=True, ge=0, le=10000)]
     version: Version = 1
     available: bool = True
+    condition: Literal["serviceable", "damaged", "maintenance"] = "serviceable"
     capabilities: tuple[Id, ...] = ()
     requires_prior: tuple[Id, ...] = ()
     handoff_minutes: Minutes = 0
     slot_required: bool = False
     slot: Window | None = None
     operator_id: Id | None = None
+    evidence_ids: tuple[Id, ...] = ()
+    pickup_address: Label | None = None
+    inputs: tuple[Id, ...] = ()
+    signal: tuple[Id, Id] | None = None
     booking_epoch: Annotated[int, Field(strict=True, ge=0)] = 0
 
     @model_validator(mode="after")
@@ -184,6 +189,12 @@ class Policy(Record):
     sources: dict[Id, Id] = Field(min_length=1)
     travel: tuple[Travel, ...] = ()
     allow_partial: bool = False
+    evidence: dict[Id, Citation] = Field(default_factory=dict)
+    required_evidence: tuple[Id, ...] = ()
+    priority_evidence: Id | None = None
+    partial_evidence: Id | None = None
+    presentation: PresentationRule | None = None
+    priorities: tuple[Priority, ...] = ("complete_events", "missing_quantity", "changed_pickups")
 
     @model_validator(mode="after")
     def unique_routes(self) -> Self:
@@ -217,13 +228,17 @@ class Plan(Record):
     event_id: Id
     reservation_id: Id | None = None
     stops: Annotated[tuple[Stop, ...], Field(min_length=1, max_length=16)]
+    retain_collected: tuple[Id, ...] = ()
 
 
 class Proposal(Record):
     """Untrusted proposed changes. The application derives all version pins."""
 
     plans: Annotated[tuple[Plan, ...], Field(min_length=1, max_length=12)]
-    cited_sources: dict[Id, Id] = Field(min_length=1, max_length=32)
+    cited_sources: dict[Id, Id] = Field(default_factory=dict, max_length=32)
+    citations: tuple[Citation, ...] = Field(default=(), max_length=32)
+    assumptions: tuple[Label, ...] = Field(default=(), max_length=16)
+    escalated_event_ids: tuple[Id, ...] = Field(default=(), max_length=12)
 
 
 class Use(Record):
@@ -319,6 +334,17 @@ class Revision(Record):
     resource_versions: dict[Id, Version]
     reservation_versions: dict[Id, Version]
     shortfalls: tuple[Shortfall, ...] = ()
+    itineraries: tuple[Itinerary, ...] = ()
+
+
+class ProposalPreview(Record):
+    """Read-only result from the same validator used to submit and commit."""
+
+    itineraries: tuple[Itinerary, ...]
+    shortfalls: tuple[Shortfall, ...]
+    escalated_event_ids: tuple[Id, ...] = ()
+    score: PlanScore
+    ordering_key: tuple[int, ...]
 
 
 class ReviewDecision(Record):
@@ -336,16 +362,28 @@ class Conflict(Record):
     code: Id
     message: Label
     resource_ids: tuple[Id, ...] = ()
+    facts: dict[str, object] = Field(default_factory=dict)
 
 
 class WorkflowError(Exception):
     """Expected application failure with a safe API status and typed facts."""
 
     def __init__(
-        self, status: int, code: str, message: str, resource_ids: tuple[str, ...] = ()
+        self,
+        status: int,
+        code: str,
+        message: str,
+        resource_ids: tuple[str, ...] = (),
+        *,
+        facts: dict[str, object] | None = None,
     ) -> None:
         self.status = status
-        self.conflict = Conflict(code=code, message=message, resource_ids=resource_ids)
+        self.conflict = Conflict(
+            code=code,
+            message=message,
+            resource_ids=resource_ids,
+            facts=facts if facts is not None else {},
+        )
         super().__init__(message)
 
 

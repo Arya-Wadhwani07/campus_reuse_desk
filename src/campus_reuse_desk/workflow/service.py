@@ -2,11 +2,12 @@
 
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
-from typing import Literal
+from typing import Literal, TypeVar
 from uuid import uuid4
 
 from google.cloud.firestore import Client, Transaction
 
+from campus_reuse_desk.contracts.policy import Evidence, SearchQuery
 from campus_reuse_desk.workflow.bookings import write_bookings
 from campus_reuse_desk.workflow.models import (
     Actor,
@@ -18,7 +19,9 @@ from campus_reuse_desk.workflow.models import (
     OperatorDecision,
     OperatorRequest,
     PlanningRun,
+    Policy,
     Proposal,
+    ProposalPreview,
     Receipt,
     Reservation,
     Resource,
@@ -36,6 +39,8 @@ from campus_reuse_desk.workflow.validation import conflict, validate
 
 _RELEASE_RUN = {"active_run_id": None, "active_run_until": None}
 _PLANNING = ("planning", "replanning")
+_MAX_POLICY_SEARCHES = 4
+T = TypeVar("T")
 
 
 def _role(actor: Actor, role: Role) -> None:
@@ -208,7 +213,13 @@ class Workflow:
         return self.store.atomic(operation)
 
     def request_operator(
-        self, run: PlanningRun, event_id: str, asset_id: str, window: Window
+        self,
+        run: PlanningRun,
+        event_id: str,
+        asset_id: str,
+        window: Window,
+        *,
+        site_scope: tuple[str, str] | None = None,
     ) -> OperatorRequest:
         """Release the planning run while a scoped operator checks availability."""
         event_id, asset_id = key(event_id), key(asset_id)
@@ -222,6 +233,22 @@ class Workflow:
             if event is None:
                 raise _missing()
             asset = self.store.require(f"resources/{asset_id}", Resource, tx)
+            if site_scope is not None and (asset.department, asset.site) != site_scope:
+                raise _missing()
+            policy = self.store.require("policies/active", Policy, tx)
+            bundle = policy.presentation
+            fits = any(
+                asset.fits(need)
+                if bundle is None or need.category != bundle.request_category
+                else (
+                    asset.category == bundle.substitute
+                    and bundle.allow_substitution
+                    and bundle.substitute in need.alternatives
+                    and need.source_connector in asset.inputs
+                    and set(need.capabilities).issubset(asset.capabilities)
+                )
+                for need in event.needs
+            )
             blocks = self.store.read_many(
                 (f"blocks/asset:{asset_id}", f"blocks/site:{asset.site}"),
                 AvailabilityBlock,
@@ -231,9 +258,10 @@ class Workflow:
             if (
                 asset.operator_id is None
                 or not asset.available
+                or asset.condition != "serviceable"
                 or not now < window.start <= event.setup_deadline
                 or window.end > event.loan.end
-                or (asset.kind != "transport" and not any(asset.fits(need) for need in event.needs))
+                or (asset.kind != "transport" and not fits)
                 or any(
                     (window.end if block.kind == "site_closure" else event.loan.end)
                     > block.effective_at
@@ -375,6 +403,52 @@ class Workflow:
             },
         )
 
+    def read_for_run(self, run: PlanningRun, read: Callable[[Transaction, Case], T]) -> T:
+        """Run an internal read adapter against the active case in one transaction."""
+        return self.store.atomic(lambda tx: read(tx, self._active_case(tx, run)))
+
+    def search_policy(
+        self,
+        run: PlanningRun,
+        request: SearchQuery,
+        search: Callable[[SearchQuery], list[Evidence]],
+    ) -> list[Evidence]:
+        """Consume the case decision's search budget and record exact retrieved evidence."""
+
+        def operation(tx: Transaction) -> list[Evidence]:
+            case = self._active_case(tx, run)
+            if case.search_count >= _MAX_POLICY_SEARCHES:
+                raise WorkflowError(
+                    429,
+                    "SEARCH_BUDGET_EXHAUSTED",
+                    "This planning decision used its policy-search allowance.",
+                )
+            active = self.store.require("policies/active", Policy, tx)
+            evidence = search(request)
+            if any(active.evidence.get(row.evidence_id) != row.citation() for row in evidence):
+                raise WorkflowError(
+                    503, "POLICY_INDEX_STALE", "The local index does not match the active policy."
+                )
+            case = case.model_copy(update={"search_count": case.search_count + 1})
+            self._event(
+                tx,
+                case,
+                "app",
+                "retrieval_completed",
+                "Versioned policy sections retrieved.",
+                {"query": request.query, "evidence_ids": [row.evidence_id for row in evidence]},
+            )
+            return evidence
+
+        return self.store.atomic(operation)
+
+    def preview(self, run: PlanningRun, proposal: Proposal) -> ProposalPreview:
+        """Compute an itinerary and capacity result without submitting a revision."""
+        return self.read_for_run(
+            run,
+            lambda tx, case: validate(self.store, tx, case, proposal, self.clock()).preview(),
+        )
+
     def propose(self, run: PlanningRun, proposal: Proposal) -> Revision:
         """Validate and persist a new immutable revision, then release the run at human review."""
         revision_id = uuid4().hex
@@ -395,6 +469,7 @@ class Workflow:
                     row.reservation_id: row.version for row in facts.originals.values()
                 },
                 shortfalls=tuple(facts.shortfalls),
+                itineraries=tuple(facts.itineraries),
             )
             self.store.create(tx, f"cases/{case.case_id}/revisions/{revision_id}", revision)
             case = case.model_copy(
@@ -469,7 +544,7 @@ class Workflow:
                     update={"outcome": "blocked", "conflict": error.conflict}
                 )
                 if current:
-                    case = case.model_copy(update={"state": "replanning"})
+                    case = case.model_copy(update={"state": "replanning", "search_count": 0})
                 self._event(
                     tx,
                     case,
@@ -526,7 +601,7 @@ class Workflow:
             },
         )
         if result.receipt is not None:
-            self._event(
+            case = self._event(
                 tx,
                 case,
                 "app",
@@ -538,6 +613,23 @@ class Workflow:
                     "loan_ids": result.receipt.loan_ids,
                 },
             )
+            escalations = sorted(
+                set(revision.proposal.escalated_event_ids)
+                | {entry.event_id for entry in revision.shortfalls}
+            )
+            if escalations:
+                self._event(
+                    tx,
+                    case,
+                    "app",
+                    "escalated",
+                    "Unresolved commitments require staff follow-up.",
+                    {
+                        "revision_id": revision.revision_id,
+                        "event_ids": escalations,
+                        "reason": "unresolved_commitments",
+                    },
+                )
         return result
 
     def _active_case(self, tx: Transaction, run: PlanningRun) -> Case:

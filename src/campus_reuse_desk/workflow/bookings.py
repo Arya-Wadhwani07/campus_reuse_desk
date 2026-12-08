@@ -28,6 +28,8 @@ def write_bookings(
     changed: set[str] = set()
     for target in case.targets:
         event_id = target.event.event_id
+        if event_id not in validated.uses:
+            continue
         original = validated.originals.get(event_id)
         loan_id = original.reservation_id if original else f"loan-{case.case_id}"
         uses = validated.uses[event_id]

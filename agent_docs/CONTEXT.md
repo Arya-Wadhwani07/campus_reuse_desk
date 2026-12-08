@@ -72,13 +72,14 @@ _Last updated: 2026-12-07 by Aditya and Codex._
 - Added the minimal backend, one Facilities-only Hermes tool, and an operator-run Firestore probe. The deployed health check and the runtime service account's Firestore write and read after restart passed. The pinned Hermes build exposed and dispatched one project tool. See [verification status](STATUS.md).
 - Verified the USC Edu sign-in path using a fresh, dedicated browser login and a private import into the restarted Cloud Run Instance. Hermes v0.22.7 ran GPT-5.6 Sol, completed the Facilities tool call, and recorded session usage.
 - Implemented the scoped Firestore workflow, operator handoff, exact-revision review gate, and atomic reservation commits. Named Firestore emulator tests verified approvals, competing capacity claims, and a two-loan amendment. See [checkpoint 2](STATUS.md#backend-checkpoint-2) and [workflow state](WORKFLOW_STATE.md).
+- Implemented and verified the synthetic campus catalog, bounded versioned policy retrieval, four department channels, and itinerary and bundle validation. The emulator scenarios covered both reference paths and the decline, timeout, and late handoff alternatives. See [checkpoint 3](STATUS.md#backend-checkpoint-3).
 
 **Not done yet**
 - The resumed test used a temporary OAuth import. Durable private provisioning and refresh recovery for unattended operation need deployment work.
 - Loan and recovery workflows, CI, and the console are pending.
 
 **Next tasks, in order**
-1. Aditya: build the policy corpus, department adapters, and itinerary validator integration per the [backend workflow](Aditya_workflow.md).
+1. Aditya: connect Hermes to scoped retrieval, department reads, operator inquiries, itinerary validation, and proposal submission per the [backend workflow](Aditya_workflow.md).
 2. Aditya: provision private OAuth state before unattended deployment and verify refresh and restart recovery.
 3. Aditya: finish and test both backend workflows with real Hermes calls and Firestore. Hand off the tested commit, API access and startup instructions, both walkthroughs, and evidence.
 4. Arya: start the console on `arya` after the handoff. Then verify both showcases through the integrated app together.
@@ -121,3 +122,4 @@ Append one line per session, newest last. Say who, what changed, and what is lef
 | 2026-12-07 | Aditya + Codex | Synced `aditya`, implemented and deployed the health route, scoped Hermes plugin and Firestore probe. Verified IAM-protected HTTP, the Hermes registry dispatch, and runtime Firestore persistence across restart. | Deployed Edu OAuth tool turn, usage, and authentication recovery. |
 | 2026-12-07 | Aditya + Codex | Verified a fresh capstone-specific USC Edu browser login and private import on Cloud Run. GPT-5.6 Sol ran one project tool and reported usage. | Durable credential provision and refresh recovery for unattended operation. |
 | 2026-12-07 | Aditya + Codex | Implemented and verified role-scoped Firestore state, the operator wait, exact-revision review, and atomic booking behavior against the local emulator. | Policy corpus, department adapters, HTTP identity wiring, and live Hermes orchestration. |
+| 2026-12-07 | Aditya + Codex | Added the campus policy corpus and catalog, all four channels, and validated itineraries. Verified both scripted showcase paths and partial recovery on the local Firestore emulator. | Live Hermes choices and authenticated HTTP, durable OAuth, and deployed showcase verification. |

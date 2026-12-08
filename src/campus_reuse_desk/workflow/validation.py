@@ -1,11 +1,14 @@
 """Recompute compatibility, routes and shared capacity from current Firestore facts."""
 
 from collections import Counter, defaultdict
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
 
 from google.cloud.firestore import Transaction
 
+from campus_reuse_desk.domain.presentation import is_component, validate_bundle
+from campus_reuse_desk.planning.itinerary import Itinerary, PlanScore, StopTiming, late_facts
 from campus_reuse_desk.workflow.models import (
     AvailabilityBlock,
     Case,
@@ -15,6 +18,7 @@ from campus_reuse_desk.workflow.models import (
     Plan,
     Policy,
     Proposal,
+    ProposalPreview,
     Reservation,
     Resource,
     Revision,
@@ -37,11 +41,42 @@ class ValidatedProposal:
     originals: dict[str, Reservation]
     uses: dict[str, tuple[Use, ...]]
     shortfalls: list[Shortfall]
+    itineraries: list[Itinerary]
+    required_evidence: set[str]
+    escalated_event_ids: tuple[str, ...]
+
+    def preview(self) -> ProposalPreview:
+        """Describe feasible routes and the policy's deterministic comparison key."""
+        changes = 0
+        for event_id, original in self.originals.items():
+            if event_id not in self.uses:
+                continue
+            old = {(use.site, use.pickup) for use in original.uses}
+            new = {(use.site, use.pickup) for use in self.uses[event_id]}
+            changes += len(old ^ new)
+        score = PlanScore(
+            complete_events=len(self.uses)
+            - len({gap.event_id for gap in self.shortfalls if gap.event_id in self.uses}),
+            missing_quantity=sum(gap.missing_quantity for gap in self.shortfalls),
+            changed_pickups=changes,
+        )
+        return ProposalPreview(
+            itineraries=tuple(self.itineraries),
+            shortfalls=tuple(self.shortfalls),
+            escalated_event_ids=self.escalated_event_ids,
+            score=score,
+            ordering_key=score.ordering_key(self.policy.priorities),
+        )
 
 
-def conflict(code: str, message: str, *resource_ids: str) -> WorkflowError:
+def conflict(
+    code: str,
+    message: str,
+    *resource_ids: str,
+    facts: Mapping[str, object] | None = None,
+) -> WorkflowError:
     """Build a safe conflict that can be saved verbatim for the reviewer."""
-    return WorkflowError(409, code, message, resource_ids)
+    return WorkflowError(409, code, message, resource_ids, facts=dict(facts) if facts else None)
 
 
 def _check_pins(facts: ValidatedProposal, revision: Revision) -> None:
@@ -102,7 +137,7 @@ class _PlanFacts:
     now: datetime
 
     def use(self, resource: Resource, stop: Stop, claim: Use) -> Use:
-        if not resource.available:
+        if not resource.available or resource.condition != "serviceable":
             raise conflict(
                 "RESOURCE_BLOCKED", "A pickup resource is unavailable.", resource.resource_id
             )
@@ -143,31 +178,85 @@ def _slot(stop: Stop, store: _PlanFacts) -> Use | None:
 
 
 def _plan_uses(
-    plan: Plan, event: Event, data: _PlanFacts
-) -> tuple[tuple[Use, ...], list[Shortfall]]:
+    plan: Plan,
+    event: Event,
+    data: _PlanFacts,
+) -> tuple[tuple[Use, ...], list[Shortfall], Itinerary]:
     original = data.facts.originals.get(plan.event_id)
     retained = tuple(use for use in original.uses if not use.blocked) if original else ()
     needs = {need.need_id: need for need in event.needs}
     counts: Counter[str] = Counter()
+    groups: dict[str, list[tuple[Resource, int]]] = defaultdict(list)
     collected: set[str] = set()
+    earlier_stops: dict[str, int] = {}
     seen_assets: set[str] = set()
     uses: list[Use] = []
+    timings: list[StopTiming] = []
+    policy = data.facts.policy
+    bundle = policy.presentation
+
+    def record_selection(resource: Resource, need_id: str | None, quantity: int) -> None:
+        if need_id is None:
+            if resource.kind != "transport":
+                raise conflict(
+                    "UNREQUESTED_EQUIPMENT",
+                    "Equipment must satisfy a named event need.",
+                    resource.resource_id,
+                )
+            return
+        need = needs.get(need_id)
+        if need is not None and bundle is not None and need.category == bundle.request_category:
+            if not is_component(bundle, resource):
+                raise conflict(
+                    "INCOMPATIBLE_EQUIPMENT",
+                    "The selection is not a bundle component.",
+                    resource.resource_id,
+                )
+            groups[need_id].append((resource, quantity))
+        elif need is not None and resource.fits(need):
+            counts[need_id] += quantity
+        else:
+            raise conflict(
+                "INCOMPATIBLE_EQUIPMENT",
+                "The selection does not meet the event requirements.",
+                resource.resource_id,
+            )
+
+    keep_ids = set(plan.retain_collected)
+    keep = tuple(
+        use for use in retained if use.resource_id in keep_ids and use.pickup.end <= data.now
+    )
+    if keep_ids != {use.resource_id for use in keep}:
+        raise conflict(
+            "INVALID_RETENTION",
+            "Only an approved, unaffected past pickup can be retained separately.",
+        )
+    for use in keep:
+        uses.append(use)
+        if use.kind != "pickup":
+            resource = data.facts.resources[use.resource_id]
+            seen_assets.add(use.resource_id)
+            collected.add(resource.category)
+            record_selection(resource, use.need_id, use.quantity)
+
     last_finish: datetime | None = None
     last_site = plan.stops[0].site
-    policy = data.facts.policy
-
-    for stop in plan.stops:
+    for position, stop in enumerate(plan.stops):
         claim_start = len(uses)
         handling = 0
         categories: set[str] = set()
+        dependencies: set[int] = set()
+        previous_travel = _travel(policy, last_site, stop.site) if last_finish is not None else 0
         if (
             last_finish is not None
-            and add_minutes(last_finish, _travel(policy, last_site, stop.site)) > stop.window.start
+            and add_minutes(last_finish, previous_travel) > stop.window.start
         ):
             raise conflict("ROUTE_TIMING", "Travel between stops exceeds the schedule.")
         slot = _slot(stop, data)
         if slot is not None:
             uses.append(slot)
+            data.facts.required_evidence.update(data.facts.resources[slot.resource_id].evidence_ids)
+
         for selection in stop.selections:
             resource = data.facts.resources[selection.resource_id]
             if (
@@ -187,28 +276,29 @@ def _plan_uses(
                     "The resource requires a managed pickup slot.",
                     resource.resource_id,
                 )
+            if (
+                resource.slot_required
+                and slot is not None
+                and data.facts.resources[slot.resource_id].department != resource.department
+            ):
+                raise conflict(
+                    "PICKUP_WINDOW_CHANGED",
+                    "Required pickup slots must belong to the resource's department.",
+                    resource.resource_id,
+                )
             if not set(resource.requires_prior).issubset(collected):
                 raise conflict(
                     "PICKUP_PRECEDENCE",
                     "A required earlier pickup is missing.",
                     resource.resource_id,
                 )
-
-            if selection.need_id is not None:
-                need = needs.get(selection.need_id)
-                if need is None or not resource.fits(need):
-                    raise conflict(
-                        "INCOMPATIBLE_EQUIPMENT",
-                        "A selection does not meet the event requirements.",
-                        resource.resource_id,
-                    )
-                counts[need.need_id] += selection.quantity
-            elif resource.kind != "transport":
-                raise conflict(
-                    "UNREQUESTED_EQUIPMENT",
-                    "Equipment must satisfy a named event need.",
-                    resource.resource_id,
-                )
+            dependencies.update(
+                earlier_stops[category]
+                for category in resource.requires_prior
+                if category in earlier_stops
+            )
+            record_selection(resource, selection.need_id, selection.quantity)
+            data.facts.required_evidence.update(resource.evidence_ids)
 
             start = min(stop.window.start, event.loan.start)
             if stop.window.end > event.loan.end:
@@ -246,13 +336,40 @@ def _plan_uses(
         if stop.window.start < data.now and any(use not in retained for use in uses[claim_start:]):
             raise conflict("PICKUP_PASSED", "A proposed pickup start has passed.")
         collected.update(categories)
+        for category in categories:
+            earlier_stops.setdefault(category, position)
+        first = data.facts.resources[stop.selections[0].resource_id]
+        timings.append(
+            StopTiming(
+                site=stop.site,
+                address=first.pickup_address or stop.site,
+                resource_ids=tuple(selection.resource_id for selection in stop.selections),
+                slot_id=stop.slot_id,
+                window_start=stop.window.start,
+                window_end=stop.window.end,
+                handoff_minutes=handling,
+                travel_from_previous_minutes=previous_travel,
+                depends_on=tuple(sorted(dependencies)),
+            )
+        )
 
-    if (
-        last_finish is None
-        or add_minutes(last_finish, _travel(policy, last_site, event.venue) + event.setup_minutes)
-        > event.setup_deadline
-    ):
-        raise conflict("SETUP_DEADLINE", "Pickup, travel and setup exceed the event deadline.")
+    final_pickup = timings[-1]
+    travel_to_venue = _travel(policy, last_site, event.venue)
+    ready_at = add_minutes(
+        final_pickup.window_start,
+        final_pickup.handoff_minutes + travel_to_venue + event.setup_minutes,
+    )
+    if ready_at > event.setup_deadline:
+        raise conflict(
+            "SETUP_DEADLINE",
+            "Pickup, travel and setup exceed the event deadline.",
+            facts=late_facts(ready_at, event.setup_deadline, event.event_id),
+        )
+    if bundle is not None:
+        for need_id, selections in groups.items():
+            quantity, evidence_id = validate_bundle(needs[need_id], bundle, selections)
+            counts[need_id] = quantity
+            data.facts.required_evidence.add(evidence_id)
     if any(counts[key] > need.quantity for key, need in needs.items()):
         raise conflict("EXCESS_QUANTITY", "The proposal exceeds a requested equipment quantity.")
     shortfalls = [
@@ -270,7 +387,20 @@ def _plan_uses(
         raise conflict(
             "UNAFFECTED_BOOKING_CHANGED", "An unaffected booking line must be preserved."
         )
-    return tuple(uses), shortfalls
+    if shortfalls and policy.partial_evidence is not None:
+        data.facts.required_evidence.add(policy.partial_evidence)
+    return (
+        tuple(uses),
+        shortfalls,
+        Itinerary(
+            event_id=event.event_id,
+            ready_at=ready_at,
+            setup_deadline=event.setup_deadline,
+            travel_to_venue_minutes=travel_to_venue,
+            setup_minutes=event.setup_minutes,
+            stops=tuple(timings),
+        ),
+    )
 
 
 def _check_capacity(facts: ValidatedProposal, store: Store, tx: Transaction) -> None:
@@ -278,7 +408,11 @@ def _check_capacity(facts: ValidatedProposal, store: Store, tx: Transaction) -> 
     for event_uses in facts.uses.values():
         for use in event_uses:
             requested[use.resource_id].append(use)
-    replaced = {original.reservation_id for original in facts.originals.values()}
+    replaced = {
+        original.reservation_id
+        for event_id, original in facts.originals.items()
+        if event_id in facts.uses
+    }
     for resource_id, uses in sorted(requested.items()):
         start = min(use.window.start for use in uses)
         end = max(use.window.end for use in uses)
@@ -307,6 +441,11 @@ def _check_capacity(facts: ValidatedProposal, store: Store, tx: Transaction) -> 
                     "CAPACITY_EXCEEDED",
                     "Combined booking demand exceeds current capacity.",
                     resource_id,
+                    facts={
+                        "capacity": facts.resources[resource_id].capacity,
+                        "already_booked": others,
+                        "proposed": pending,
+                    },
                 )
 
 
@@ -321,9 +460,13 @@ def validate(
     """Read authoritative state and calculate all proposed claims before any write."""
     targets = {target.event.event_id: target for target in case.targets}
     plan_ids = {plan.event_id for plan in proposal.plans}
+    escalated = set(proposal.escalated_event_ids)
     if (
         len(plan_ids) != len(proposal.plans)
-        or plan_ids != targets.keys()
+        or len(escalated) != len(proposal.escalated_event_ids)
+        or plan_ids & escalated
+        or plan_ids | escalated != targets.keys()
+        or (escalated and case.kind != "recovery")
         or any(
             plan.reservation_id != targets[plan.event_id].reservation_id for plan in proposal.plans
         )
@@ -332,7 +475,7 @@ def validate(
             "OUTSIDE_CASE_SCOPE", "The proposal must cover exactly the case's assigned events."
         )
     policy = store.require("policies/active", Policy, tx)
-    if any(
+    if (not policy.evidence and not proposal.cited_sources) or any(
         policy.sources.get(source) != version for source, version in proposal.cited_sources.items()
     ):
         raise conflict(
@@ -352,6 +495,11 @@ def validate(
         target.event.event_id for target in case.targets if target.reservation_id
     }:
         raise conflict("RESERVATION_CHANGED", "An affected reservation is no longer available.")
+    if any(not any(use.blocked for use in originals[event_id].uses) for event_id in escalated):
+        raise conflict(
+            "ESCALATION_OUTSIDE_SCOPE",
+            "Only a disrupted reservation can be left for staff follow-up.",
+        )
     stops = [stop for plan in proposal.plans for stop in plan.stops]
     selections = [entry for stop in stops for entry in stop.selections]
     resource_ids = {entry.resource_id for entry in selections}
@@ -392,13 +540,40 @@ def validate(
     block_paths = {f"blocks/site:{stop.site}" for stop in stops}
     block_paths.update(f"blocks/asset:{resource_id}" for resource_id in resource_ids)
     blocks = store.read_many(block_paths, AvailabilityBlock, tx)
-    facts = ValidatedProposal(policy, resources, originals, {}, [])
+    citations = {citation.evidence_id: citation for citation in proposal.citations}
+    if len(citations) != len(proposal.citations) or any(
+        policy.evidence.get(evidence_id) != citation for evidence_id, citation in citations.items()
+    ):
+        raise conflict(
+            "INVALID_CITATION", "A citation did not match an exact published policy section."
+        )
+    required = set(policy.required_evidence)
+    if case.kind == "recovery" and policy.priority_evidence is not None:
+        required.add(policy.priority_evidence)
+    unresolved: list[Shortfall] = []
+    for event_id in proposal.escalated_event_ids:
+        affected = {use.need_id for use in originals[event_id].uses if use.blocked and use.need_id}
+        unresolved.extend(
+            Shortfall(event_id=event_id, need_id=need.need_id, missing_quantity=need.quantity)
+            for need in targets[event_id].event.needs
+            if not affected or need.need_id in affected
+        )
+    facts = ValidatedProposal(
+        policy, resources, originals, {}, unresolved, [], required, proposal.escalated_event_ids
+    )
     if revision is not None:
         _check_pins(facts, revision)
     inputs = _PlanFacts(case, facts, confirmations, blocks, now)
     for plan in proposal.plans:
-        uses, shortfalls = _plan_uses(plan, targets[plan.event_id].event, inputs)
+        uses, shortfalls, timing = _plan_uses(plan, targets[plan.event_id].event, inputs)
         facts.uses[plan.event_id] = uses
         facts.shortfalls.extend(shortfalls)
+        facts.itineraries.append(timing)
+    if missing_evidence := facts.required_evidence - citations.keys():
+        raise conflict(
+            "MISSING_POLICY_EVIDENCE",
+            "The proposal is missing evidence required by its selections.",
+            facts={"evidence_ids": sorted(missing_evidence)},
+        )
     _check_capacity(facts, store, tx)
     return facts

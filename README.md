@@ -2,7 +2,7 @@
 
 Campus Reuse Desk is an equipment-loan application under development for CSCI 599 Assignment 4. It is designed for day-to-day use by requesters, equipment operators, and staff reviewers. Hermes will assemble multi-department equipment bundles and pickup itineraries. Staff will approve an exact proposal revision before the application changes any loans in Firestore. The recorded showcases will use synthetic campus data to demonstrate the same application workflows.
 
-> The deployed backend checkpoint includes a health route, a scoped Hermes tool, and a Firestore probe. The role-scoped workflow and booking transaction have passed local Firestore emulator tests. See the [verification status](agent_docs/STATUS.md).
+> The deployed backend checkpoint includes a health route, a scoped Hermes tool, and a Firestore probe. The role-scoped workflow, campus policies, four department adapters, and itinerary checks have passed local Firestore emulator tests. See the [verification status](agent_docs/STATUS.md).
 
 ## Documentation
 
@@ -14,6 +14,7 @@ Campus Reuse Desk is an equipment-loan application under development for CSCI 59
 | [agent_docs/CAPSTONE_PROJECT_SPEC.md](agent_docs/CAPSTONE_PROJECT_SPEC.md) | Full design specification |
 | [agent_docs/API_CONTRACT.md](agent_docs/API_CONTRACT.md) | Selected frontend/backend interface and sample responses for both showcases |
 | [agent_docs/WORKFLOW_STATE.md](agent_docs/WORKFLOW_STATE.md) | Firestore schema and application authority for approvals and commits |
+| [agent_docs/CAMPUS_DATA.md](agent_docs/CAMPUS_DATA.md) | Versioned campus data, policy retrieval, department channels, and route rules |
 | [agent_docs/TEAMMATE_BRIEF.md](agent_docs/TEAMMATE_BRIEF.md) | Two-page project summary |
 | [Aditya's workflow](agent_docs/Aditya_workflow.md) | Backend, Hermes, Firestore, Cloud Run, and verification checkpoints |
 | [Arya's workflow](agent_docs/Arya_workflow.md) | Interactive operations console, contract fixtures, and browser verification checkpoints |
@@ -56,6 +57,12 @@ gcloud emulators firestore start --project=demo-capstone-reuse --host-port=127.0
 ```powershell
 $env:FIRESTORE_EMULATOR_HOST = '127.0.0.1:8789'
 uv run pytest -q
+```
+
+To inspect the catalog through the local Firestore emulator, seed a fresh named demo database. Running the importer against an occupied database preserves its records.
+
+```powershell
+uv run python -m campus_reuse_desk.adapters.seed --project demo-capstone-reuse --database campus-local
 ```
 
 Run the deployed Firestore probe in a separate terminal with Application Default Credentials. The probe requires an explicit project and named database. Save the `probe_id` from the write to verify the same record later.

@@ -1,0 +1,97 @@
+{
+  "version": "campus-v1",
+  "documents": [
+    {
+      "doc_id": "campus-loan-policy",
+      "version": "1",
+      "title": "Campus loan policy",
+      "sections": [
+        {
+          "evidence_id": "ev-elig",
+          "section": "Eligibility",
+          "text": "Campus loan eligibility for a club event covers registered requesters with an event venue, setup deadline and defined equipment loan window. An assigned staff reviewer must approve the exact validated revision before a loan is committed."
+        },
+        {
+          "evidence_id": "ev-partial",
+          "section": "Separate pickup and partial fulfillment",
+          "text": "Partial fulfillment is permitted for independent bundles only if the requester opts in. A complete furniture bundle may proceed while an unavailable presentation bundle is escalated. Preserve unaffected commitments and record each unmet need. Incomplete component sets cannot be booked as a presentation bundle."
+        },
+        {
+          "evidence_id": "ev-priority",
+          "section": "Recovery priority",
+          "text": "Prefer plans that complete more event commitments. If those are equal, prefer fewer missing quantities and then fewer changed pickup claims. Preserve earlier, less flexible event commitments through their deadlines and reserving scarce equipment for the compatible event."
+        }
+      ]
+    },
+    {
+      "doc_id": "facilities-loading-policy",
+      "version": "1",
+      "title": "Facilities loading policy",
+      "sections": [
+        {
+          "evidence_id": "ev-fac-cart",
+          "section": "Cart release",
+          "text": "Facilities Athletics Annex loading requires cart release before loading. Collect a transport cart or approved dolly from Operations Dock before the furniture stop, book the Annex loading slot and allow eight minutes for the furniture handoff. A cart and the furniture can never be assumed available from the same slot."
+        },
+        {
+          "evidence_id": "ev-north-furniture",
+          "section": "North Hall furniture cage",
+          "text": "North Hall furniture cage is operated by Facilities. Verify table size and serviceable condition, and cease pickup once a closure takes effect."
+        }
+      ]
+    },
+    {
+      "doc_id": "media-portal-policy",
+      "version": "1",
+      "title": "Media Services booking policy",
+      "sections": [
+        {
+          "evidence_id": "ev-media-pickup",
+          "section": "Media desk collection",
+          "text": "Reserve a Library Media Desk pickup window through Media Services. The AV handoff takes five minutes. North Hall AV locker closes during the building disruption. Use an approved replacement pickup location when required."
+        },
+        {
+          "evidence_id": "ev-av-bundle",
+          "section": "Projector bundle and signal path",
+          "text": "A projector setup requires a projector, a screen, and a signal path compatible with the source device and projector input. Check the cable or adapter path as a bundle. A matching HDMI cable or a certified USB-C to HDMI path is required."
+        }
+      ]
+    },
+    {
+      "doc_id": "event-logistics-policy",
+      "version": "1",
+      "title": "Operations Dock transport policy",
+      "sections": [
+        {
+          "evidence_id": "ev-dock",
+          "section": "Dispatch slots",
+          "text": "The Event Logistics portal lists Operations Dock dispatch slots and availability for carts and dollies. Reserve a dispatch window for the selected transport equipment and allow five minutes at the dock."
+        }
+      ]
+    },
+    {
+      "doc_id": "av-substitution-policy",
+      "version": "1",
+      "title": "Portable AV substitutions",
+      "sections": [
+        {
+          "evidence_id": "ev-av-sub",
+          "section": "Portable display substitution",
+          "text": "A portable USB-C display may replace a projector setup when the requested room and device requirements are met, the requester permits the substitution, and campus AV policy approves the portable display. Use the display's integrated USB-C signal path."
+        }
+      ]
+    },
+    {
+      "doc_id": "engineering-av-policy",
+      "version": "1",
+      "title": "Engineering AV operator procedure",
+      "sections": [
+        {
+          "evidence_id": "ev-eng-early",
+          "section": "Operator handoff",
+          "text": "Engineering AV operator handoff booking rule: confirm the exact asset and pickup window through the assigned operator queue. Engineering Lab uses a three-minute handoff and the confirmation expires. A later offer is a different window and must be validated against the event deadline."
+        }
+      ]
+    }
+  ]
+}

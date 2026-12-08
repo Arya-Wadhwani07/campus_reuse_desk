@@ -30,3 +30,18 @@ Checked December 7, 2026 on `aditya` against a named, loopback Firestore Native 
 | Engineering checks | `uv run pytest -q` with the loopback emulator passed 26 tests, including 16 workflow integration cases. Ruff lint and format, strict mypy, Bandit, and the dependency audit passed. |
 
 The evidence is in [the emulator acceptance suite](../tests/integration/test_workflow.py). The checkpoint verifies the shared service and Firestore records. End-to-end web identity and approval, the policy corpus and department adapters, and live Hermes orchestration follow in the backend workflow. Durable provider credentials are due before unattended live operation.
+
+## Backend checkpoint 3
+
+Checked December 7, 2026 on `aditya` with the `campus-v1` catalog, independent `checkpoint-3-v1` expectations, and the named loopback Firestore emulator.
+
+| Check | Result |
+| --- | --- |
+| Corpus and retrieval | Both broad lookups omit the required site-specific rule. Targeted lookups return the exact Facilities cart-release and Engineering operator handoff sections. The workflow records each query and evidence ID, refuses a fifth search in the same decision, and refuses fabricated or missing material citations. |
+| Department adapters | All four channels returned normalized location, source version, and status. Tests verified wrong-channel and unrelated-event rejection, unavailable-source responses, zero slot capacity, damaged furniture, and a scoped Engineering inquiry and confirmation. |
+| New loan | A competing approved claim exhausted the 9:15 a.m. Annex loading slot. The cart-first revision used 9:40 a.m., was ready by 10:40 a.m., and committed the revised slot after review. |
+| Coordinated recovery | Event A's early compact choice was feasible alone. The joint validator rejected overbooking either the early slot or compact tables. The valid joint proposal preserved B's chairs. After an intervening booking took the USB-C lead, stale review left the saved reservation unchanged. The approved Engineering alternative was ready at 9:58 a.m. |
+| Operator decline, timeout, and late offer | The 9:50 a.m. Engineering offer computed a 10:18 a.m. ready time and failed the 10:00 a.m. deadline. Authorized partial recovery preserved B's furniture and chairs where allowed. With partial fulfillment disabled, the approved A-only amendment left B's blocked booking intact and recorded a staff escalation. |
+| Engineering checks | `uv run --locked pytest -q` passed all 42 tests, including 16 checkpoint 3 cases. Ruff lint and format, strict mypy, Bandit, and the dependency audit passed. The Cloud Build source allowlist included the runtime catalog and policy files. |
+
+The local cases drive the backend directly using test identities, independently chosen plans, and recorded operator and reviewer decisions. Live Hermes retrieval decisions and authenticated HTTP integration are the next checkpoint. [Campus data and evidence](CAMPUS_DATA.md)
