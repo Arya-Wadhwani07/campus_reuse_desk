@@ -1,0 +1,8 @@
+auth:
+  adopt_external_logins: false
+plugins:
+  enabled:
+    - campus_reuse_desk_checkpoint
+tools:
+  tool_search:
+    enabled: "off"

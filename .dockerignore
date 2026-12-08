@@ -1,0 +1,16 @@
+*
+!Dockerfile
+!README.md
+!pyproject.toml
+!uv.lock
+!src/
+!src/campus_reuse_desk/
+!src/campus_reuse_desk/*.py
+!deploy/
+!deploy/hermes/
+!deploy/hermes/config.yaml
+!deploy/hermes/check_toolset.py
+!deploy/hermes/plugins/
+!deploy/hermes/plugins/campus_reuse_desk_checkpoint/
+!deploy/hermes/plugins/campus_reuse_desk_checkpoint/*.py
+!deploy/hermes/plugins/campus_reuse_desk_checkpoint/plugin.yaml

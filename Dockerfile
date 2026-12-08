@@ -1,0 +1,28 @@
+# Official Nous Research Hermes v0.22.7, linux/amd64.
+FROM docker.io/nousresearch/hermes-agent@sha256:a86ace4d4177485ce136c1160ad65a641211268e733e7ea6078fe6761bacb06e
+
+USER root
+COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /usr/local/bin/uv
+
+ENV HERMES_HOME=/opt/capstone-hermes \
+    HERMES_WRITE_SAFE_ROOT=/opt/capstone-hermes \
+    HOME=/opt/capstone-hermes \
+    UV_PROJECT_ENVIRONMENT=/opt/capstone/.venv \
+    UV_PYTHON_INSTALL_DIR=/opt/capstone/python \
+    UV_LINK_MODE=copy \
+    VIRTUAL_ENV=/opt/capstone/.venv
+
+WORKDIR /opt/capstone
+COPY pyproject.toml uv.lock README.md ./
+COPY src/ ./src/
+RUN uv sync --locked --no-dev --no-editable --python 3.12 \
+    && install -d -o 10000 -g 10000 /opt/capstone-hermes
+COPY --chown=10000:10000 deploy/hermes/config.yaml /opt/capstone-hermes/config.yaml
+COPY --chown=10000:10000 deploy/hermes/plugins/ /opt/capstone-hermes/plugins/
+COPY deploy/hermes/check_toolset.py /opt/capstone/check_toolset.py
+
+USER 10000:10000
+RUN PYTHONPATH=/opt/hermes /opt/hermes/.venv/bin/python /opt/capstone/check_toolset.py
+
+ENTRYPOINT ["/opt/capstone/.venv/bin/python", "-m", "campus_reuse_desk"]
+CMD []

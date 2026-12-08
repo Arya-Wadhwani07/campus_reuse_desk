@@ -52,7 +52,7 @@ This file is the handoff between every working session, human or AI, for **Arya*
 
 ## Current state
 
-_Last updated: 2026-12-06 by Aditya and Codex._
+_Last updated: 2026-12-07 by Aditya and Codex._
 
 **Done**
 - Read the master PDF, the spec, the brief and the Capability-to-Code Map template.
@@ -67,14 +67,17 @@ _Last updated: 2026-12-06 by Aditya and Codex._
 - Addressed the documentation audit: server-scoped recovery reads, app-owned commits with aggregate validation, evidence and timing requirements for the console, model constraints, and two showcase fixtures. Added both personal workflows.
 - Finalized the console stack and API v1. Added versioned sample exchanges for both showcases.
 - Clarified operational workflows, added normal staff disruption intake, and set measurable speed targets and the durable reviewer gate for both workflows.
+- The planning PR merged into `main` at `1656cd7`, and Aditya synced `aditya` to that merge.
+- Aditya provisioned the independent `campus-reuse-desk` Cloud Run Instance and named Firestore database in `project-1-511601`, `us-west1`, with the dedicated `campus-reuse-runtime` identity. The Instance was stopped after the placeholder check.
+- Added the minimal backend, one Facilities-only Hermes tool, and an operator-run Firestore probe. The deployed health check and the runtime service account's Firestore write and read after restart passed. The pinned Hermes build exposed and dispatched one project tool. See [verification status](STATUS.md).
 
 **Not done yet**
-- Repository set up (Dec 6): remote `main`, `arya`, and `aditya` branches exist. Protection and merge settings are recorded in the session log. The last available Arya handoff records a collaborator invitation; acceptance and write access still need confirmation.
-- Application code, CI, deployment, and runtime evidence are pending.
+- USC Edu disabled device-code authentication. Browser OAuth approval, the model turn, token usage, model selection, and auth recovery remain to be verified.
+- Loan and recovery workflows, CI, and the console are pending.
 
 **Next tasks, in order**
-1. Both: confirm repository collaborator and submission access, and share the planning update through the protected-branch workflow.
-2. Aditya: switch to `aditya` after syncing `main`. Confirm GCP project, region, budget, and deployment approval. Set up Path 1 and verify the deployed Hermes tool call, model usage, and auth recovery.
+1. Aditya: authorize Hermes through USC ChatGPT Edu and complete the [deployed provider checks](STATUS.md) before proceeding to the next implementation checkpoint.
+2. Aditya: build role-scoped state, review, and commit behavior per the [backend workflow](Aditya_workflow.md).
 3. Aditya: finish and test both backend workflows with real Hermes calls and Firestore. Hand off the tested commit, API access and startup instructions, both walkthroughs, and evidence.
 4. Arya: start the console on `arya` after the handoff. Then verify both showcases through the integrated app together.
 
@@ -95,7 +98,7 @@ _Last updated: 2026-12-06 by Aditya and Codex._
 
 ## Open decisions
 
-The source of truth is [AGENTS.md → Open decisions](AGENTS.md#open-decisions) and [REQUIREMENTS.md → Open questions](REQUIREMENTS.md#open-questions-and-source-conflicts). Priority items are collaborator access, course guidance on public source, cloud project and budget, and the model and Hermes build verified by the deployed check.
+The source of truth is [AGENTS.md → Open decisions](AGENTS.md#open-decisions) and [REQUIREMENTS.md → Open questions](REQUIREMENTS.md#open-questions-and-source-conflicts). Priority items are course guidance on public source, budget approval for any paid fallback, and the model verified by the deployed check.
 
 ## Session log
 
@@ -112,3 +115,4 @@ Append one line per session, newest last. Say who, what changed, and what is lef
 | 2026-12-06 | Aditya + Codex | Selected the frontend stack, fixed the v1 API and browser boundaries, and wrote two versioned fixture exchanges and independent setup steps. | Publish the planning changes, then start console work and Cloud Run setup on the personal branches. |
 | 2026-12-06 | Aditya + Codex | Clarified operational scope, separated showcase controls, and documented p95 response-time targets and the exact approval gate. | Implement and measure those behaviors after setup. |
 | 2026-12-06 | Aditya + Codex | Recorded backend-first delivery. Aditya will verify the complete backend and Hermes before Arya starts the console. | Publish planning changes, sync `aditya`, then begin Cloud Run setup. |
+| 2026-12-07 | Aditya + Codex | Synced `aditya`, implemented and deployed the health route, scoped Hermes plugin and Firestore probe. Verified IAM-protected HTTP, the Hermes registry dispatch, and runtime Firestore persistence across restart. | Deployed Edu OAuth tool turn, usage, and authentication recovery. |

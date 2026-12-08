@@ -1,0 +1,6 @@
+#!include:.dockerignore
+!.dockerignore
+**/.gitkeep
+**/__pycache__/
+**/.env*
+**/*.pyc

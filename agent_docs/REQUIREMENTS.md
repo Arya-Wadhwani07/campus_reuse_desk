@@ -180,9 +180,9 @@ All times are fixture values. The travel matrix and windows must be chosen so th
 | --- | --- | --- | --- | --- | --- |
 | ARC-01 | **Path 1:** Hermes Agent running on a Google **Cloud Run Instance**, with Cloud Logging and Monitoring. | M §4, S impl | Deploy config in `deploy/`; console capture. | Aditya | Not started |
 | ARC-02 | An authenticated browser app with requester, reviewer and department-operator views. | S impl | UI tests per role. | Both | Not started |
-| ARC-03 | A narrow Hermes plugin exposing only: policy search, department adapters, case reads, itinerary validation, proposal submission, and scoped operator availability inquiries. | S impl | Capture and test the effective toolset exposed to the deployed Hermes run, including configuration and plugin registration. | Aditya | Not started |
+| ARC-03 | A narrow Hermes plugin exposing only: policy search, department adapters, case reads, itinerary validation, proposal submission, and scoped operator availability inquiries. | S impl | Capture and test the effective toolset exposed to the deployed Hermes run, including configuration and plugin registration. | Aditya | In progress |
 | ARC-04 | Hermes runs the tool loop. The **application** performs authoritative validation, accepts human decisions and owns reservation writes. | S impl | Code and authorization tests: Hermes can open a scoped availability inquiry and submit a proposal; only the application executes approved booking writes. | Both | Not started |
-| ARC-05 | The tested Hermes version and model are pinned in deployment config. | S impl | Pinned values in config; recorded in STATUS. | Aditya | Not started |
+| ARC-05 | The tested Hermes version and model are pinned in deployment config. | S impl | Pinned values in config; recorded in STATUS. | Aditya | In progress |
 | ARC-06 | Model: USC ChatGPT Edu via Hermes native Codex OAuth is primary (try GPT-5.6 Sol). Pin only after a real **deployed** tool-call round trip, token reporting and sign-in recovery. Fallback: Claude Sonnet 5.5 via the Anthropic API as the single provider. | S model, M §3 | Deployed smoke log; decision recorded. See Q-01. | Aditya | Not started |
 | ARC-07 | Credentials stored securely (Secret Manager), with access limited to the runtime identity. | S model | IAM capture; secret scan of the repo is clean. | Aditya | Not started |
 | ARC-08 | Firestore holds versioned department inventory, equipment and transport availability, slot capacity, operator requests and confirmations, reservations, immutable proposal revisions, review decisions, and audit events, plus the policy source versions used. In-process stores are caches only. | M §4, S state | Schema doc plus code inspection. | Aditya | Not started |
@@ -319,7 +319,7 @@ The shot list is written before recording, timed, and kept in `docs/VIDEO_SCRIPT
 | QA-05 | E2E tests for SCN-01..SCN-03 through HTTP, asserting final state. | Green in CI. | Both | Not started |
 | QA-06 | Security tests: authorization matrix, input validation, rate limit, XSS escaping. | Green in CI. | Both | Not started |
 | QA-07 | Stress and concurrency: N parallel approvals and reservations on contested stock produce zero double-bookings and one commit per decision ID. | Stress report plus a single-plan test where each line fits individually but combined demand exceeds stock or slot capacity. | Aditya | Not started |
-| QA-08 | Deployed smoke check after every deploy (health, sign-in, tool round trip, Firestore read and write, logs). | Script output. | Aditya | Not started |
+| QA-08 | Deployed smoke check after every deploy (health, sign-in, tool round trip, Firestore read and write, logs). | Script output. | Aditya | In progress |
 | QA-09 | Map checker: a script verifies that every README map path and line range exists and contains the named symbol at HEAD. | Script output on the frozen commit. | Both | Not started |
 | QA-10 | CI runs lint and format checks (ruff), type checks (mypy), security scans (bandit, pip-audit) and the full offline suite with zero failures and zero skips. | CI badge or run link. | Aditya | Not started |
 

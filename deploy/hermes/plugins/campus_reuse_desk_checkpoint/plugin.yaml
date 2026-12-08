@@ -1,0 +1,5 @@
+name: campus_reuse_desk_checkpoint
+version: "0.1.0"
+description: Read-only capstone checkpoint tool for Facilities pickup routing.
+provides_tools:
+  - get_department_pickup_channel

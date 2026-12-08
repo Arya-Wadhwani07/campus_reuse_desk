@@ -2,7 +2,7 @@
 
 Campus Reuse Desk is an equipment-loan application under development for CSCI 599 Assignment 4. It is designed for day-to-day use by requesters, equipment operators, and staff reviewers. Hermes will assemble multi-department equipment bundles and pickup itineraries. Staff will approve an exact proposal revision before the application changes any loans in Firestore. The recorded showcases will use synthetic campus data to demonstrate the same application workflows.
 
-> **Status:** project scaffold. Setup, run and deployment instructions, and the completed Capability-to-Code Map, will be added as each part is implemented and verified.
+> The first backend checkpoint adds a health route, a scoped Hermes plugin, and a Firestore probe. See the [verification status](agent_docs/STATUS.md) for results and the deployed checks still due.
 
 ## Documentation
 
@@ -27,15 +27,37 @@ Aditya will implement and verify the full backend, including the deployed Hermes
 
 ## Setup
 
-_To be added._
+Install Python 3.12 and `uv`, then run from the repository root.
+
+```powershell
+uv sync --locked --python 3.12
+```
 
 ## Run locally
 
-_To be added._
+Start the app in one VS Code terminal and call it from another. Expect HTTP 200 and `{"status":"ok"}`.
+
+```powershell
+uv run uvicorn campus_reuse_desk.app:app --host 127.0.0.1 --port 8080
+```
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8080/health
+uv run pytest -q
+```
+
+Run the Firestore check from an authorized environment. The probe uses Application Default Credentials and requires an explicit project and named database. Save the `probe_id` from the write to verify the same record later.
+
+```powershell
+$env:CAPSTONE_GCP_PROJECT = 'project-1-511601'
+$env:CAPSTONE_FIRESTORE_DATABASE = 'campus-reuse-desk'
+uv run python -m campus_reuse_desk.firestore_probe write
+uv run python -m campus_reuse_desk.firestore_probe read 'REPLACE_WITH_PROBE_ID'
+```
 
 ## Deploy
 
-_To be added._
+The `Dockerfile` packages the API and the pinned Hermes build for the `campus-reuse-desk` Cloud Run Instance in `us-west1`. Configure the two Firestore settings above, the dedicated `campus-reuse-runtime` service account, and IAM-protected ingress. See [Aditya’s provider checkpoint](agent_docs/Aditya_workflow.md#2-prove-the-cloud-run-and-provider-path) and [verification status](agent_docs/STATUS.md) for the authorized deployment and smoke-test requirements.
 
 ## Capability-to-Code Map
 
