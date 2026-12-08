@@ -2,7 +2,7 @@
 
 Campus Reuse Desk is an equipment-loan application under development for CSCI 599 Assignment 4. It is designed for day-to-day use by requesters, equipment operators, and staff reviewers. Hermes assembles multi-department equipment bundles and pickup itineraries. An assigned reviewer must approve an exact proposal revision before the application changes any loans in Firestore. The recorded showcases will use synthetic campus data to demonstrate the same application workflows.
 
-> The full authenticated backend and both synthetic showcases have passed on Cloud Run with Hermes, USC Edu OAuth, and separate Cloud Firestore evaluation databases. See the [deployed verification status](agent_docs/STATUS.md#checkpoint-5-deployed-showcases).
+> Both authenticated browser showcases passed on Cloud Run with Hermes, USC Edu OAuth, and separate Firestore evaluation databases. We also verified an independently entered request locally. [Verification status](agent_docs/STATUS.md#checkpoint-8-authenticated-console-integration)
 
 ## Documentation
 

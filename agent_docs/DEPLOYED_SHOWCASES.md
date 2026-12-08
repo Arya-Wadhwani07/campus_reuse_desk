@@ -1,16 +1,24 @@
 # Run the deployed showcases
 
-The capstone Cloud Run Instance in `project-1-511601`, `us-west1` runs the backend image by digest. It uses the [verified Edu OAuth startup and mount](EDU_OAUTH.md), its dedicated runtime service account, and Cloud Run IAM at ingress. The baseline used `campus-reuse-eval-allocation` and `campus-reuse-eval-recovery`. The latency follow-up uses `campus-reuse-eval-perf-allocation` and `campus-reuse-eval-perf-recovery`. The runtime account has conditional IAM access for each exact database name. Fixture writes require an explicitly enabled scenario clock, a named evaluation database, and the assigned staff role.
+The capstone Cloud Run Instance in `project-1-511601`, `us-west1` runs the integrated console and backend image by digest. It uses the [verified Edu OAuth startup and mount](EDU_OAUTH.md), its dedicated runtime service account, and Cloud Run IAM at ingress. We verified the integrated browser workflows in `campus-reuse-eval-cp8-loan` and `campus-reuse-eval-cp8-recovery`. The runtime account has conditional IAM access for each exact database name. Fixture writes require an explicitly enabled scenario clock, a named evaluation database, and the assigned staff role.
 
 ## Ordinary deployment
 
-`campus-reuse-desk` uses 2 vCPUs, 1 GiB of memory, the bundled policy, and the `campus-reuse-eval-ordinary` Firestore database. Keep the private ingress, runtime service account, and USC Edu OAuth mount when updating the instance. Use the image digest in the latest verified deployment evidence. [Deployment evidence](../eval/results/checkpoint5-call-reduction-warm-p95.json) · [Cloud Run CPU configuration](https://docs.cloud.google.com/run/docs/configuring/instances/cpu)
+For the authenticated console, open `/console/cases` through Cloud Run's private ingress. An authorized operator can run the Cloud SDK instance proxy and sign in with a current application grant in the browser. Keep that grant private. The proxy supplies Cloud IAM authentication independently of the application's browser session.
+
+```powershell
+gcloud beta run instances proxy campus-reuse-desk --project=project-1-511601 --region=us-west1 --port=8080
+```
+
+Before a browser session, verify that the instance serves the console sign-in page as well as `/health`. During Checkpoint 8 a stopped-image update reported the desired digest before the new console route answered. Replacing the image while running and checking the sign-in page verified the active runtime. [Cloud Run instance proxy](https://docs.cloud.google.com/sdk/gcloud/reference/beta/run/instances/proxy)
+
+`campus-reuse-desk` uses 2 vCPUs, 1 GiB of memory, the bundled policy, and the `campus-reuse-eval-ordinary` Firestore database. Keep the private ingress, runtime service account, and USC Edu OAuth mount when updating the instance. Use the image digest in the latest verified deployment evidence. [Deployment evidence](../eval/results/checkpoint8-cloud-console.json) · [Cloud Run CPU configuration](https://docs.cloud.google.com/run/docs/configuring/instances/cpu)
 
 Run the following from the repository in PowerShell when restoring the ordinary deployment after a fixture run.
 
 ```powershell
-$capstoneProof = Get-Content 'eval/results/checkpoint5-call-reduction-warm-p95.json' -Raw | ConvertFrom-Json
-$capstoneImage = $capstoneProof.restored.image
+$capstoneProof = Get-Content 'eval/results/checkpoint8-cloud-console.json' -Raw | ConvertFrom-Json
+$capstoneImage = $capstoneProof.deployment.final_image
 gcloud beta run instances update campus-reuse-desk --project=project-1-511601 --region=us-west1 --cpu=2 --memory=1Gi "--image=$capstoneImage" --update-env-vars=CAPSTONE_FIRESTORE_DATABASE=campus-reuse-eval-ordinary --remove-env-vars=CAPSTONE_DEMO_START,CAPSTONE_POLICY_PATH
 ```
 

@@ -8,7 +8,7 @@ This baseline records assignment requirements and the team's design commitments,
 
 - **IDs are stable.** Never renumber or reuse one. A dropped requirement is marked `Withdrawn` with a reason.
 - **Status values:** `Not started` → `In progress` → `Implemented` (code merged, unit and integration tests pass) → `Verified` (the evidence in the Acceptance column exists and is linked from `STATUS.md`). Use `Verified` to track which claims the team can demonstrate.
-- **Owner:** Aditya owns backend, Hermes, Firestore, APIs, security, and deployment. Arya owns the interactive browser console and browser verification. Both own the shared contracts, fixtures used as interface examples, integration, and final evidence. See [Aditya's workflow](Aditya_workflow.md) and [Arya's workflow](Arya_workflow.md).
+- **Owner:** Aditya implemented the backend, browser console, and integration. Arya and Aditya own the shared submission and write individual process logs. See the [backend workflow](Aditya_workflow.md) and [console workflow](Arya_workflow.md).
 - **Every PR names the IDs it advances.** A PR that changes behavior without an ID either adds one here or is out of scope.
 
 ### Source keys
@@ -58,7 +58,7 @@ This baseline records assignment requirements and the team's design commitments,
 | --- | --- | --- | --- | --- | --- |
 | TEAM-01 | Scope is visibly larger than a solo project through workflow breadth, integration depth, implementation size or evaluation rigor. Ours: two connected workflows, four department channels including a human operator queue, transactional concurrency control, and evaluation against a baseline. | M §2, §8 | A slide compares the team's workflow and integration depth with the Assignment 3 complexity floor; the video shows both workflows. | Both | Not started |
 | TEAM-02 | Both teammates make substantial, attributable contributions; each process log covers its author's own part. | M §7 | Git history and PRs by both authors; each log names concrete modules. | Both | Not started |
-| TEAM-03 | Verify both Hermes backend workflows first, then implement the console against the verified source and [API contract](API_CONTRACT.md). We verify the integrated deployment. | S split | [Verified backend](BACKEND_HANDOFF.md) and [local console replay](STATUS.md#checkpoint-6-local-console-foundation). Integrated browser verification remains open. | Both | In progress |
+| TEAM-03 | Verify both Hermes backend workflows first, then implement the console against the verified source and [API contract](API_CONTRACT.md). We verify the integrated deployment. | S split | [Verified backend](BACKEND_HANDOFF.md) and [authenticated browser verification](STATUS.md#checkpoint-8-authenticated-console-integration). | Both | Verified |
 
 ## 4. Advanced feature F1 — Agentic RAG with iterative retrieval
 
@@ -89,7 +89,7 @@ This baseline records assignment requirements and the team's design commitments,
 
 | ID | Requirement | Source | Acceptance evidence | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| F3-01 | An authenticated, browser-based reviewer page that a non-developer can use. | M §2, S features | UI walkthrough; auth required (tested). | Arya | Not started |
+| F3-01 | An authenticated, browser-based reviewer page that a non-developer can use. | M §2, S features | Both Cloud Run browser showcases used the role-scoped reviewer page and checked the exact revision against Firestore. | Aditya | Verified |
 | F3-02 | The page shows the proposed changes, unresolved cases, citations, and the **diff from the prior revision**. | S features | UI test plus a screenshot. | Arya | Not started |
 | F3-03 | Both workflows persist a validated exact revision in **awaiting review** and release the model run. The application waits for the assigned human reviewer before committing equipment or pickup changes. An operator's availability confirmation cannot satisfy this gate. | M §4, S human approval | Assert unchanged allocation state before review, including after restart. Show the exact human decision and receipt in both cases. | Both | In progress |
 | F3-04 | A decision resumes the workflow **from that saved version**. | S features | Integration test: resume after a process restart. See [emulator evidence](STATUS.md#backend-checkpoint-2). | Aditya | Verified |
@@ -179,7 +179,7 @@ All times are fixture values. The travel matrix and windows must be chosen so th
 | ID | Requirement | Source | Acceptance evidence | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
 | ARC-01 | **Path 1:** Hermes Agent running on a Google **Cloud Run Instance**, with Cloud Logging and Monitoring. | M §4, S impl | Deploy config in `deploy/`; console capture. | Aditya | Not started |
-| ARC-02 | An authenticated browser app with requester, reviewer and department-operator views. | S impl | UI tests per role. | Both | Not started |
+| ARC-02 | An authenticated browser app with requester, reviewer and department-operator views. | S impl | Authenticated role flows passed locally and on Cloud Run. | Aditya | Verified |
 | ARC-03 | A narrow Hermes plugin exposing only: policy search, department adapters, case reads, itinerary validation, proposal submission, and scoped operator availability inquiries. | S impl | Capture and test the effective toolset exposed to the deployed Hermes run, including configuration and plugin registration. | Aditya | In progress |
 | ARC-04 | Hermes runs the tool loop. The **application** performs authoritative validation, accepts human decisions and owns reservation writes. | S impl | Code and authorization tests: Hermes can open a scoped availability inquiry and submit a proposal; only the application executes approved booking writes. | Both | Not started |
 | ARC-05 | The tested Hermes version and model are pinned in deployment config. | S impl | Pinned Hermes v0.22.7 image and GPT-5.6 Sol were used in both [deployed showcases](STATUS.md#checkpoint-5-deployed-showcases). | Aditya | Verified |
@@ -329,7 +329,7 @@ The console makes both showcases understandable from role-scoped application vie
 
 | ID | Requirement | Source | Acceptance evidence | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| UI-01 | A single authenticated web console, served by the app, where a non-developer can follow any case within their role scope end to end: request → retrieval → plan → validation → conflict → revision → operator decision → review → commit. | Arya (Dec 6), ARC-02 | The standalone fixture console has a case list, requester form and workspace. Live actions and authenticated browser walkthrough remain open. | Aditya | In progress |
+| UI-01 | A single authenticated web console, served by the app, where a non-developer can follow any case within their role scope end to end: request → retrieval → plan → validation → conflict → revision → operator decision → review → commit. | Arya (Dec 6), ARC-02 | Both authenticated Cloud Run browser showcases reached independently verified receipts. | Aditya | Verified |
 | UI-02 | **Case timeline:** every workflow step of every run in order, with timestamp, case ID, run ID, actor (requester, Hermes, app, operator, reviewer) and outcome. It updates while the agent runs (polling or server-sent events), with no manual refresh. | Arya (Dec 6), OBS-01 | Local browser test covers both fixtures and cursor recovery. Live trace detail and timing remain open. | Aditya | In progress |
 | UI-03 | **Agent trace panel:** each visible Hermes tool call with a redacted argument and result summary and tool duration. Show measured input and output tokens per model turn and session, with unavailable values identified. Refused or out-of-bounds calls are shown as refused. | Arya (Dec 6), F2-02, PRF-02 | Local timeline shows recorded trace summaries, durations and available token fields. Verify persisted live projection during integration. | Aditya | In progress |
 | UI-04 | **Retrieval panel:** every query, the evidence IDs it returned, the coverage judgment that triggered a follow-up, and each citation (document, section, version) linked to the cited policy text. | Arya (Dec 6), F1-03, F1-06, F1-07 | Both fixture tests open the cited policy text after a follow-up lookup. | Aditya | In progress |
@@ -341,7 +341,7 @@ The console makes both showcases understandable from role-scoped application vie
 | UI-10 | Authorized staff report a real disruption through the normal console. In demo/evaluation mode, staff can also load a named fixture and place scripted competing bookings. Every action is role-checked and audited; fixture controls are disabled for live operations. | Arya (Dec 6), WF-05, SCN-04 | Staff can report the recorded closure and place each competing booking locally. Verify live reporting and fixture isolation during integration. | Aditya | In progress |
 | UI-11 | Role-aware navigation: each role (requester, reviewer, department operator, staff) sees only its permitted views. All free text, including requester descriptions, inventory notes and policy text, is escaped. | Arya (Dec 6), SAF-01..04, SAF-11 | Fixture role and escaping tests pass. Repeat the authorization matrix with the live provider. | Aditya | In progress |
 | UI-12 | Clear and recordable: consistent layout, readable at 1080p screen recording, status shown with text labels and not by color alone, and no browser console errors on the demo path. | Arya (Dec 6), M §6.2 | Desktop and mobile fixture layouts checked. Deployed recording check pending. | Aditya | In progress |
-| UI-13 | Browser-level tests for the key console pages on the showcase path run in CI. | Arya (Dec 6), QA-05 | Chromium fixture tests run locally. CI and live browser coverage pending. | Aditya | In progress |
+| UI-13 | Browser-level tests for the key console pages on the showcase path run in CI. | Arya (Dec 6), QA-05 | Chromium verified the fixtures and authenticated flows, including both live Cloud Run showcases. CI execution remains open. | Aditya | In progress |
 | UI-14 | The demo video uses the console as its main surface for showing both showcases, all three features, a guardrail and each final loan state. | Arya (Dec 6), VID-01..08 | Shot list in `docs/VIDEO_SCRIPT.md` references console views. | Both | Not started |
 
 ---

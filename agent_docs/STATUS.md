@@ -303,3 +303,9 @@ All **77 local regression tests passed** with the Firestore emulator. We indepen
 | Viterbi Club Showcase | Two model calls in one session. We entered a fresh Student Center request for four tables and an HDMI presentation kit with an 11:30 setup deadline. The role-scoped reviewer approved the exact revision, producing a durable loan with fixture controls disabled. |
 
 Local browser acknowledgements were 359 ms for allocation and 281 ms for Viterbi. These are single-run intake observations. Live visible planning p95 remains a separate evaluation measurement.
+
+We deployed the integrated image on the same private 2-vCPU Cloud Run Instance. Chromium used Google Cloud invoker authentication and separate application role grants for the real forms. We added conditional runtime access to the two approved Checkpoint 8 evaluation databases. The sign-in probe verified that the running container served the new console before replay.
+
+Both Cloud Run browser showcases passed. Allocation confirmed one loan after the 09:40 pickup revision and returned its existing receipt on a duplicate decision. Recovery blocked a stale approval, confirmed the Engineering handoff, and amended two reservations after the next review. Firestore confirmed the exact revisions and the eight preserved chairs. We restored the ordinary database, verified that fixture actions returned 404, and opened a persisted case and loan from the authenticated console. [Cloud browser and deployment evidence](../eval/results/checkpoint8-cloud-console.json)
+
+We stopped the instance after verification. Generation `149` reported the pinned console digest, 2 vCPUs, 1 GiB, and ordinary Firestore mode. Cloud Run IAM remains private.

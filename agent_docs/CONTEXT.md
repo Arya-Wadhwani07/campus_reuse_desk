@@ -104,14 +104,15 @@ _Last updated: 2026-12-08 by Aditya and Codex._
 - Implemented the local case list, requester intake, and cursor-based workspace on the verified backend base. Both recordings use the standalone [development fixture console](../README.md#development-fixture-console).
 - Added policy evidence, pickup itineraries, revision comparison, commit receipts, and interactive staff, reviewer and operator fixture actions. We verified both local browser showcases through their final outcomes.
 - Wired the console to the authenticated Firestore service. Both local browser showcases and an ordinary Viterbi Club Showcase request passed with live Hermes through USC Edu. [Local evidence](../eval/results/checkpoint8-local-console.json)
+- Verified both authenticated browser showcases on private Cloud Run. We restored ordinary Firestore mode and checked existing records without reseeding. [Cloud console evidence](../eval/results/checkpoint8-cloud-console.json)
 
 **Not done yet**
 - The capstone operator owns browser renewal. Publishing and verifying a replacement grant is still pending.
-- Both planning p95 targets remain open. Deployed browser verification and timing, the comparative evaluation, alert delivery evidence, and CI verification are pending.
+- Both planning p95 targets remain open. Repeated browser timing, the comparative evaluation, alert delivery evidence, and CI verification are pending.
 
 **Next tasks, in order**
-1. Aditya: finish private Cloud Run verification for the integrated console at 2 vCPUs.
-2. We run the comparative evaluation and keep local, deployed, and candidate measurements separate.
+1. Aditya: run the comparative evaluation against the one-pass baseline and keep local, deployed, and candidate measurements separate.
+2. We capture final grading evidence against the frozen deployment and code.
 
 ## Key decisions
 
@@ -170,3 +171,4 @@ Append one line per session, newest last. Say who, what changed, and what is lef
 | 2026-12-08 | Aditya + Codex | Built the Checkpoint 6 console foundation and two local fixture replays on the verified backend base. | Checkpoint 7 console actions and evidence panels, then authenticated integration. |
 | 2026-12-08 | Aditya + Codex | Verified interactive allocation and recovery browser replays, including stale approval, exact operator confirmation, fresh reviewer approval, failure alternatives, and receipts. | Checkpoint 8 authenticated integration and deployed verification. |
 | 2026-12-08 | Aditya + Codex | Verified authenticated console intake, operator confirmation, and review in three local real-Hermes browser runs with Firestore receipts. | Verify the pinned console build in Cloud Run. |
+| 2026-12-08 | Aditya + Codex | Verified both private Cloud Run browser showcases at 2 vCPUs and confirmed ordinary Firestore mode with fixture controls disabled. | Comparative evaluation and final submission evidence. |
