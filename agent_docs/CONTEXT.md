@@ -70,14 +70,15 @@ _Last updated: 2026-12-07 by Aditya and Codex._
 - The planning PR merged into `main` at `1656cd7`, and Aditya synced `aditya` to that merge.
 - Aditya provisioned the independent `campus-reuse-desk` Cloud Run Instance and named Firestore database in `project-1-511601`, `us-west1`, with the dedicated `campus-reuse-runtime` identity. The Instance was stopped after the placeholder check.
 - Added the minimal backend, one Facilities-only Hermes tool, and an operator-run Firestore probe. The deployed health check and the runtime service account's Firestore write and read after restart passed. The pinned Hermes build exposed and dispatched one project tool. See [verification status](STATUS.md).
+- Verified the USC Edu sign-in path using a fresh, dedicated browser login and a private import into the restarted Cloud Run Instance. Hermes v0.22.7 ran GPT-5.6 Sol, completed the Facilities tool call, and recorded session usage.
 
 **Not done yet**
-- USC Edu disabled device-code authentication. Browser OAuth approval, the model turn, token usage, model selection, and auth recovery remain to be verified.
+- The resumed test used a temporary OAuth import. Durable private provisioning and refresh recovery for unattended operation need deployment work.
 - Loan and recovery workflows, CI, and the console are pending.
 
 **Next tasks, in order**
-1. Aditya: authorize Hermes through USC ChatGPT Edu and complete the [deployed provider checks](STATUS.md) before proceeding to the next implementation checkpoint.
-2. Aditya: build role-scoped state, review, and commit behavior per the [backend workflow](Aditya_workflow.md).
+1. Aditya: build role-scoped state, review, and commit behavior per the [backend workflow](Aditya_workflow.md).
+2. Aditya: provision private OAuth state before unattended deployment and verify refresh and restart recovery.
 3. Aditya: finish and test both backend workflows with real Hermes calls and Firestore. Hand off the tested commit, API access and startup instructions, both walkthroughs, and evidence.
 4. Arya: start the console on `arya` after the handoff. Then verify both showcases through the integrated app together.
 
@@ -95,10 +96,11 @@ _Last updated: 2026-12-07 by Aditya and Codex._
 | 2026-12-06 | Assistants commit at every meaningful checkpoint on their working branch, using Conventional Commits. | AGENTS.md → Version-control workflow |
 | 2026-12-06 | Aditya owns backend and Arya owns frontend. Edu OAuth is primary, and Claude is the paid fallback. | Personal workflows, REQUIREMENTS.md Q-01 |
 | 2026-12-06 | Use FastAPI, Jinja2, HTMX, plain CSS, and a small browser script. Build the frontend and backend against API v1 with two fixture exchanges. | API_CONTRACT.md, Arya_workflow.md, REQUIREMENTS.md Q-06 |
+| 2026-12-07 | Pin Hermes v0.22.7 and GPT-5.6 Sol after the deployed USC Edu tool test. Use a dedicated local browser login for operator-assisted recovery. | STATUS.md, deploy/hermes/config.yaml |
 
 ## Open decisions
 
-The source of truth is [AGENTS.md → Open decisions](AGENTS.md#open-decisions) and [REQUIREMENTS.md → Open questions](REQUIREMENTS.md#open-questions-and-source-conflicts). Priority items are course guidance on public source, budget approval for any paid fallback, and the model verified by the deployed check.
+The source of truth is [AGENTS.md → Open decisions](AGENTS.md#open-decisions) and [REQUIREMENTS.md → Open questions](REQUIREMENTS.md#open-questions-and-source-conflicts). Priority items are course guidance on public source, durable OAuth provision, and budget approval for any paid fallback.
 
 ## Session log
 
@@ -116,3 +118,4 @@ Append one line per session, newest last. Say who, what changed, and what is lef
 | 2026-12-06 | Aditya + Codex | Clarified operational scope, separated showcase controls, and documented p95 response-time targets and the exact approval gate. | Implement and measure those behaviors after setup. |
 | 2026-12-06 | Aditya + Codex | Recorded backend-first delivery. Aditya will verify the complete backend and Hermes before Arya starts the console. | Publish planning changes, sync `aditya`, then begin Cloud Run setup. |
 | 2026-12-07 | Aditya + Codex | Synced `aditya`, implemented and deployed the health route, scoped Hermes plugin and Firestore probe. Verified IAM-protected HTTP, the Hermes registry dispatch, and runtime Firestore persistence across restart. | Deployed Edu OAuth tool turn, usage, and authentication recovery. |
+| 2026-12-07 | Aditya + Codex | Verified a fresh capstone-specific USC Edu browser login and private import on Cloud Run. GPT-5.6 Sol ran one project tool and reported usage. | Durable credential provision and refresh recovery for unattended operation. |

@@ -1,5 +1,11 @@
 auth:
   adopt_external_logins: false
+model:
+  provider: openai-codex
+  default: gpt-5.6-sol
+auxiliary:
+  title_generation:
+    enabled: false
 plugins:
   enabled:
     - campus_reuse_desk_checkpoint

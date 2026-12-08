@@ -20,6 +20,7 @@ After project, region, and budget are approved, create an isolated capstone envi
 
 - Verify the actual tool list exposed to the deployed Hermes run, a real tool call and result, model-turn and session token usage, a workable sign-in recovery path, and a correlated log event. Pin the verified build and model after that check.
 - Keep local Hermes state out of Git. Record the cloud resource identifiers, deployment method, and cost assumptions without including credentials.
+- USC Edu has device codes disabled. Use the Codex CLI's interactive browser login with a separate `CODEX_HOME` outside the repository and file-based credential storage. Select USC ChatGPT Edu, then transfer the fresh grant privately to the approved capstone instance and import it into the pinned Hermes auth store. The checkpoint used a temporary private import. Track durable credential storage and refresh recovery before unattended operation.
 
 **Check:** A real deployed Hermes turn completes the project tool round trip. The app can read its own test write after an instance restart. The tool list, non-sensitive usage record, and logging evidence are available before feature implementation proceeds.
 
