@@ -248,12 +248,14 @@ class ScenarioDriver:
             b = plan_b(
                 self.pickup(
                     "library-media-desk",
-                    "media-0925",
+                    "media-0820" if self.alternate == "early-media" else "media-0925",
                     select("projector-01", "av"),
                     select("screen-01", "av"),
                     select("usb-c-adapter-01", "av"),
                 )
             )
+            if self.alternate == "early-media":
+                b = b.model_copy(update={"stops": (b.stops[-1], *b_start)})
             candidate = proposal(a, b, ids=(*all_rules, "ev-priority"))
             call("submit_proposal", proposal=candidate)
             return self.usage()
@@ -331,7 +333,7 @@ class ScenarioDriver:
                     changes=[
                         {
                             "event_id": "event-b",
-                            "stop_index": 2,
+                            "stop_index": 0 if self.alternate == "early-media" else 2,
                             "slot_id": operator["slot_id"],
                             "selections": [
                                 select(
@@ -531,7 +533,9 @@ def test_authenticated_new_loan_showcase(harness):
         _live_evidence("new-loan", timeline)
 
 
-@pytest.mark.parametrize("harness", ["confirm", "decline", "timeout", "late"], indirect=True)
+@pytest.mark.parametrize(
+    "harness", ["confirm", "early-media", "decline", "timeout", "late"], indirect=True
+)
 def test_authenticated_recovery_showcase(harness, request):
     mode = request.node.callspec.params["harness"]
     if os.environ.get("CAPSTONE_TEST_HERMES_ROOT") and mode != "confirm":
@@ -574,7 +578,7 @@ def test_authenticated_recovery_showcase(harness, request):
     harness.tick()
     harness.choose(case_id, "awaiting_operator")
     operator = harness.request("operator", "GET", "/operator-requests")["requests"][0]
-    if mode == "confirm":
+    if mode in {"confirm", "early-media"}:
         assert datetime.fromisoformat(operator["window_start"]) == at("09:30"), operator
     assert harness.request("wrong_operator", "GET", "/operator-requests")["requests"] == []
     assert harness.request("reviewer", "GET", f"/cases/{case_id}/loans")["loans"] == before
@@ -603,10 +607,15 @@ def test_authenticated_recovery_showcase(harness, request):
         row.resource_id == "chairs-unchanged" and row.quantity == 8 and not row.blocked
         for row in after_b.uses
     )
-    if mode == "confirm":
+    if mode in {"confirm", "early-media"}:
         assert sorted(receipt["loan_ids"]) == ["loan-event-a", "loan-event-b"]
         plan = next(row for row in revision_view["plans"] if row["event_id"] == "event-b")
         assert datetime.fromisoformat(plan["ready_at"]) == at("09:58")
+        assert [stop["slot_id"] for stop in plan["stops"]] == [
+            "dock-0840",
+            "annex-0900",
+            "engineering-0930",
+        ]
     else:
         assert receipt["loan_ids"] == ["loan-event-a"]
         assert after_b.revision_id == before_b["committed_revision_id"]

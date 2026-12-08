@@ -696,6 +696,13 @@ class CaseTools:
                 )
                 by_event[plan.event_id] = plan.model_copy(update={"stops": tuple(steps)})
 
+            for event_id in {change.event_id for change in args.changes}:
+                plan = by_event[event_id]
+                if all(stop.slot_id is not None for stop in plan.stops):
+                    # Apply original stop indexes before sorting the revised fixed windows.
+                    ordered = tuple(sorted(plan.stops, key=lambda stop: stop.window.start))
+                    by_event[event_id] = plan.model_copy(update={"stops": ordered})
+
             citations = {citation.evidence_id: citation for citation in base.citations}
             citations.update(
                 (citation.evidence_id, citation)

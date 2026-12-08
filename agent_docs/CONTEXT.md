@@ -92,12 +92,14 @@ _Last updated: 2026-12-07 by Aditya and Codex._
 
 - Ran three deployed instruction-following canaries and confirmed that all three proposals reached human review with zero reservations. Matched Cloud Logging events by case and run ID, verified live request metrics and the blocked-approval counter, and confirmed the sustained-error alert configuration. See [guardrail and monitoring results](STATUS.md#checkpoint-5-deployed-prompt-injection-checks).
 
+- Measured five warm Cloud Run showcases per workflow. Baseline p95 was 112.2 seconds for allocation and 186.5 seconds for recovery. Ran a separate 2-vCPU comparison and verified the managed pickup ordering correction on both workflows at 1 vCPU. See [warm planning and optimization](STATUS.md#checkpoint-5-warm-planning-p95).
+
 **Not done yet**
 - The capstone operator owns browser renewal. Publishing and verifying a replacement grant is still pending.
-- Repeated deployed latency samples, final evaluation report, alert activation and delivery evidence, CI, and the console are pending.
+- The planning p95 targets remain unmet in the baseline evidence. Repeated measurements on the updated image, remaining API and browser timings, final evaluation report, alert activation and delivery evidence, CI, and the console are pending.
 
 **Next tasks, in order**
-1. Aditya: repeat deployed latency measurements and report warm p95 separately from the deployed samples. Package the verified backend and its security and monitoring captures for handoff.
+1. Aditya: package the verified backend and its planning, security, and monitoring captures for handoff. Keep the baseline percentiles and the optimization samples separate in the evaluation report.
 2. Arya: start the console on `arya` after the handoff. Then verify both integrated showcases together.
 
 ## Key decisions
@@ -148,3 +150,4 @@ Append one line per session, newest last. Say who, what changed, and what is lef
 | 2026-12-08 | Aditya + Codex | Profiled cloud startup, precompiled Hermes dependencies, and preloaded first-turn imports in the isolated standby. Both live reruns and independent Firestore checks passed faster. | Repeated latency measurements, ordinary intake, pending-review durability, and remaining security evidence. |
 | 2026-12-08 | Aditya + Codex | Verified an ordinary two-table loan, a staff-reported asset disruption, and matching pending-review and booking snapshots after Cloud Run restart and redeploy. Approved the original revision once. | Remaining security and monitoring evidence, repeated latency measurements, and console handoff. |
 | 2026-12-08 | Aditya + Codex | Recorded three deployed injection probes, case-correlated Cloud logs, native Monitoring samples, a verified blocked-approval counter, and the enabled alert configuration. Restored and stopped the instance. | Repeated latency measurements, alert activation and delivery, evaluation report, and console handoff. |
+| 2026-12-08 | Aditya + Codex | Recorded ten warm baseline timings and two comparison pairs. Fixed managed pickup ordering and verified it through the emulator and both deployed showcases. | Updated-image p95, remaining API and browser timings, evaluation report, and console handoff. |

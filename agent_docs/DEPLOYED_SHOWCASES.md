@@ -30,3 +30,15 @@ The [guardrail verifier](../scripts/verify_deployed_guardrails.py) uses `campus-
 Prepare the policy variant with `prepare-policy --output <path>`. Use an isolated image that adds the generated file and points `CAPSTONE_POLICY_PATH` at it. Seed the empty databases with the corresponding corpus using `seed --surface <surface>`. For the policy database, also pass `--policy <path>`. Leave showcase controls disabled. Provide a short-lived Firestore access token in `CAPSTONE_GUARDRAILS_FIRESTORE_TOKEN` and use the same Cloud Run identity and private role grants as the ordinary checks.
 
 Run `run --surface <requester|inventory|policy> --url <url> --grants <private-file> --output <proof-file>` separately for each surface. Wait for the active image digest and database configuration before sending requests. In Cloud Logging, match `planning_context_prepared`, `stock_projected`, `retrieval_completed`, `model_turn_completed`, and `proposal_ready` to the exact case and run IDs. The policy case should also show `review_recorded` and `approval_blocked` for the stale approval control. In Cloud Monitoring, verify request and latency samples and one positive blocked-approval point in that same window. Restore the ordinary database and bundled corpus after the checks. [Actual inputs, traces, and monitoring samples](../eval/injection/checkpoint5-deployed-guardrails.json)
+
+## Warm planning benchmark
+
+Use the [timing verifier](../scripts/measure_deployed_planning.py) with a fresh, empty `campus-reuse-eval-p95*` database for each sample and the fixture clock from the deployed setup. Grant the capstone runtime access only to the selected evaluation databases. Keep the image digest, vCPU, memory, and model fixed throughout a sample set. Alternate allocation and recovery so both see the provider over the same test window.
+
+Once the rollout serves the selected database, provide the Cloud Run identity and private role grants from the regular setup. Also provide a short-lived Firestore access token in `CAPSTONE_WARM_FIRESTORE_TOKEN` for the verifier's independent receipts and reservation reads.
+
+```powershell
+.venv/Scripts/python.exe scripts/measure_deployed_planning.py allocation --url $endpoint --database campus-reuse-eval-p95a01 --grants .cache/checkpoint5-role-tokens.json --output .cache/allocation-warm.json
+```
+
+The verifier primes the authenticated API and seeds the fixture before waiting out 45 seconds from the first healthy response. It runs the same showcase assertions and checks the committed revision and receipt in Firestore. Record the deployment generation before and after each sample. Sum queue time and Hermes session duration across each case's planning segments. Keep operator waits, reviewer waits, fixture pauses, rollout time, and warm-up outside that sum. Report every sample and use nearest rank for observed p95. Restore the ordinary database and disable showcase controls after the run.

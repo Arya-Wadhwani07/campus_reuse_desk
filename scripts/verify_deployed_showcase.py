@@ -106,9 +106,10 @@ def allocation(api, *, seeded=False):
     return case, receipt, "ev-fac-cart", "validation_conflict", loans
 
 
-def recovery(api):
+def recovery(api, *, seeded=False):
     version = "recovery-v1"
-    api.fixture(version)
+    if not seeded:
+        api.fixture(version)
     print("Recovery fixture seeded.", flush=True)
     case_id = intake(api, "staff", "/disruptions", "coordinated_recovery.json")
     case = "/cases/" + case_id
@@ -155,6 +156,32 @@ def recovery(api):
     return case, receipt, "ev-eng-early", "approval_blocked", loans
 
 
+def verify(api, workflow, *, seeded=False):
+    walkthrough = allocation if workflow == "allocation" else recovery
+    case, receipt, rule, conflict, loans = walkthrough(api, seeded=seeded)
+    assert api.wait_for(case, "committed")
+    events = api.call("reviewer", "GET", case + "/events")["events"]
+    assert sum(event["kind"] == "loan_committed" for event in events) == 1
+    assert any(event["kind"] == conflict for event in events)
+    assert any(
+        event["kind"] == "retrieval_completed"
+        and event["data"]["missing_rule"]
+        and rule in event["data"]["evidence_ids"]
+        for event in events
+    )
+    assert any(
+        event["kind"] == "model_turn_completed" and event["data"]["input_tokens"]
+        for event in events
+    )
+    return {
+        "workflow": workflow,
+        "case": case,
+        "receipt": receipt,
+        "loans": loans,
+        "events": events,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("workflow", choices=("allocation", "recovery"))
@@ -173,33 +200,9 @@ def main():
     ) as client:
         api = Api(client, grants)
         assert client.get("/health").json() == {"status": "ok"}
-        if args.workflow == "allocation":
-            case, receipt, rule, conflict, loans = allocation(api, seeded=args.seeded)
-        else:
-            case, receipt, rule, conflict, loans = recovery(api)
-        assert api.wait_for(case, "committed")
-        events = api.call("reviewer", "GET", case + "/events")["events"]
-    assert sum(event["kind"] == "loan_committed" for event in events) == 1
-    assert any(event["kind"] == conflict for event in events)
-    assert any(
-        event["kind"] == "retrieval_completed"
-        and event["data"]["missing_rule"]
-        and rule in event["data"]["evidence_ids"]
-        for event in events
-    )
-    assert any(
-        event["kind"] == "model_turn_completed" and event["data"]["input_tokens"]
-        for event in events
-    )
-    evidence = {
-        "workflow": args.workflow,
-        "case": case,
-        "receipt": receipt,
-        "loans": loans,
-        "events": events,
-    }
+        evidence = verify(api, args.workflow, seeded=args.seeded)
     args.output.write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
-    print(f"{args.workflow} passed. Receipt: {receipt['commit_id']}", flush=True)
+    print(f"{args.workflow} passed. Receipt: {evidence['receipt']['commit_id']}", flush=True)
 
 
 if __name__ == "__main__":

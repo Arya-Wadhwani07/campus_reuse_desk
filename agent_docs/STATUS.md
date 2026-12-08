@@ -172,3 +172,22 @@ Cloud Logging matched planning, retrieval, validated proposal, and Hermes usage 
 The deployed dashboard showed request volume and latency, including the 409, and the log-based counter recorded one blocked approval. Both error series had no positive samples during this run. The enabled alert policy covers sustained HTTP 5xx or Hermes run failures for five minutes. Its configuration was verified through Cloud Monitoring. There are no notification channels configured, and alert activation and delivery remain untested. [Monitoring configuration](../deploy/monitoring/) · [Recorded evidence](../eval/injection/checkpoint5-deployed-guardrails.json)
 
 The instance was restored to the ordinary Firestore database and bundled policy, then stopped. All 63 local tests, Ruff lint and format, and strict mypy passed. Bandit reported seven existing low-severity assertions and zero medium or high findings.
+
+## Checkpoint 5 warm planning p95
+
+On December 8, 2026 PT, five allocation and five recovery showcases ran in alternating order on the private Cloud Run Instance. Each sample used a fresh Firestore database, the same backend image, 1 vCPU, 1 GiB, and GPT-5.6 Sol under USC Edu OAuth. The verifier seeded the fixture through the authenticated API and waited at least 45 seconds after health was available. Cloud Run kept the same generation throughout each measured run. The warm-up allowed the Hermes standby to prepare. Standby readiness had no separate timing signal.
+
+| Workflow | Successful runs | Median | Observed p95 | Target | p95 total model-request time |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| New loan allocation | 5/5 | 63.3 s | 112.2 s | ≤30 s | 73.0 s |
+| Coordinated recovery | 5/5 | 147.5 s | 186.5 s | ≤45 s | 153.2 s |
+
+Planning time sums queue time and Hermes session time across the initial plan and every replan. The evidence records fixture pauses and scripted human waits separately. It also records model calls, token usage, conflicts, operator decisions, and matched Firestore receipts and reservations. With five samples per workflow, nearest-rank p95 is the slowest observed run. Both p95s exceeded their targets. Recorded model requests alone also exceeded the targets at p95, while median total queue time was 1.0 second for allocation and 1.4 seconds for recovery. [Samples and timing breakdown](../eval/results/checkpoint5-warm-planning-p95.json)
+
+### Planning optimization trials
+
+One comparison pair on the baseline image with 2 vCPUs and the same 1 GiB of memory passed both showcases. Allocation took 27.9 seconds and recovery took 76.0 seconds. Time outside recorded model requests fell to 6.9 and 10.7 seconds, compared with the 1-vCPU medians of 25.2 and 26.1 seconds. Model requests were also faster in the comparison. One pair is preliminary evidence, and the ordinary instance was returned to 1 vCPU. [Cloud Run CPU configuration](https://docs.cloud.google.com/run/docs/configuring/instances/cpu)
+
+The slowest baseline recovery showed why some model calls could be avoided. One plan originally collected AV from Media at 8:20 a.m. before later pickups. Replacing that stop with the confirmed 9:30 a.m. Engineering window left it first in the list, producing `ROUTE_UNAVAILABLE` and a repair loop. The pickup revision tool now applies the requested edits by original stop index and orders the affected fixed windows chronologically before sending the proposal through the same validator. The emulator reproduced the failure before the change and passed afterwards, including the unchanged booking, operator confirmation, exact revision approval, and two-loan commit checks.
+
+The updated 1-vCPU image passed the full allocation and recovery showcases in 86.0 and 121.4 seconds. In recovery, the final pickup revision passed on its first submission after operator confirmation. Hermes still corrected an earlier draft that omitted the retained booking. These are individual deployment checks. The five-run p95 above comes from the baseline image. All 64 local tests passed, along with Ruff, strict mypy, and the medium- and high-severity Bandit gate. [Comparison runs and regression evidence](../eval/results/checkpoint5-warm-planning-p95.json)
