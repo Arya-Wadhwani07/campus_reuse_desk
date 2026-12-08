@@ -1,0 +1,39 @@
+{
+  "verification_date_pt": "2026-12-07",
+  "instance": "campus-reuse-desk",
+  "project": "project-1-511601",
+  "region": "us-west1",
+  "image_digest": "sha256:d6d315c9b9abf928230e06cb58873aff99bc7f64b3d4263ca67d94425b36c53b",
+  "secret_version": 1,
+  "auth_mode": "read-only native Hermes credentials restored at boot",
+  "provider": "USC ChatGPT Edu",
+  "model": "gpt-5.6-sol",
+  "stopped_between_probes_utc": "2026-12-08T07:17:53.835232Z",
+  "runs": [
+    {
+      "boot_restore_utc": "2026-12-08T07:16:21.344229Z",
+      "session_id": "20261208_071714_e3ac54",
+      "api_calls": 2,
+      "input_tokens": 2676,
+      "output_tokens": 37
+    },
+    {
+      "boot_restore_utc": "2026-12-08T07:18:41.488271Z",
+      "session_id": "20261208_071921_cc1955",
+      "api_calls": 2,
+      "input_tokens": 244,
+      "output_tokens": 37
+    }
+  ],
+  "verified_in_both_runs": {
+    "tool": "get_department_pickup_channel",
+    "tool_calls": 1,
+    "pickup_site": "Athletics Annex",
+    "channel": "inventory_api",
+    "private_auth_file": true
+  },
+  "health_after_restart": {
+    "unauthenticated_http": 403,
+    "authenticated_http": 200
+  }
+}

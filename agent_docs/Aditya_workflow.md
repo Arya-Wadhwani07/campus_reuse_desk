@@ -60,6 +60,8 @@ See the [local API and Hermes walkthrough](LOCAL_BACKEND.md) and [checkpoint 4 v
 
 ## 6. Verify the full backend and hand it off
 
+Start with the [USC Edu credential and restart check](EDU_OAUTH.md). Verify the dedicated secret at boot and run the scoped Hermes tool before and after a full instance stop and start.
+
 Before handoff, use the deployed authenticated API to run a new, independently entered loan request and a disruption affecting an existing loan, plus both showcase cases. Verify real Hermes tool calls and follow-up retrieval, itinerary revision, operator confirmation, the pending-review gate, stale and repeated approvals, durable receipts, and restart recovery. Complete the backend security tests, including the three real injection runs against the operating evaluation environment. Record the observed API and planning latency, security traces, and any remaining limitations.
 
 Share the tested commit, startup instructions, deployed API access procedure, API contract and sample exchanges, role-based test account instructions, fixture reset procedure, and verification results. Share credentials through the authorized private channel. Arya begins console implementation after receiving this handoff.

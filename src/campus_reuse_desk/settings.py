@@ -35,6 +35,7 @@ class RuntimeSettings(FirestoreSettings):
     hermes_root: Path = Path("/opt/hermes")
     hermes_runner: Path = Path("/opt/capstone/hermes-runner/run_planning.py")
     hermes_model: Id = "gpt-5.6-sol"
+    hermes_read_only_auth: bool = False
     hermes_timeout: int = Field(default=110, ge=20, le=240)
     poll_seconds: float = Field(default=1.0, ge=0.2, le=10.0)
     demo_start: AwareDatetime | None = None

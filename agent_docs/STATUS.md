@@ -102,3 +102,11 @@ Both authenticated showcases passed in each configuration on December 7, 2026 wi
 Measured machine time includes each planning session and its queue time. It excludes human waits and the fixture pauses. Time outside recorded model requests fell by 2.0 seconds for allocation and 2.1 seconds for recovery versus the on-demand control. Recovery also used 8 model calls with the standby and 10 on demand, so part of the total difference came from variation in model decisions. Each cell is a single successful local sample. Deployed warm p95 and memory use with the extra process remain to be measured in Checkpoint 5.
 
 The 55-test suite, Ruff lint and format, strict mypy, and Bandit passed. [Startup timing evidence](../eval/results/planning-startup-trial.json)
+
+## Checkpoint 5 USC Edu restart check
+
+On December 7, 2026 PT, the capstone Cloud Run Instance restored the dedicated USC Edu grant on two boots from Secret Manager version 1. The capstone runtime account has Secret Accessor on that secret. The boot script imports into the native Hermes auth store with private permissions.
+
+Before and after a full stop and start, the pinned live GPT-5.6 Sol runner called `get_department_pickup_channel` exactly once and returned the Facilities site and channel with nonzero model usage. The first immediate start returned the previous stopped status. A retry succeeded and generated a separate restore log and model session. After restart, anonymous health returned 403 and authenticated health returned 200. The existing health-check image logged a separate 403 from its optional title request in each session. [Run evidence](../eval/results/checkpoint5-edu-restart.json)
+
+The existing browser grant was usable for both runs. Renewal is operator-managed. Live verification of a replacement grant remains pending. The deployed image is the existing health-check image. Full API, workflow persistence, deployed latency and security checks remain open. All 55 local regression tests passed. [Credential runbook](EDU_OAUTH.md)

@@ -175,6 +175,7 @@ def configured_app() -> FastAPI:
         settings.hermes_runner.resolve(),
         settings.hermes_model,
         settings.hermes_timeout,
+        read_only_auth=settings.hermes_read_only_auth,
     )
     worker = Worker(workflow, DepartmentAdapters(workflow, campus.directory), index, driver)
 

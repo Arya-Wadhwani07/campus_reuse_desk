@@ -82,12 +82,14 @@ _Last updated: 2026-12-07 by Aditya and Codex._
 
 - Prewarmed a single-use Hermes process. Both authenticated live showcases passed locally with 32.3 seconds for allocation and 74.8 seconds for recovery. See [the startup timing trial](STATUS.md#hermes-startup-timing-trial) for the on-demand comparison and pending deployed measurements.
 
+- Completed the first Checkpoint 5 step. Cloud Run restores USC Edu OAuth at boot from a dedicated Secret Manager version. The real Hermes Facilities tool passed before and after a full stop and start. See [deployment and renewal instructions](EDU_OAUTH.md).
+
 **Not done yet**
-- The resumed test used a temporary OAuth import. Durable private provisioning and refresh recovery for unattended operation need deployment work.
+- The capstone operator owns browser renewal. Publishing and verifying a replacement grant is still pending.
 - The full deployed backend, three real injection traces, CI, and the console are pending.
 
 **Next tasks, in order**
-1. Aditya: provision private OAuth state and the isolated deployment fixtures, then verify credentials and restart recovery.
+1. Aditya: deploy the full backend with the verified OAuth mount and seed the isolated deployment fixtures.
 2. Aditya: verify both deployed workflows, ordinary requests, and backend security evidence before handoff. Measure and improve planning latency.
 3. Arya: start the console on `arya` after the handoff. Then verify both integrated showcases together.
 
@@ -134,3 +136,4 @@ Append one line per session, newest last. Say who, what changed, and what is lef
 | 2026-12-07 | Aditya + Codex | Streamlined scoped stock reads, candidate submission, and review handoff. Measured local planning sessions against the Checkpoint 4 traces. | Deployed repeated warm latency, durable OAuth, and deployed verification. |
 | 2026-12-07 | Aditya + Codex | Audited the existing backend, pinned retrieved citations to exact policy versions, and reduced planning-queue queries. | Configured cloud evaluation data, durable OAuth and deployed verification. |
 | 2026-12-07 | Aditya + Codex | Compared single-use Hermes standby and on-demand startup through both real local showcases. Kept prewarming after the workflow and lifecycle checks passed. | Checkpoint 5 deployment, memory and warm p95 measurements, and durable OAuth. |
+| 2026-12-07 | Aditya + Codex | Provisioned the dedicated Edu secret and verified two Cloud Run boots with live Hermes tool calls and a complete stop between them. | Deploy the full API, verify workflows and persistent records, and test operator renewal when a fresh grant is provisioned. |
