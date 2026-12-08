@@ -2,7 +2,7 @@
 
 Campus Reuse Desk is an equipment-loan application under development for CSCI 599 Assignment 4. It is designed for day-to-day use by requesters, equipment operators, and staff reviewers. Hermes assembles multi-department equipment bundles and pickup itineraries. An assigned reviewer must approve an exact proposal revision before the application changes any loans in Firestore. The recorded showcases will use synthetic campus data to demonstrate the same application workflows.
 
-> The deployed backend checkpoint includes a health route, a scoped Hermes tool, and a Firestore probe. The role-scoped workflow, campus policies, four department adapters, itinerary checks, and authenticated API have passed local Firestore emulator tests. See the [verification status](agent_docs/STATUS.md).
+> The full authenticated backend and both synthetic showcases have passed on Cloud Run with Hermes, USC Edu OAuth, and separate Cloud Firestore evaluation databases. See the [deployed verification status](agent_docs/STATUS.md#checkpoint-5-deployed-showcases).
 
 ## Documentation
 
@@ -16,6 +16,7 @@ Campus Reuse Desk is an equipment-loan application under development for CSCI 59
 | [agent_docs/WORKFLOW_STATE.md](agent_docs/WORKFLOW_STATE.md) | Firestore schema and application authority for approvals and commits |
 | [agent_docs/CAMPUS_DATA.md](agent_docs/CAMPUS_DATA.md) | Versioned campus data, policy retrieval, department channels, and route rules |
 | [Local backend walkthrough](agent_docs/LOCAL_BACKEND.md) | Credentials, API startup, and the two authenticated showcase checks |
+| [Deployed showcases](agent_docs/DEPLOYED_SHOWCASES.md) | Cloud Run authentication, isolated fixtures, and deployed API replay |
 | [agent_docs/TEAMMATE_BRIEF.md](agent_docs/TEAMMATE_BRIEF.md) | Two-page project summary |
 | [Aditya's workflow](agent_docs/Aditya_workflow.md) | Backend, Hermes, Firestore, Cloud Run, and verification checkpoints |
 | [Arya's workflow](agent_docs/Arya_workflow.md) | Interactive operations console, contract fixtures, and browser verification checkpoints |

@@ -27,7 +27,7 @@ Keep the grant file outside the repository. The CLI reads it directly from disk,
 
 ## Restore the startup command on a replacement
 
-The current instance uses the existing health-check image with the checked-in startup script supplied as its command. Preserve the mount and command when deploying the full backend. If a replacement needs these settings, run this from the repo root in PowerShell and set `$version` to the selected Secret Manager version. The flags file contains only the startup script.
+The instance uses the checked-in startup script as its command. Preserve the mount and command when updating the backend image. If a replacement needs these settings, run this from the repo root in PowerShell and set `$version` to the selected Secret Manager version. The flags file contains only the startup script.
 
 ```powershell
 $version = '1'

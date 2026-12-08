@@ -170,7 +170,7 @@ def configured_app() -> FastAPI:
     demo = Demo(workflow, campus, assignment) if settings.demo_start is not None else None
     service = ApiService(workflow, campus, assignment, corpus.evidence(), demo)
     driver = HermesDriver(
-        settings.hermes_python.resolve(),
+        settings.hermes_python.absolute(),  # Preserve the virtualenv's Python symlink.
         settings.hermes_root.resolve(),
         settings.hermes_runner.resolve(),
         settings.hermes_model,

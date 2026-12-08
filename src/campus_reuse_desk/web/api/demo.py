@@ -26,6 +26,8 @@ from campus_reuse_desk.workflow.models import (
 from campus_reuse_desk.workflow.service import Workflow
 from campus_reuse_desk.workflow.validation import conflict
 
+EVALUATION_DATABASE_PREFIX = "campus-reuse-eval-"
+
 
 class DemoFixture(Record):
     """One active dataset for an isolated evaluation database."""
@@ -34,18 +36,22 @@ class DemoFixture(Record):
 
 
 class Demo:
-    """Allow synthetic control writes only in a named loopback demo database."""
+    """Allow synthetic control writes only in an isolated evaluation database."""
 
     def __init__(self, workflow: Workflow, campus: Campus, assignment: Assignment) -> None:
         client = workflow.store.client
         endpoint = urlsplit("//" + (client._emulator_host or ""))
-        if (
-            endpoint.hostname not in {"localhost", "127.0.0.1", "::1"}
-            or endpoint.port is None
-            or not client.project.startswith("demo-")
-            or client._database == "(default)"
-        ):
-            raise ValueError("Demo actions require a named demo database on the loopback emulator.")
+        local_demo = (
+            endpoint.hostname in {"localhost", "127.0.0.1", "::1"}
+            and endpoint.port is not None
+            and client.project.startswith("demo-")
+            and client._database != "(default)"
+        )
+        cloud_evaluation = not client._emulator_host and client._database.startswith(
+            EVALUATION_DATABASE_PREFIX
+        )
+        if not (local_demo or cloud_evaluation):
+            raise ValueError("Demo actions require a named, isolated evaluation database.")
         self.workflow = workflow
         self.campus = campus
         self.assignment = assignment

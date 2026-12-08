@@ -1,0 +1,18 @@
+# Run the deployed showcases
+
+The capstone Cloud Run Instance in `project-1-511601`, `us-west1` runs the backend image by digest. It uses the [verified Edu OAuth startup and mount](EDU_OAUTH.md), its dedicated runtime service account, and Cloud Run IAM at ingress. The two named Firestore databases are `campus-reuse-eval-allocation` and `campus-reuse-eval-recovery`. The runtime account has conditional IAM access for each exact database name. Fixture writes require an explicitly enabled scenario clock, a named evaluation database, and the assigned staff role.
+
+## Set up a run
+
+1. Set `CAPSTONE_API_ENABLED=true`, `CAPSTONE_DEMO_START=2026-12-09T07:20:00-08:00`, and `CAPSTONE_FIRESTORE_DATABASE` to the selected fresh evaluation database. Configure the project and role grants as described in [Local backend](LOCAL_BACKEND.md#run-the-http-process). Use `campus-reviewer`, `campus-staff`, and `operator-engineering` scoped to `engineering-av` for the walkthrough. Issue separate requester, other requester, and other operator grants. Supply only the SHA-256 digests to Cloud Run.
+2. Wait for the deployed container to serve `GET /api/v1/session` with a Cloud Run identity and expect `401 SESSION_REQUIRED` before sending an application grant. A successful health response alone can come from an earlier image during rollout. Keep the existing OAuth mount and boot command when updating the image.
+3. From the repo root, pass the verifier a private JSON file of short-lived application grant values under `requester`, `other`, `staff`, `reviewer`, `operator`, and `wrong_operator`. Use an operator-authorized terminal and keep this file out of Git and build output. The verifier sends the Cloud Run identity in `X-Serverless-Authorization` and the application role grant in `Authorization`. [Cloud Run authentication headers](https://docs.cloud.google.com/run/docs/authenticating/service-to-service#acquire_and_configure_the_id_token)
+
+   ```powershell
+   $env:CAPSTONE_RUN_ID_TOKEN = (gcloud auth print-identity-token).Trim()
+   $endpoint = 'https://campus-reuse-desk-99344028053.us-west1.run.app'
+   .venv/Scripts/python.exe scripts/verify_deployed_showcase.py allocation --url $endpoint --grants .cache/checkpoint5-role-tokens.json --output .cache/allocation-proof.json
+   Remove-Item Env:CAPSTONE_RUN_ID_TOKEN
+   ```
+
+4. After allocation completes, switch the same instance to the separate recovery database. Wait for the update to finish, obtain a fresh Cloud Run identity token, and run the same command with `recovery` as the workflow. The verifier seeds each selected fixture through the staff route and exercises retrieval, a conflict, human decisions, and the persisted commit receipt. Keep completed databases for evidence. Use an empty evaluation database for a new replay.
