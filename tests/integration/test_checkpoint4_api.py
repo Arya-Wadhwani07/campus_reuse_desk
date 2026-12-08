@@ -255,7 +255,40 @@ class ScenarioDriver:
                 )
             )
             if self.alternate == "early-media":
-                b = b.model_copy(update={"stops": (b.stops[-1], *b_start)})
+                media = b.stops[-1]
+                media = media.model_copy(
+                    update={
+                        "selections": (*media.selections, select("chairs-unchanged", "chairs", 8))
+                    }
+                )
+                b = b.model_copy(update={"stops": (media, *b_start)})
+                call(
+                    "submit_managed_route",
+                    routes=[
+                        {
+                            "event_id": plan.event_id,
+                            "stops": [
+                                {
+                                    "slot_id": stop.slot_id,
+                                    "selections": [
+                                        item.model_dump(mode="json") for item in stop.selections
+                                    ],
+                                }
+                                for stop in plan.stops
+                            ],
+                        }
+                        for plan in (a, b)
+                    ],
+                    evidence_ids=(*all_rules, "ev-priority"),
+                )
+                return self.usage()
+            if self.alternate == "retain-full":
+                redundant = Stop(
+                    site="library-media-desk",
+                    window=window("08:20", "08:25"),
+                    selections=(select("chairs-unchanged", "chairs", 8),),
+                )
+                b = b.model_copy(update={"stops": (redundant, *b.stops), "retain_collected": ()})
             candidate = proposal(a, b, ids=(*all_rules, "ev-priority"))
             call("submit_proposal", proposal=candidate)
             return self.usage()
@@ -534,7 +567,9 @@ def test_authenticated_new_loan_showcase(harness):
 
 
 @pytest.mark.parametrize(
-    "harness", ["confirm", "early-media", "decline", "timeout", "late"], indirect=True
+    "harness",
+    ["confirm", "early-media", "retain-full", "decline", "timeout", "late"],
+    indirect=True,
 )
 def test_authenticated_recovery_showcase(harness, request):
     mode = request.node.callspec.params["harness"]
@@ -578,7 +613,7 @@ def test_authenticated_recovery_showcase(harness, request):
     harness.tick()
     harness.choose(case_id, "awaiting_operator")
     operator = harness.request("operator", "GET", "/operator-requests")["requests"][0]
-    if mode in {"confirm", "early-media"}:
+    if mode in {"confirm", "early-media", "retain-full"}:
         assert datetime.fromisoformat(operator["window_start"]) == at("09:30"), operator
     assert harness.request("wrong_operator", "GET", "/operator-requests")["requests"] == []
     assert harness.request("reviewer", "GET", f"/cases/{case_id}/loans")["loans"] == before
@@ -607,7 +642,7 @@ def test_authenticated_recovery_showcase(harness, request):
         row.resource_id == "chairs-unchanged" and row.quantity == 8 and not row.blocked
         for row in after_b.uses
     )
-    if mode in {"confirm", "early-media"}:
+    if mode in {"confirm", "early-media", "retain-full"}:
         assert sorted(receipt["loan_ids"]) == ["loan-event-a", "loan-event-b"]
         plan = next(row for row in revision_view["plans"] if row["event_id"] == "event-b")
         assert datetime.fromisoformat(plan["ready_at"]) == at("09:58")

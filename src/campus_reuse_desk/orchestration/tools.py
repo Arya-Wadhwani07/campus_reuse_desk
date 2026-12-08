@@ -35,10 +35,12 @@ from campus_reuse_desk.workflow.models import (
     PlanningRun,
     Policy,
     Proposal,
+    Reservation,
     Resource,
     Revision,
     Stop,
     Target,
+    Use,
     Window,
     WorkflowError,
 )
@@ -121,7 +123,7 @@ class CaseTools:
             ).model_dump(mode="json"),
             "search_policy": self._search,
             "read_department_stock": self._stock,
-            "save_draft": self._draft,
+            "save_draft": lambda args: self._draft(self._prepare_proposal(args)),
             "validate_itinerary": self._validate,
             "validate_saved_draft": self._validate_saved,
             "request_operator": self._operator,
@@ -372,6 +374,18 @@ class CaseTools:
                 "draft_released": case.demo_checkpoint == "released"
                 and not case.current_revision_id,
                 "targets": [row.model_dump(mode="json") for row in case.targets],
+                "collected_uses": {
+                    event_id: [
+                        {
+                            "resource_id": use.resource_id,
+                            "need_id": use.need_id,
+                            "quantity": use.quantity,
+                        }
+                        for use in uses
+                    ]
+                    for event_id, uses in self._collected_uses(tx, case).items()
+                    if uses
+                },
                 "directory": self.adapters.directory.model_dump(mode="json"),
                 "travel": [row.model_dump(mode="json") for row in policy.travel],
                 "required_evidence": policy.required_evidence,
@@ -451,17 +465,74 @@ class CaseTools:
                 row.model_dump(mode="json") for row in pool.map(self._availability, args.lookups)
             ]
 
-    def _draft(self, args: ProposalInput) -> dict[str, object]:
-        draft = self.workflow.draft(self.run, args.to_proposal())
+    def _collected_uses(self, tx: Transaction, case: Case) -> dict[str, tuple[Use, ...]]:
+        originals = self.workflow.store.read_many(
+            (
+                f"reservations/{target.reservation_id}"
+                for target in case.targets
+                if target.reservation_id
+            ),
+            Reservation,
+            tx,
+        )
+        now = self.workflow.clock()
+        return {
+            original.event.event_id: tuple(
+                use for use in original.uses if not use.blocked and use.pickup.end <= now
+            )
+            for original in originals.values()
+        }
+
+    def _prepare_proposal(self, args: ProposalInput) -> Proposal:
+        proposal = args.to_proposal()
+        if not any(plan.reservation_id for plan in proposal.plans):
+            return proposal
+        collected = self.workflow.read_for_run(self.run, self._collected_uses)
+        return proposal.model_copy(
+            update={
+                "plans": tuple(
+                    self._retain_collected(plan, collected.get(plan.event_id, ()))
+                    for plan in proposal.plans
+                )
+            }
+        )
+
+    @staticmethod
+    def _retain_collected(plan: Plan, uses: tuple[Use, ...]) -> Plan:
+        if not uses:
+            return plan
+        collected = {(use.site, use.resource_id, use.need_id, use.quantity) for use in uses}
+        stops = []
+        for stop in plan.stops:
+            selections = tuple(
+                item
+                for item in stop.selections
+                if item.confirmation_id is not None
+                or (stop.site, item.resource_id, item.need_id, item.quantity) not in collected
+            )
+            if selections:
+                stops.append(stop.model_copy(update={"selections": selections}))
+        return plan.model_copy(
+            update={
+                "retain_collected": tuple(
+                    dict.fromkeys((*plan.retain_collected, *(use.resource_id for use in uses)))
+                ),
+                "stops": tuple(stops) or plan.stops,
+            }
+        )
+
+    def _draft(self, proposal: Proposal) -> dict[str, object]:
+        draft = self.workflow.draft(self.run, proposal)
         case = self.workflow.store.require(f"cases/{self.run.case_id}", Case)
         self.closed = case.demo_checkpoint == "paused"
         return {"revision_id": draft.revision_id, "paused": self.closed}
 
     def _validate(self, args: ProposalInput) -> dict[str, Any]:
-        draft = self._draft(args)
+        proposal = self._prepare_proposal(args)
+        draft = self._draft(proposal)
         if self.closed:
             return draft
-        return self.workflow.preview(self.run, args.to_proposal()).model_dump(mode="json")
+        return self.workflow.preview(self.run, proposal).model_dump(mode="json")
 
     def _validate_saved(self, _args: CaseInput) -> dict[str, Any]:
         def read(tx: Transaction, case: Case) -> Draft:
@@ -582,10 +653,11 @@ class CaseTools:
         return result.model_dump(mode="json")
 
     def _submit(self, args: ProposalInput) -> dict[str, object]:
-        draft = self._draft(args)
+        proposal = self._prepare_proposal(args)
+        draft = self._draft(proposal)
         if self.closed:
             return draft
-        revision = self.workflow.propose(self.run, args.to_proposal(), retrieved_only=True)
+        revision = self.workflow.propose(self.run, proposal, retrieved_only=True)
         self.closed = True
         return {"state": "awaiting_review", "revision_id": revision.revision_id}
 
@@ -623,6 +695,7 @@ class CaseTools:
                     raise WorkflowError(
                         422, "INVALID_EVENT", "Select one event assigned to this case."
                     )
+                reservation_id = targets[event_id].reservation_id
                 stops = []
                 for choice in route.stops:
                     slot = slots.get(f"resources/{choice.slot_id}")
@@ -639,7 +712,7 @@ class CaseTools:
                 plans.append(
                     Plan(
                         event_id=event_id,
-                        reservation_id=targets[event_id].reservation_id,
+                        reservation_id=reservation_id,
                         stops=tuple(stops),
                         retain_collected=route.retain_collected,
                     )

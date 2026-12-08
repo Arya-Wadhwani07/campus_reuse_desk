@@ -24,8 +24,9 @@ starts a decision. Assess it and search for missing rules before submitting.
 If a new case has no initial_evidence, search general eligibility or priority.
 Use initial stock when provided. Batch lookups for any missing sites, using each
 event's pickup horizon and the directory's channels. Use existing compatible stock first.
-Reserve scarce stock for events that require it. Keep previously collected,
-unaffected items in retain_collected. Cart and other support transport have no
+Reserve scarce stock for events that require it. The app carries forward collected
+pickups in collected_uses. Plan the remaining quantities for each event.
+Cart and other support transport have no
 need_id. Keep all components of each AV bundle under the same presentation need_id.
 Use exact slot windows. Order pickups by prerequisites and travel. Try the
 earliest feasible loading slot for an initial allocation.

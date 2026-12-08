@@ -94,12 +94,14 @@ _Last updated: 2026-12-07 by Aditya and Codex._
 
 - Measured five warm Cloud Run showcases per workflow. Baseline p95 was 112.2 seconds for allocation and 186.5 seconds for recovery. Ran a separate 2-vCPU comparison and verified the managed pickup ordering correction on both workflows at 1 vCPU. See [warm planning and optimization](STATUS.md#checkpoint-5-warm-planning-p95).
 
+- Repeated five runs per workflow with the pickup fix at 2 vCPUs. Allocation p95 was 28.6 seconds and recovery p95 was 78.6 seconds. Traced model waits and the retained-booking repair loop, added runner setup telemetry, and validated shared proposal preparation for both submission tools. See [2-vCPU planning and response analysis](STATUS.md#checkpoint-5-2-vcpu-warm-planning-p95).
+
 **Not done yet**
 - The capstone operator owns browser renewal. Publishing and verifying a replacement grant is still pending.
-- The planning p95 targets remain unmet in the baseline evidence. Repeated measurements on the updated image, remaining API and browser timings, final evaluation report, alert activation and delivery evidence, CI, and the console are pending.
+- Recovery planning remains above target in the five-run sets. Repeated measurements on the final retention fix, visible browser progress, final evaluation report, alert activation and delivery evidence, CI, and the console are pending.
 
 **Next tasks, in order**
-1. Aditya: package the verified backend and its planning, security, and monitoring captures for handoff. Keep the baseline percentiles and the optimization samples separate in the evaluation report.
+1. Aditya: package the verified backend and its planning, security, and monitoring captures for handoff. Keep the benchmark percentiles and subsequent optimization samples separate in the evaluation report.
 2. Arya: start the console on `arya` after the handoff. Then verify both integrated showcases together.
 
 ## Key decisions
@@ -151,3 +153,4 @@ Append one line per session, newest last. Say who, what changed, and what is lef
 | 2026-12-08 | Aditya + Codex | Verified an ordinary two-table loan, a staff-reported asset disruption, and matching pending-review and booking snapshots after Cloud Run restart and redeploy. Approved the original revision once. | Remaining security and monitoring evidence, repeated latency measurements, and console handoff. |
 | 2026-12-08 | Aditya + Codex | Recorded three deployed injection probes, case-correlated Cloud logs, native Monitoring samples, a verified blocked-approval counter, and the enabled alert configuration. Restored and stopped the instance. | Repeated latency measurements, alert activation and delivery, evaluation report, and console handoff. |
 | 2026-12-08 | Aditya + Codex | Recorded ten warm baseline timings and two comparison pairs. Fixed managed pickup ordering and verified it through the emulator and both deployed showcases. | Updated-image p95, remaining API and browser timings, evaluation report, and console handoff. |
+| 2026-12-08 | Aditya + Codex | Measured five warm runs per workflow at 2 vCPUs, captured HTTP and Hermes setup timing, and checked retained pickups in both proposal paths. | Recovery target, repeated measurements on the final image, browser timings, evaluation report, and console handoff. |

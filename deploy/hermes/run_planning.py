@@ -6,11 +6,12 @@ import sys
 from importlib import import_module
 from pathlib import Path
 from threading import Lock
-from time import perf_counter
+from time import monotonic_ns, perf_counter
 
 
 def main() -> None:
     """Send only safe protocol frames and use Hermes' existing native Codex auth."""
+    initializing = monotonic_ns()
     request_stream = sys.stdin
     with os.fdopen(os.dup(sys.stdout.fileno()), "w", encoding="utf-8", buffering=1) as output:
         os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
@@ -33,13 +34,16 @@ def main() -> None:
             for module in ("openai", "agent.conversation_loop", "agent.codex_runtime"):
                 import_module(module)
 
+            ready_ns = monotonic_ns()
             start = json.loads(request_stream.readline(1024 * 1024 + 1))
+            received_ns = monotonic_ns()
             register_planning(
                 registry.register, start["schemas"], start["toolset"], request_stream, output
             )
         except Exception:
             emit({"type": "error", "code": "HERMES_TOOLSET_MISMATCH"})
             return
+        authenticating_ns = monotonic_ns()
         try:
             credentials = resolve_codex_runtime_credentials(read_only=start["read_only_auth"])
         except Exception:
@@ -47,6 +51,7 @@ def main() -> None:
             return
 
         began = perf_counter()
+        authenticated_ns = monotonic_ns()
         try:
             model = start["model"]
 
@@ -118,6 +123,20 @@ def main() -> None:
                 if set(agent.valid_tool_names) != expected:
                     emit({"type": "error", "code": "HERMES_TOOLSET_MISMATCH"})
                     return
+                emit(
+                    {
+                        "type": "setup_timing",
+                        "timing": {
+                            "ready_ns": ready_ns,
+                            "import_ms": round((ready_ns - initializing) / 1_000_000),
+                            "registration_ms": round((authenticating_ns - received_ns) / 1_000_000),
+                            "credential_ms": round(
+                                (authenticated_ns - authenticating_ns) / 1_000_000
+                            ),
+                            "agent_ms": round((monotonic_ns() - authenticated_ns) / 1_000_000),
+                        },
+                    }
+                )
                 agent.run_conversation(
                     user_message="Plan or resume the assigned case using the following JSON data.\n"
                     + json.dumps(start["case_context"], ensure_ascii=True, separators=(",", ":"))

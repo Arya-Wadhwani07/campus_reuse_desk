@@ -14,6 +14,34 @@ from verify_deployed_ordinary import read
 from verify_deployed_showcase import Api, verify
 
 
+class TimedApi(Api):
+    """Capture intake and reviewer round trips during the unchanged verifier."""
+
+    def __init__(self, client, grants):
+        super().__init__(client, grants)
+        self.intake_ms = None
+        self.review_times = []
+        self.decision_ids = set()
+
+    def call(self, role, method, path, body=None, status=200):
+        started = monotonic()
+        data = super().call(role, method, path, body, status)
+        elapsed_ms = round((monotonic() - started) * 1000)
+        if method == "POST" and path in {"/loan-requests", "/disruptions"}:
+            self.intake_ms = elapsed_ms
+        if method == "POST" and path.endswith("/review-decisions") and role == "reviewer":
+            decision_id = body["decision_id"]
+            self.review_times.append(
+                {
+                    "status": status,
+                    "replay": decision_id in self.decision_ids,
+                    "wall_ms": elapsed_ms,
+                }
+            )
+            self.decision_ids.add(decision_id)
+        return data
+
+
 def timings(events):
     started = {
         event["run_id"]: event["data"]["queue_ms"]
@@ -42,7 +70,24 @@ def timings(events):
         "input_tokens": sum(data["input_tokens"] for data in completed.values()),
         "output_tokens": sum(data["output_tokens"] for data in completed.values()),
         "sessions": len(completed),
+        "tool_reported_ms": sum(
+            event["data"]["duration_ms"] for event in events if event["kind"] == "tool_completed"
+        ),
     }
+
+
+def first_progress_ms(events):
+    intake = next(
+        row for row in events if row["kind"] in {"request_submitted", "disruption_recorded"}
+    )
+    progress = next(row for row in events if row["kind"] == "planning_started")
+    return round(
+        (
+            datetime.fromisoformat(progress["occurred_at"])
+            - datetime.fromisoformat(intake["occurred_at"])
+        ).total_seconds()
+        * 1000
+    )
 
 
 def verify_ledger(database, evidence):
@@ -82,7 +127,7 @@ def main():
     with httpx.Client(base_url=args.url, headers=headers, timeout=20) as client:
         assert client.get("/health").json() == {"status": "ok"}
         first_health = monotonic()
-        api = Api(client, grants)
+        api = TimedApi(client, grants)
         api.call("staff", "GET", "/session")
         api.fixture(fixture)
         sleep(max(0, warm_seconds - (monotonic() - first_health)))
@@ -95,6 +140,11 @@ def main():
         warm_wait_seconds=warm_seconds,
         started_at_utc=started_at,
         timing=timings(evidence["events"]),
+        response_ms={
+            "intake_client": api.intake_ms,
+            "first_progress_persisted": first_progress_ms(evidence["events"]),
+            "review_client": api.review_times,
+        },
         independent_ledger_check=True,
     )
     args.output.write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")

@@ -191,3 +191,38 @@ One comparison pair on the baseline image with 2 vCPUs and the same 1 GiB of mem
 The slowest baseline recovery showed why some model calls could be avoided. One plan originally collected AV from Media at 8:20 a.m. before later pickups. Replacing that stop with the confirmed 9:30 a.m. Engineering window left it first in the list, producing `ROUTE_UNAVAILABLE` and a repair loop. The pickup revision tool now applies the requested edits by original stop index and orders the affected fixed windows chronologically before sending the proposal through the same validator. The emulator reproduced the failure before the change and passed afterwards, including the unchanged booking, operator confirmation, exact revision approval, and two-loan commit checks.
 
 The updated 1-vCPU image passed the full allocation and recovery showcases in 86.0 and 121.4 seconds. In recovery, the final pickup revision passed on its first submission after operator confirmation. Hermes still corrected an earlier draft that omitted the retained booking. These are individual deployment checks. The five-run p95 above comes from the baseline image. All 64 local tests passed, along with Ruff, strict mypy, and the medium- and high-severity Bandit gate. [Comparison runs and regression evidence](../eval/results/checkpoint5-warm-planning-p95.json)
+
+## Checkpoint 5 2-vCPU warm planning p95
+
+On December 8, 2026 PT, the pickup-order fix passed five allocation and five recovery showcases at 2 vCPUs and 1 GiB. Each run used a fresh evaluation database, at least 45 seconds of warm-up after the API was healthy, and the same pinned Hermes, model, fixture, retrieval, and approval checks. The verifier matched every committed receipt and loan revision in Firestore.
+
+| Workflow | 1-vCPU baseline p95 | 2-vCPU pickup-fix median | 2-vCPU pickup-fix p95 | Target | Result |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Allocation | 112.2 s | 26.5 s | 28.6 s | ≤30 s | Met in this set |
+| Recovery | 186.5 s | 59.5 s | 78.6 s | ≤45 s | Exceeded by 33.6 s |
+
+The observed p95s fell by 74.5% and 57.9% across the two benchmarks. The 1-vCPU baseline used the image from before the pickup-order fix, and provider response times varied across the runs. This comparison measures the combined result. Each p95 is the highest of five fully verified case totals, with human waits and scripted pauses excluded. [Per-run evidence](../eval/results/checkpoint5-2vcpu-planning-deep-dive.json)
+
+### Response latency and its causes
+
+| Warm p95 | Allocation | Recovery | Target |
+| --- | ---: | ---: | ---: |
+| Intake HTTP round trip | 141 ms | 172 ms | ≤1 s |
+| First persisted planning event | 1,057 ms | 1,007 ms | ≤3 s for visible progress |
+| Reviewer approval HTTP round trip | 266 ms | 406 ms | ≤2 s |
+
+The recovery stale-approval round trip had a 344 ms p95. The progress timing ends when the server records the first event. Console polling and rendering require a separate measurement.
+
+Allocation used three model requests per run. Recovery used seven to nine across the initial plan, alternative search and operator request, and the plan after confirmation. The summed model requests reached a p95 of 22.2 seconds for allocation and 70.8 seconds for recovery. Queue time had medians of 1.1 and 1.8 seconds. Timed tool calls totaled medians of 0.4 and 1.2 seconds, including their observed validation and Firestore work. The remaining session time includes setup, persistence and SDK work. The traces measure round trips to the model provider at the client boundary. The provider's internal timing remains unavailable. [Per-run breakdown](../eval/results/checkpoint5-2vcpu-planning-deep-dive.json) · [OpenAI latency optimization guide](https://developers.openai.com/api/docs/guides/latency-optimization)
+
+Each of the five recovery runs rejected an initial draft with `UNAFFECTED_BOOKING_CHANGED`. The elapsed time from that rejection to the next valid proposal ranged from 11.2 to 38.7 seconds, including the subsequent model calls and validation.
+
+### Fixing the retained-booking retry
+
+The first fix carried forward the collected pickups in the managed-route tool. Both live recovery trials then exposed a duplicate re-collection of the same chairs and a retry through the general proposal tool. Those verifiers passed after Hermes repaired the proposals, with planning times of 102.2 and 101.2 seconds. The final fix exposes the collected quantities to Hermes and applies the same proposal preparation to both submission tools. It carries forward the exact unaffected pickups from the bound Firestore reservation and removes a redundant selection only when its site, asset, need, and quantity match the already-collected pickup and it carries no confirmation. The full validator still checks the proposal. Operator confirmation and exact-revision human approval still gate the booking.
+
+Cloud Logging matched all ten Hermes sessions in the intermediate trial. Imports finished before dispatch in every measured session. Context preparation took 46–610 ms and construction of the agent took 490–1,777 ms. OAuth lookup and tool registration rounded to 0 ms in those captures. Import time sits outside the measured warm session when the standby is ready. The new setup timing records numeric spans and correlates them with the case and planning run. [Setup traces and intermediate results](../eval/results/checkpoint5-2vcpu-planning-deep-dive.json)
+
+The final image passed one complete deployed replay of each showcase at 2 vCPUs. Allocation took 27.7 seconds with three model calls. Recovery took 40.5 seconds with five model calls and 31.9 seconds in recorded model requests. Its initial managed proposal passed on submission, so it had no retained-booking repair loop. The stale approval was still blocked, Engineering confirmed the exact window, and the assigned reviewer committed both loan amendments while preserving the eight chairs. Both individual samples met their latency targets. The final image's recovery p95 awaits repeated measurement.
+
+The final replay added five matched setup captures. All five runners were ready before dispatch. Context preparation took 61–490 ms and agent construction took 527–1,434 ms. The full local suite passed 66 tests, including managed and full-route retention regressions, and Ruff, strict mypy, and the medium- and high-severity Bandit gate passed. [Final replay and setup evidence](../eval/results/checkpoint5-2vcpu-planning-deep-dive.json)

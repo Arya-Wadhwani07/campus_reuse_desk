@@ -1,6 +1,7 @@
 """Run pinned Hermes over a private, bounded process pipe."""
 
 import json
+import logging
 import os
 import subprocess  # nosec B404
 from dataclasses import dataclass, field
@@ -10,13 +11,14 @@ from threading import Lock, Thread
 from time import monotonic
 from typing import IO
 
-from pydantic import ValidationError
+from pydantic import BaseModel, NonNegativeInt, ValidationError
 
 from campus_reuse_desk.contracts.agent import Usage
 from campus_reuse_desk.orchestration.tools import TOOLSET, CaseTools, schemas
 from campus_reuse_desk.workflow.models import WorkflowError
 
 _MAX_LINE = 1024 * 1024
+logger = logging.getLogger(__name__)
 _ENV = (
     "PATH",
     "SYSTEMROOT",
@@ -34,6 +36,16 @@ _ENV = (
     "SSL_CERT_DIR",
     "TZ",
 )
+
+
+class SetupTiming(BaseModel):
+    """Numeric setup measurements from the private runner process."""
+
+    ready_ns: NonNegativeInt
+    import_ms: NonNegativeInt
+    registration_ms: NonNegativeInt
+    credential_ms: NonNegativeInt
+    agent_ms: NonNegativeInt
 
 
 def _read_pipe(pipe: IO[str], inbox: Queue[str]) -> None:
@@ -133,6 +145,9 @@ class HermesDriver:
 
         last_turn: Usage | None = None
         try:
+            before_context = monotonic()
+            context = tools.initial_context()
+            context_ms = round((monotonic() - before_context) * 1000)
             send(
                 {
                     "prompt": prompt,
@@ -141,7 +156,7 @@ class HermesDriver:
                     "toolset": TOOLSET,
                     "budget_seconds": self.timeout - 5,
                     "read_only_auth": self.read_only_auth,
-                    "case_context": tools.initial_context(),
+                    "case_context": context,
                 }
             )
             while True:
@@ -154,7 +169,24 @@ class HermesDriver:
                 frame = json.loads(line)
                 if not isinstance(frame, dict):
                     break
-                if frame.get("type") == "tool" and isinstance(frame.get("name"), str):
+                if frame.get("type") == "setup_timing":
+                    setup = SetupTiming.model_validate(frame["timing"])
+                    logger.info(
+                        "%s",
+                        json.dumps(
+                            {
+                                "event": "hermes_setup_timing",
+                                "case_id": tools.run.case_id,
+                                "run_id": tools.run.run_id,
+                                "case_context_ms": context_ms,
+                                "readiness_at_dispatch_ms": round(
+                                    setup.ready_ns / 1_000_000 - started * 1000
+                                ),
+                                **setup.model_dump(exclude={"ready_ns"}),
+                            }
+                        ),
+                    )
+                elif frame.get("type") == "tool" and isinstance(frame.get("name"), str):
                     send(tools.call(frame["name"], frame.get("arguments")))
                     if tools.closed and last_turn is not None:
                         return last_turn.model_copy(
@@ -176,7 +208,9 @@ class HermesDriver:
                 elif frame.get("type") == "usage":
                     usage = Usage.model_validate(frame["usage"])
                     if usage.model == self.model:
-                        return usage
+                        return usage.model_copy(
+                            update={"duration_ms": round((monotonic() - started) * 1000)}
+                        )
                     break
                 elif frame.get("type") == "error":
                     code = frame.get("code")
