@@ -3,6 +3,7 @@
 import json
 import os
 import sys
+from importlib import import_module
 from pathlib import Path
 from threading import Lock
 from time import perf_counter
@@ -26,6 +27,11 @@ def main() -> None:
 
             sys.path.insert(0, str(Path(__file__).resolve().parent / "plugins"))
             from campus_reuse_planning import register_planning
+
+            # Load the lazy first-turn dependencies while a standby waits for a case.
+            # This does not instantiate an agent, resolve credentials, or send a model request.
+            for module in ("openai", "agent.conversation_loop", "agent.codex_runtime"):
+                import_module(module)
 
             start = json.loads(request_stream.readline(1024 * 1024 + 1))
             register_planning(

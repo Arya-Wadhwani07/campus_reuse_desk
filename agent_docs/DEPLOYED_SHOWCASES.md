@@ -1,6 +1,6 @@
 # Run the deployed showcases
 
-The capstone Cloud Run Instance in `project-1-511601`, `us-west1` runs the backend image by digest. It uses the [verified Edu OAuth startup and mount](EDU_OAUTH.md), its dedicated runtime service account, and Cloud Run IAM at ingress. The two named Firestore databases are `campus-reuse-eval-allocation` and `campus-reuse-eval-recovery`. The runtime account has conditional IAM access for each exact database name. Fixture writes require an explicitly enabled scenario clock, a named evaluation database, and the assigned staff role.
+The capstone Cloud Run Instance in `project-1-511601`, `us-west1` runs the backend image by digest. It uses the [verified Edu OAuth startup and mount](EDU_OAUTH.md), its dedicated runtime service account, and Cloud Run IAM at ingress. The baseline used `campus-reuse-eval-allocation` and `campus-reuse-eval-recovery`. The latency follow-up uses `campus-reuse-eval-perf-allocation` and `campus-reuse-eval-perf-recovery`. The runtime account has conditional IAM access for each exact database name. Fixture writes require an explicitly enabled scenario clock, a named evaluation database, and the assigned staff role.
 
 ## Set up a run
 

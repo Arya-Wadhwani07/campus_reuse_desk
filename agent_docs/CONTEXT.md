@@ -86,13 +86,15 @@ _Last updated: 2026-12-07 by Aditya and Codex._
 
 - Deployed the full backend and verified both showcases with live Hermes in separate Cloud Firestore evaluation databases. Independent reads matched the approved cases, receipts, and loan records. See [deployed results](STATUS.md#checkpoint-5-deployed-showcases).
 
+- Profiled slow Hermes startup on Cloud Run and moved Python compilation to the image build and lazy imports into the single-use standby. Both deployed showcases passed again at 85.3 seconds and 139.9 seconds. See [the performance follow-up](STATUS.md#cloud-run-planning-latency-follow-up).
+
 **Not done yet**
 - The capstone operator owns browser renewal. Publishing and verifying a replacement grant is still pending.
 - Deployed ordinary-request checks, pending-review durability across restart and redeploy, performance profiling, three real injection traces, CI, and the console are pending.
 
 **Next tasks, in order**
 1. Aditya: verify independently entered ordinary requests and a pending review across a full restart and redeploy against the same database.
-2. Aditya: complete the remaining deployed security and monitoring evidence before handoff. Profile the deployed planning latency and repeat measurements.
+2. Aditya: complete the remaining deployed security and monitoring evidence before handoff. Repeat latency measurements and report warm p95 separately from the deployed samples.
 3. Arya: start the console on `arya` after the handoff. Then verify both integrated showcases together.
 
 ## Key decisions
@@ -140,3 +142,4 @@ Append one line per session, newest last. Say who, what changed, and what is lef
 | 2026-12-07 | Aditya + Codex | Compared single-use Hermes standby and on-demand startup through both real local showcases. Kept prewarming after the workflow and lifecycle checks passed. | Checkpoint 5 deployment, memory and warm p95 measurements, and durable OAuth. |
 | 2026-12-07 | Aditya + Codex | Provisioned the dedicated Edu secret and verified two Cloud Run boots with live Hermes tool calls and a complete stop between them. | Deploy the full API, verify workflows and persistent records, and test operator renewal when a fresh grant is provisioned. |
 | 2026-12-07 | Aditya + Codex | Released the full authenticated API, preserved the Linux Hermes virtual environment at launch, and verified allocation and recovery in isolated Firestore databases with independent receipt and loan checks. | Ordinary intake, pending-review restart and redeploy, deployed performance profiling, and security evidence. |
+| 2026-12-08 | Aditya + Codex | Profiled cloud startup, precompiled Hermes dependencies, and preloaded first-turn imports in the isolated standby. Both live reruns and independent Firestore checks passed faster. | Repeated latency measurements, ordinary intake, pending-review durability, and remaining security evidence. |

@@ -1,0 +1,608 @@
+{
+  "verification_date_pt": "2026-12-08",
+  "project": "project-1-511601",
+  "region": "us-west1",
+  "instance": "campus-reuse-desk",
+  "provider": "USC ChatGPT Edu",
+  "model": "gpt-5.6-sol",
+  "oauth_secret_version": 1,
+  "runtime_cpu": 1,
+  "runtime_memory": "1Gi",
+  "optimized_image_digest": "sha256:d42223424f0d2582abf4dca6cfc26021391ce24b28d7f18d5c0172297efd6407",
+  "optimized_build_id": "103f3937-509c-4877-96cb-969281d536d0",
+  "previous_image_digest": "sha256:5b9e2656043d6584da344695ba448504e878135ccc5d06b15185a2608a157e0c",
+  "profile_ms": {
+    "local_import_wall": 1829,
+    "cloud_import_wall": 32261,
+    "cloud_agent_constructor_wall": 23078,
+    "constructor_openai_sdk_import_cumulative": 15417,
+    "separate_cloud_import_cprofile_wall": 50404,
+    "separate_cloud_import_cprofile_compile_self_time": 28183
+  },
+  "measurement": "One successful trial per workflow and condition. Queue and planning sessions included. Human and deliberate fixture waits excluded.",
+  "workflows": {
+    "allocation": {
+      "local_prewarmed": {
+        "machine_ms": 32264,
+        "model_calls": 3,
+        "recorded_model_request_ms": 21188
+      },
+      "previous_cloud": {
+        "machine_ms": 122109,
+        "model_calls": 3,
+        "recorded_model_request_ms": 34464
+      },
+      "optimized_cloud": {
+        "machine_ms": 85327,
+        "recorded_model_request_ms": 41281,
+        "outside_recorded_model_requests_ms": 44046,
+        "model_calls": 3,
+        "queue_ms": 2216,
+        "case": "/cases/5cb186d5b70042618d38b475c7a164f9",
+        "database": "campus-reuse-eval-perf-allocation",
+        "fixture": "new-loan-v1",
+        "receipt": {
+          "commit_id": "e54774f97a73499baef3be839e73b8de",
+          "committed_at": "2026-12-09T15:21:36.882850Z",
+          "loan_ids": [
+            "loan-5cb186d5b70042618d38b475c7a164f9"
+          ]
+        },
+        "firestore_read_verified": true,
+        "event_counts": {
+          "fixture_booking_created": 1,
+          "loan_committed": 1,
+          "model_turn_completed": 5,
+          "plan_drafted": 2,
+          "planning_started": 2,
+          "proposal_ready": 1,
+          "request_submitted": 1,
+          "retrieval_completed": 2,
+          "review_recorded": 1,
+          "tool_completed": 3,
+          "validation_conflict": 1
+        },
+        "events": [
+          {
+            "kind": "planning_started",
+            "occurred_at": "2026-12-09T15:20:11.506177Z",
+            "data": {
+              "queue_ms": 1600
+            }
+          },
+          {
+            "kind": "retrieval_completed",
+            "occurred_at": "2026-12-09T15:20:12.409024Z",
+            "data": {
+              "missing_rule": null,
+              "query": "general equipment loan eligibility",
+              "evidence_ids": [
+                "ev-elig"
+              ]
+            }
+          },
+          {
+            "kind": "model_turn_completed",
+            "occurred_at": "2026-12-09T15:20:55.206960Z",
+            "data": {
+              "input_tokens": 9676,
+              "session_input_tokens": 9676,
+              "api_calls": 1,
+              "session_id": "20261208_080506_9843d8",
+              "output_tokens": 231,
+              "duration_ms": 14205,
+              "session_output_tokens": 231,
+              "model": "gpt-5.6-sol",
+              "scope": "model_turn"
+            }
+          },
+          {
+            "kind": "retrieval_completed",
+            "occurred_at": "2026-12-09T15:20:55.303057Z",
+            "data": {
+              "missing_rule": "Need rules for cart prerequisite, planned-site handoffs, and required presentation-kit bundle composition.",
+              "query": "Operations Dock cart pickup; Athletics Annex cart prerequisite and furniture handoff; Library Media pickup; presentation kit bundle composition",
+              "evidence_ids": [
+                "ev-dock",
+                "ev-fac-cart",
+                "ev-media-pickup",
+                "ev-av-bundle"
+              ]
+            }
+          },
+          {
+            "kind": "model_turn_completed",
+            "occurred_at": "2026-12-09T15:21:03.977839Z",
+            "data": {
+              "input_tokens": 571,
+              "session_input_tokens": 10247,
+              "api_calls": 2,
+              "session_id": "20261208_080506_9843d8",
+              "output_tokens": 332,
+              "duration_ms": 8545,
+              "session_output_tokens": 563,
+              "model": "gpt-5.6-sol",
+              "scope": "model_turn"
+            }
+          },
+          {
+            "kind": "model_turn_completed",
+            "occurred_at": "2026-12-09T15:21:04.245592Z",
+            "data": {
+              "input_tokens": 10247,
+              "session_input_tokens": 10247,
+              "api_calls": 2,
+              "session_id": "20261208_080506_9843d8",
+              "output_tokens": 563,
+              "duration_ms": 52699,
+              "session_output_tokens": 563,
+              "model": "gpt-5.6-sol",
+              "scope": "session"
+            }
+          },
+          {
+            "kind": "planning_started",
+            "occurred_at": "2026-12-09T15:21:05.491636Z",
+            "data": {
+              "queue_ms": 616
+            }
+          },
+          {
+            "kind": "validation_conflict",
+            "occurred_at": "2026-12-09T15:21:08.633875Z",
+            "data": {
+              "code": "CAPACITY_EXCEEDED",
+              "facts": {
+                "capacity": 1,
+                "proposed": 1,
+                "already_booked": 1,
+                "candidate_slots": [
+                  {
+                    "event_id": "2c6b32687d9c4f99afb55e35b7db22e9",
+                    "ready_at": "2026-12-09T18:40:00+00:00",
+                    "slot_id": "annex-0940",
+                    "stop_index": 1
+                  }
+                ]
+              },
+              "resource_ids": [
+                "annex-0915"
+              ],
+              "message": "Combined booking demand exceeds current capacity.",
+              "revision_id": "d21fa34a59944ee89deaec7537964b57"
+            }
+          },
+          {
+            "kind": "model_turn_completed",
+            "occurred_at": "2026-12-09T15:21:35.506920Z",
+            "data": {
+              "input_tokens": 2000,
+              "session_input_tokens": 2000,
+              "api_calls": 1,
+              "session_id": "20261208_080545_085a2b",
+              "output_tokens": 194,
+              "duration_ms": 18531,
+              "session_output_tokens": 194,
+              "model": "gpt-5.6-sol",
+              "scope": "model_turn"
+            }
+          },
+          {
+            "kind": "model_turn_completed",
+            "occurred_at": "2026-12-09T15:21:36.106108Z",
+            "data": {
+              "input_tokens": 2000,
+              "session_input_tokens": 2000,
+              "api_calls": 1,
+              "session_id": "20261208_080545_085a2b",
+              "output_tokens": 194,
+              "duration_ms": 30412,
+              "session_output_tokens": 194,
+              "model": "gpt-5.6-sol",
+              "scope": "session"
+            }
+          },
+          {
+            "kind": "loan_committed",
+            "occurred_at": "2026-12-09T15:21:36.982814Z",
+            "data": {
+              "revision_id": "0e9aa341306a4d18a2244250094f0b66",
+              "commit_id": "e54774f97a73499baef3be839e73b8de",
+              "loan_ids": [
+                "loan-5cb186d5b70042618d38b475c7a164f9"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "recovery": {
+      "local_prewarmed": {
+        "machine_ms": 74848,
+        "model_calls": 8,
+        "recorded_model_request_ms": 57617
+      },
+      "previous_cloud": {
+        "machine_ms": 247794,
+        "model_calls": 11,
+        "recorded_model_request_ms": 118326
+      },
+      "optimized_cloud": {
+        "machine_ms": 139878,
+        "recorded_model_request_ms": 99155,
+        "outside_recorded_model_requests_ms": 40723,
+        "model_calls": 10,
+        "queue_ms": 3253,
+        "case": "/cases/9d50c68bd7044f7cbc53a2fd3e5007e6",
+        "database": "campus-reuse-eval-perf-recovery",
+        "fixture": "recovery-v1",
+        "receipt": {
+          "commit_id": "468da2ad483b4724ba804098e331d329",
+          "committed_at": "2026-12-09T15:22:31.748232Z",
+          "loan_ids": [
+            "loan-event-a",
+            "loan-event-b"
+          ]
+        },
+        "firestore_read_verified": true,
+        "event_counts": {
+          "approval_blocked": 1,
+          "disruption_recorded": 1,
+          "fixture_booking_created": 1,
+          "loan_committed": 1,
+          "model_turn_completed": 13,
+          "operator_decided": 1,
+          "operator_requested": 1,
+          "plan_drafted": 4,
+          "planning_started": 3,
+          "proposal_ready": 2,
+          "retrieval_completed": 5,
+          "review_recorded": 1,
+          "tool_completed": 11,
+          "validation_conflict": 2
+        },
+        "events": [
+          {
+            "kind": "planning_started",
+            "occurred_at": "2026-12-09T15:20:10.687455Z",
+            "data": {
+              "queue_ms": 1498
+            }
+          },
+          {
+            "kind": "retrieval_completed",
+            "occurred_at": "2026-12-09T15:20:11.548276Z",
+            "data": {
+              "missing_rule": null,
+              "query": "joint recovery priority and general loan eligibility",
+              "evidence_ids": [
+                "ev-priority",
+                "ev-elig",
+                "ev-partial"
+              ]
+            }
+          },
+          {
+            "kind": "model_turn_completed",
+            "occurred_at": "2026-12-09T15:20:49.245344Z",
+            "data": {
+              "model": "gpt-5.6-sol",
+              "session_id": "20261208_080704_fa7510",
+              "scope": "model_turn",
+              "duration_ms": 17412,
+              "session_output_tokens": 307,
+              "input_tokens": 4160,
+              "session_input_tokens": 4160,
+              "api_calls": 1,
+              "output_tokens": 307
+            }
+          },
+          {
+            "kind": "retrieval_completed",
+            "occurred_at": "2026-12-09T15:20:49.333826Z",
+            "data": {
+              "missing_rule": "Need exact pickup-location rules, cart prerequisite authority, and AV bundle composition for the tentative two-event route.",
+              "query": "Pickup rules for Operations Dock carts, Athletics Annex furniture/cart prerequisite, Library Media Desk handoff, and complete presentation bundles",
+              "evidence_ids": [
+                "ev-dock",
+                "ev-fac-cart",
+                "ev-media-pickup",
+                "ev-av-bundle"
+              ]
+            }
+          },
+          {
+            "kind": "model_turn_completed",
+            "occurred_at": "2026-12-09T15:21:01.594063Z",
+            "data": {
+              "model": "gpt-5.6-sol",
+              "session_id": "20261208_080704_fa7510",
+              "scope": "model_turn",
+              "duration_ms": 12130,
+              "session_output_tokens": 896,
+              "input_tokens": 891,
+              "session_input_tokens": 5051,
+              "api_calls": 2,
+              "output_tokens": 589
+            }
+          },
+          {
+            "kind": "validation_conflict",
+            "occurred_at": "2026-12-09T15:21:01.789945Z",
+            "data": {
+              "code": "UNAFFECTED_BOOKING_CHANGED",
+              "facts": {},
+              "resource_ids": [],
+              "revision_id": "13fabe6d8b4644ed867ab4f73d5ae420",
+              "message": "An unaffected booking line must be preserved."
+            }
+          },
+          {
+            "kind": "model_turn_completed",
+            "occurred_at": "2026-12-09T15:21:05.934378Z",
+            "data": {
+              "model": "gpt-5.6-sol",
+              "session_id": "20261208_080704_fa7510",
+              "scope": "model_turn",
+              "duration_ms": 4004,
+              "session_output_tokens": 971,
+              "input_tokens": 765,
+              "session_input_tokens": 5816,
+              "api_calls": 3,
+              "output_tokens": 75
+            }
+          },
+          {
+            "kind": "model_turn_completed",
+            "occurred_at": "2026-12-09T15:21:15.089107Z",
+            "data": {
+              "model": "gpt-5.6-sol",
+              "session_id": "20261208_080704_fa7510",
+              "scope": "model_turn",
+              "duration_ms": 8986,
+              "session_output_tokens": 1371,
+              "input_tokens": 1855,
+              "session_input_tokens": 7671,
+              "api_calls": 4,
+              "output_tokens": 400
+            }
+          },
+          {
+            "kind": "model_turn_completed",
+            "occurred_at": "2026-12-09T15:21:15.482072Z",
+            "data": {
+              "model": "gpt-5.6-sol",
+              "session_id": "20261208_080704_fa7510",
+              "scope": "session",
+              "duration_ms": 64718,
+              "session_output_tokens": 1371,
+              "input_tokens": 7671,
+              "session_input_tokens": 7671,
+              "api_calls": 4,
+              "output_tokens": 1371
+            }
+          },
+          {
+            "kind": "approval_blocked",
+            "occurred_at": "2026-12-09T15:21:16.792035Z",
+            "data": {
+              "code": "CAPACITY_EXCEEDED",
+              "facts": {
+                "capacity": 1,
+                "already_booked": 1,
+                "proposed": 1
+              },
+              "resource_ids": [
+                "usb-c-adapter-01"
+              ],
+              "revision_id": "bf765951b0234444a99881d696d4c90e",
+              "decision_id": "stale",
+              "message": "Combined booking demand exceeds current capacity."
+            }
+          },
+          {
+            "kind": "planning_started",
+            "occurred_at": "2026-12-09T15:21:17.671219Z",
+            "data": {
+              "queue_ms": 879
+            }
+          },
+          {
+            "kind": "retrieval_completed",
+            "occurred_at": "2026-12-09T15:21:17.840821Z",
+            "data": {
+              "missing_rule": null,
+              "query": "general portable USB-C display rules for a projector substitution",
+              "evidence_ids": [
+                "ev-av-sub"
+              ]
+            }
+          },
+          {
+            "kind": "model_turn_completed",
+            "occurred_at": "2026-12-09T15:21:43.045535Z",
+            "data": {
+              "model": "gpt-5.6-sol",
+              "session_id": "20261208_080801_0d7d56",
+              "scope": "model_turn",
+              "duration_ms": 19305,
+              "session_output_tokens": 147,
+              "input_tokens": 3796,
+              "session_input_tokens": 3796,
+              "api_calls": 1,
+              "output_tokens": 147
+            }
+          },
+          {
+            "kind": "retrieval_completed",
+            "occurred_at": "2026-12-09T15:21:43.132252Z",
+            "data": {
+              "missing_rule": "Need engineering-lab operator handoff authorization and procedure for portable-display substitution.",
+              "query": "Engineering AV operator handoff requirements for portable USB-C display pickup at engineering-lab; substitution evidence is present but alternate-site authorized handoff rule is missing",
+              "evidence_ids": [
+                "ev-eng-early"
+              ]
+            }
+          },
+          {
+            "kind": "model_turn_completed",
+            "occurred_at": "2026-12-09T15:21:46.504861Z",
+            "data": {
+              "model": "gpt-5.6-sol",
+              "session_id": "20261208_080801_0d7d56",
+              "scope": "model_turn",
+              "duration_ms": 3279,
+              "session_output_tokens": 250,
+              "input_tokens": 349,
+              "session_input_tokens": 4145,
+              "api_calls": 2,
+              "output_tokens": 103
+            }
+          },
+          {
+            "kind": "model_turn_completed",
+            "occurred_at": "2026-12-09T15:21:46.682332Z",
+            "data": {
+              "model": "gpt-5.6-sol",
+              "session_id": "20261208_080801_0d7d56",
+              "scope": "session",
+              "duration_ms": 28967,
+              "session_output_tokens": 250,
+              "input_tokens": 4145,
+              "session_input_tokens": 4145,
+              "api_calls": 2,
+              "output_tokens": 250
+            }
+          },
+          {
+            "kind": "operator_decided",
+            "occurred_at": "2026-12-09T15:21:46.962875Z",
+            "data": {
+              "confirmation_id": "7f9fa46aa57b4927a00b377ec8ef12e0",
+              "request_id": "45882450a7f2435ca1a25107e549f182",
+              "state": "confirmed"
+            }
+          },
+          {
+            "kind": "planning_started",
+            "occurred_at": "2026-12-09T15:21:47.838980Z",
+            "data": {
+              "queue_ms": 876
+            }
+          },
+          {
+            "kind": "model_turn_completed",
+            "occurred_at": "2026-12-09T15:22:14.189273Z",
+            "data": {
+              "model": "gpt-5.6-sol",
+              "session_id": "20261208_080833_6e8d5f",
+              "scope": "model_turn",
+              "duration_ms": 19091,
+              "session_output_tokens": 149,
+              "input_tokens": 3442,
+              "session_input_tokens": 3442,
+              "api_calls": 1,
+              "output_tokens": 149
+            }
+          },
+          {
+            "kind": "retrieval_completed",
+            "occurred_at": "2026-12-09T15:22:14.549234Z",
+            "data": {
+              "missing_rule": "Need the alternate site's operator handoff rule authorizing release of confirmed portable display display-usb-c-01 at engineering-lab.",
+              "query": "Engineering AV confirmed portable-display operator handoff at engineering-lab for event-b",
+              "evidence_ids": [
+                "ev-eng-early",
+                "ev-av-sub",
+                "ev-media-pickup"
+              ]
+            }
+          },
+          {
+            "kind": "model_turn_completed",
+            "occurred_at": "2026-12-09T15:22:19.235864Z",
+            "data": {
+              "model": "gpt-5.6-sol",
+              "session_id": "20261208_080833_6e8d5f",
+              "scope": "model_turn",
+              "duration_ms": 4130,
+              "session_output_tokens": 300,
+              "input_tokens": 432,
+              "session_input_tokens": 3874,
+              "api_calls": 2,
+              "output_tokens": 151
+            }
+          },
+          {
+            "kind": "validation_conflict",
+            "occurred_at": "2026-12-09T15:22:19.450258Z",
+            "data": {
+              "code": "ROUTE_UNAVAILABLE",
+              "facts": {},
+              "resource_ids": [],
+              "revision_id": "e69f2667ab84486cb5a1aac36d7ff4b8",
+              "message": "The policy has no travel time for a pickup leg."
+            }
+          },
+          {
+            "kind": "model_turn_completed",
+            "occurred_at": "2026-12-09T15:22:22.858302Z",
+            "data": {
+              "model": "gpt-5.6-sol",
+              "session_id": "20261208_080833_6e8d5f",
+              "scope": "model_turn",
+              "duration_ms": 3328,
+              "session_output_tokens": 374,
+              "input_tokens": 255,
+              "session_input_tokens": 4129,
+              "api_calls": 3,
+              "output_tokens": 74
+            }
+          },
+          {
+            "kind": "model_turn_completed",
+            "occurred_at": "2026-12-09T15:22:30.468388Z",
+            "data": {
+              "model": "gpt-5.6-sol",
+              "session_id": "20261208_080833_6e8d5f",
+              "scope": "model_turn",
+              "duration_ms": 7490,
+              "session_output_tokens": 694,
+              "input_tokens": 4303,
+              "session_input_tokens": 8432,
+              "api_calls": 4,
+              "output_tokens": 320
+            }
+          },
+          {
+            "kind": "model_turn_completed",
+            "occurred_at": "2026-12-09T15:22:30.819912Z",
+            "data": {
+              "model": "gpt-5.6-sol",
+              "session_id": "20261208_080833_6e8d5f",
+              "scope": "session",
+              "duration_ms": 42940,
+              "session_output_tokens": 694,
+              "input_tokens": 8432,
+              "session_input_tokens": 8432,
+              "api_calls": 4,
+              "output_tokens": 694
+            }
+          },
+          {
+            "kind": "loan_committed",
+            "occurred_at": "2026-12-09T15:22:31.888653Z",
+            "data": {
+              "commit_id": "468da2ad483b4724ba804098e331d329",
+              "loan_ids": [
+                "loan-event-a",
+                "loan-event-b"
+              ],
+              "revision_id": "f2d4ed40c4ff491babc5a1cc3dad9a5d"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

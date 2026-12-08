@@ -123,3 +123,18 @@ The full backend ran on the private `campus-reuse-desk` Cloud Run Instance in `u
 Cloud Run initially served the earlier health-check image while the update reconciled. Waiting for the active digest resolved the rollout mismatch. The first full-image planning attempt also exposed a Linux-specific Python symlink issue. Preserving the virtual-environment executable path restored Hermes dependency resolution. The failed synthetic case was retained in the allocation database.
 
 Both timings are single deployed samples, including queue time and planning sessions, with human waits and fixture pauses excluded. They exceeded the 30-second allocation and 45-second recovery targets. All 61 local tests passed, along with Ruff, mypy, and Bandit. Ordinary requests, the pending-review restart and redeploy check, repeated latency measurements, and remaining security evidence are still open. [Deployed trace and image digest](../eval/results/checkpoint5-deployed-showcases.json) · [Replay instructions](DEPLOYED_SHOWCASES.md)
+
+## Cloud Run planning latency follow-up
+
+The December 8 baseline analysis found 87.6 seconds of allocation time and 129.5 seconds of recovery time outside the recorded model requests. The scoped Cloud Run probe took 32.3 seconds to import Hermes and 23.1 seconds to construct the agent. Its constructor spent 15.4 seconds loading the OpenAI SDK. A separate import profile attributed 28.2 seconds to Python compilation during module loading and identified Hermes tool discovery as the largest import path. The local import probe took 1.8 seconds.
+
+The new image compiles the pinned Hermes runtime, tool packages, and dependencies at build time. Each single-use standby loads the OpenAI SDK and first-turn modules before case dispatch. OAuth resolution and scoped registration still occur after dispatch. The model, reasoning setting, policy and itinerary checks, and booking authorization rules are the same. Both evaluations use the original allocation of 1 vCPU and 1 GiB.
+
+| Workflow | Previous Cloud Run | Optimized Cloud Run | Outside recorded model requests | Recorded model calls |
+| --- | ---: | ---: | ---: | ---: |
+| Loan allocation | 122.1 s | 85.3 s | 87.6 s → 44.0 s | 3 → 3 |
+| Coordinated recovery | 247.8 s | 139.9 s | 129.5 s → 40.7 s | 11 → 10 |
+
+Both optimized runs passed the deployed verifier in fresh named databases. Allocation retrieved the cart rule, revised its pickup after contention, and committed one loan after reviewer approval. Recovery blocked a stale approval, preserved both original loans until the final review, and used the Engineering operator confirmation to amend both loans while preserving the eight chairs. Independent Firestore reads matched both receipts and all three loan records. All 61 local tests passed.
+
+Each total is a single observation. Both exclude human and deliberate fixture waits and exceed the warm p95 target thresholds. The optimized samples spent 41.3 seconds and 99.2 seconds in recorded model requests, respectively. Repeated deployed measurements remain open. [Profile and rerun evidence](../eval/results/checkpoint5-cloud-latency-followup.json)

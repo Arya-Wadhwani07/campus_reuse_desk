@@ -4,6 +4,13 @@ FROM docker.io/nousresearch/hermes-agent@sha256:a86ace4d4177485ce136c1160ad65a64
 USER root
 COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /usr/local/bin/uv
 
+# Build bytecode once for the pinned worker runtime. Each isolated worker imports these packages.
+RUN hermes_site_packages="$(/opt/hermes/.venv/bin/python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')" \
+    && /opt/hermes/.venv/bin/python -m compileall -q -j 4 \
+        -x '/opt/hermes/tools/python-[^/]+/' \
+        /opt/hermes/*.py /opt/hermes/agent /opt/hermes/hermes_cli \
+        /opt/hermes/tools /opt/hermes/plugins "$hermes_site_packages"
+
 ENV HERMES_HOME=/opt/capstone-hermes \
     HERMES_WRITE_SAFE_ROOT=/opt/capstone-hermes \
     HOME=/opt/capstone-hermes \
