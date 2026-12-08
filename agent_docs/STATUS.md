@@ -226,3 +226,16 @@ Cloud Logging matched all ten Hermes sessions in the intermediate trial. Imports
 The final image passed one complete deployed replay of each showcase at 2 vCPUs. Allocation took 27.7 seconds with three model calls. Recovery took 40.5 seconds with five model calls and 31.9 seconds in recorded model requests. Its initial managed proposal passed on submission, so it had no retained-booking repair loop. The stale approval was still blocked, Engineering confirmed the exact window, and the assigned reviewer committed both loan amendments while preserving the eight chairs. Both individual samples met their latency targets. The final image's recovery p95 awaits repeated measurement.
 
 The final replay added five matched setup captures. All five runners were ready before dispatch. Context preparation took 61–490 ms and agent construction took 527–1,434 ms. The full local suite passed 66 tests, including managed and full-route retention regressions, and Ruff, strict mypy, and the medium- and high-severity Bandit gate passed. [Final replay and setup evidence](../eval/results/checkpoint5-2vcpu-planning-deep-dive.json)
+
+## Checkpoint 5 final retention warm p95
+
+On December 8, 2026 PT, the final retention image from `e3815f4` passed five allocation and five recovery showcases at 2 vCPUs and 1 GiB using GPT-5.6 Sol under USC Edu OAuth. The runs alternated workflows, used fresh evaluation databases, and primed the API and Firestore. Cloud Logging confirmed all 25 Hermes processes had completed their imports before dispatch. Each sample matched its independently read Firestore receipt and loan revisions.
+
+| Workflow | Earlier 2-vCPU p95 | Final median | Final p95 | Target | Runs within target |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Allocation | 28.6 s | 27.6 s | 34.5 s | ≤30 s | 4/5 |
+| Coordinated recovery | 78.6 s | 53.7 s | 59.5 s | ≤45 s | 1/5 |
+
+Both final p95s exceeded their targets. Recovery improved by 19.1 seconds against the previous 2-vCPU series and had no retained-booking retries. Its slowest run spent 50.9 seconds in recorded model requests. The slowest allocation needed four model calls. The other four used three. The benchmark used nearest-rank p95, so the longest of five samples determined each p95. The planning totals include queue time and every replan. Human waits, fixture pauses, and warm-up are recorded separately.
+
+All five recoveries blocked the stale approval, confirmed Engineering's exact pickup window, preserved the eight chairs, and amended both loans once after human review. All five allocations retrieved the missing policy, resolved the loading-slot conflict, and created one booking after reviewer approval. [Raw timing, setup, and receipt evidence](../eval/results/checkpoint5-final-retention-warm-p95.json)

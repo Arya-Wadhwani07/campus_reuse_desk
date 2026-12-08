@@ -96,9 +96,11 @@ _Last updated: 2026-12-07 by Aditya and Codex._
 
 - Repeated five runs per workflow with the pickup fix at 2 vCPUs. Allocation p95 was 28.6 seconds and recovery p95 was 78.6 seconds. Traced model waits and the retained-booking repair loop, added runner setup telemetry, and validated shared proposal preparation for both submission tools. See [2-vCPU planning and response analysis](STATUS.md#checkpoint-5-2-vcpu-warm-planning-p95).
 
+- Repeated five warm runs per workflow on the final retention image at 2 vCPUs. All ten passed the showcase checks. Allocation p95 was 34.5 seconds and recovery p95 was 59.5 seconds, with zero retained-booking retries. See [final retention benchmark](STATUS.md#checkpoint-5-final-retention-warm-p95).
+
 **Not done yet**
 - The capstone operator owns browser renewal. Publishing and verifying a replacement grant is still pending.
-- Recovery planning remains above target in the five-run sets. Repeated measurements on the final retention fix, visible browser progress, final evaluation report, alert activation and delivery evidence, CI, and the console are pending.
+- Both planning p95 targets remain open on the final retention image. Visible browser progress, final evaluation report, alert activation and delivery evidence, CI, and the console are pending.
 
 **Next tasks, in order**
 1. Aditya: package the verified backend and its planning, security, and monitoring captures for handoff. Keep the benchmark percentiles and subsequent optimization samples separate in the evaluation report.
@@ -154,3 +156,4 @@ Append one line per session, newest last. Say who, what changed, and what is lef
 | 2026-12-08 | Aditya + Codex | Recorded three deployed injection probes, case-correlated Cloud logs, native Monitoring samples, a verified blocked-approval counter, and the enabled alert configuration. Restored and stopped the instance. | Repeated latency measurements, alert activation and delivery, evaluation report, and console handoff. |
 | 2026-12-08 | Aditya + Codex | Recorded ten warm baseline timings and two comparison pairs. Fixed managed pickup ordering and verified it through the emulator and both deployed showcases. | Updated-image p95, remaining API and browser timings, evaluation report, and console handoff. |
 | 2026-12-08 | Aditya + Codex | Measured five warm runs per workflow at 2 vCPUs, captured HTTP and Hermes setup timing, and checked retained pickups in both proposal paths. | Recovery target, repeated measurements on the final image, browser timings, evaluation report, and console handoff. |
+| 2026-12-08 | Aditya + Codex | Verified five warm runs per workflow at 2 vCPUs on the final retention image. Captured the p95s, setup evidence, and exact Firestore results for all ten runs. | Both planning p95 targets, browser timings, evaluation report, and console handoff. |
