@@ -16,3 +16,17 @@ Checked December 7, 2026 on `aditya`.
 The running image was verified with `instances.get` as `us-west1-docker.pkg.dev/project-1-511601/campus-reuse-desk/backend@sha256:d6d315c9b9abf928230e06cb58873aff99bc7f64b3d4263ca67d94425b36c53b`, built by Cloud Build `a7e78e6c-451e-470c-835f-da6cf9fe5c32`. It retains IAM authentication and uses `/health` as its startup probe. Google Cloud OS Login and IAP APIs were enabled to use the Instance's existing SSH setting. The Windows SDK required its alpha component and a temporary path without spaces for SSH. With the temporary test import, a full stop clears the instance's OAuth state. Persistent private provision and refresh recovery for unattended use remain separate deployment work.
 
 For the deployed persistence test, run `/opt/capstone/.venv/bin/python -m campus_reuse_desk.firestore_probe write` inside the capstone Instance. Record the new `probe_id`, restart the Instance, then use the same command with `read <probe_id>` in place of `write`. Verify the marker under the Instance service account. Use the project toolset `campus-reuse-checkpoint` for the Hermes test. Record the actual model and effective tool list after the authenticated turn.
+
+## Backend checkpoint 2
+
+Checked December 7, 2026 on `aditya` against a named, loopback Firestore Native emulator database using Firestore Emulator 1.22.0.
+
+| Check | Result |
+| --- | --- |
+| Scope and review pause | Owners and assigned staff and reviewers could read their case. Other requesters, reviewers, department operators, and unrelated recovery reads were refused. A fresh Python process loaded and approved the exact pending revision from Firestore. Booking and capacity records stayed empty until approval. |
+| Operator handoff | The assigned operator could confirm the exact asset and window. A changed asset or window, wrong operator or department, expired confirmation, and an unanswered request at timeout could not authorize a booking. Operator and planning waits released the run lease. |
+| Transaction validation | Checked immutable revision selection, live policy, stock and reservation versions, compatibility, pickup precedence and timing, the setup-deadline boundary, and aggregate equipment and pickup demand across two amendments. A stale review preserved booking and capacity records. A replacement revision needed fresh approval. |
+| Atomicity and idempotency | One transaction committed a two-loan recovery while retaining the unaffected chair claims. Rejection and an injected transaction failure left booking records unchanged. Concurrent competing approvals yielded one booking. Concurrent replays returned the same receipt. |
+| Engineering checks | `uv run pytest -q` with the loopback emulator passed 26 tests, including 16 workflow integration cases. Ruff lint and format, strict mypy, Bandit, and the dependency audit passed. |
+
+The evidence is in [the emulator acceptance suite](../tests/integration/test_workflow.py). The checkpoint verifies the shared service and Firestore records. End-to-end web identity and approval, the policy corpus and department adapters, and live Hermes orchestration follow in the backend workflow. Durable provider credentials are due before unattended live operation.

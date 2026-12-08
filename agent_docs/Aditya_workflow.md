@@ -34,6 +34,8 @@ Implement case and revision storage, operator requests and decisions, approvals,
 
 **Check:** With the Firestore emulator, assert that an operator-only confirmation and a pending review both leave allocations unchanged. Test rejection, wrong roles, unrelated cases, mismatched confirmations, stale or over-capacity approvals, and aggregate demand that exceeds capacity even when each line fits. Repeated or concurrent decisions produce exactly one write set.
 
+See the [implemented Firestore schema](WORKFLOW_STATE.md) and [checkpoint 2 results](STATUS.md#backend-checkpoint-2). Durable Edu OAuth setup can follow the local workflow and adapter checks. Complete private credential provision and refresh recovery before unattended live operation.
+
 ## 4. Build the policy corpus, department channels, and itinerary validator
 
 Load the campus directory, policies, inventory, equipment compatibility, travel times, and pickup rules through validated configuration or imports. Seed synthetic records in the isolated evaluation environment. Create adapters for Facilities, the two department portals, and the Engineering operator queue. Use bounded full-text retrieval with document, section, and version IDs. Define expected outcomes independently of Hermes before running the fixtures.

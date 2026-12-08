@@ -6,6 +6,8 @@
 !src/
 !src/campus_reuse_desk/
 !src/campus_reuse_desk/*.py
+!src/campus_reuse_desk/workflow/
+!src/campus_reuse_desk/workflow/*.py
 !deploy/
 !deploy/hermes/
 !deploy/hermes/config.yaml

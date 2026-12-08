@@ -91,13 +91,13 @@ This baseline records assignment requirements and the team's design commitments,
 | --- | --- | --- | --- | --- | --- |
 | F3-01 | An authenticated, browser-based reviewer page that a non-developer can use. | M §2, S features | UI walkthrough; auth required (tested). | Arya | Not started |
 | F3-02 | The page shows the proposed changes, unresolved cases, citations, and the **diff from the prior revision**. | S features | UI test plus a screenshot. | Arya | Not started |
-| F3-03 | Both workflows persist a validated exact revision in **awaiting review** and release the model run. The application waits for the assigned human reviewer before committing equipment or pickup changes. An operator's availability confirmation cannot satisfy this gate. | M §4, S human approval | Assert unchanged allocation state before review, including after restart. Show the exact human decision and receipt in both cases. | Both | Not started |
-| F3-04 | A decision resumes the workflow **from that saved version**. | S features | Integration test: resume after a process restart. | Aditya | Not started |
-| F3-05 | Any material revision requires a **new approval**; an approval binds to one immutable revision ID. | S features | Test: approving revision 1 cannot commit revision 2. | Aditya | Not started |
+| F3-03 | Both workflows persist a validated exact revision in **awaiting review** and release the model run. The application waits for the assigned human reviewer before committing equipment or pickup changes. An operator's availability confirmation cannot satisfy this gate. | M §4, S human approval | Assert unchanged allocation state before review, including after restart. Show the exact human decision and receipt in both cases. | Both | In progress |
+| F3-04 | A decision resumes the workflow **from that saved version**. | S features | Integration test: resume after a process restart. See [emulator evidence](STATUS.md#backend-checkpoint-2). | Aditya | Verified |
+| F3-05 | Any material revision requires a **new approval**; an approval binds to one immutable revision ID. | S features | Test: approving revision 1 cannot commit revision 2. See [emulator evidence](STATUS.md#backend-checkpoint-2). | Aditya | Verified |
 | F3-06 | Demonstrate rejection. | S features | E2E test plus a video segment. | Aditya | Not started |
 | F3-07 | Demonstrate restart and resume. | S features | Durability capture. | Aditya | Not started |
 | F3-08 | Demonstrate a stale approval being blocked. | S features | E2E test plus a video segment. | Aditya | Not started |
-| F3-09 | Demonstrate exactly one successful commit. | S features | Firestore state shows one decision record and one set of writes. | Aditya | Not started |
+| F3-09 | Demonstrate exactly one successful commit. | S features | Firestore state shows one decision record and one set of writes. | Aditya | In progress |
 | F3-10 | Neither Hermes nor a chat command can record an approval. Approval exists only through the app endpoint with the reviewer role. | S guardrails, A3 lesson | Security test: an agent tool call or forged request cannot approve. | Aditya | Not started |
 | F3-11 | Feature visibly triggers in the video. | M §6.2 | VID-05 timestamp. | Both | Not started |
 
@@ -109,13 +109,13 @@ This baseline records assignment requirements and the team's design commitments,
 | WF-02 | Initial allocation: Hermes discovers the owning department per resource, checks availability through that department's channel, and assembles a complete bundle and pickup itinerary with policy citations. | S scope | E2E for an ordinary request. | Aditya | Not started |
 | WF-03 | A reviewer approves or rejects an allocation proposal in the browser. | S scope | E2E. | Both | Not started |
 | WF-04 | If another reservation takes an item or slot before commit, the stale approval is rejected. Hermes uses the conflict details to revise and requests new approval. | S scope | E2E for the competing-reservation case. | Both | Not started |
-| WF-05 | Recovery: authorized staff record a storage closure or unavailable asset through the normal disruption API and console. | S scope, API v1 | API and UI test using the real disruption route and currently affected loans. | Both | Not started |
-| WF-06 | The app identifies **every** affected approved reservation and **blocks pickup** of affected items. | S scope | Test: a closure marks exactly the affected lines blocked and leaves others untouched. | Aditya | Not started |
+| WF-05 | Recovery: authorized staff record a storage closure or unavailable asset through the normal disruption API and console. | S scope, API v1 | API and UI test using the real disruption route and currently affected loans. | Both | In progress |
+| WF-06 | The app identifies **every** affected approved reservation and **blocks pickup** of affected items. | S scope | Test: a closure marks exactly the affected lines blocked and leaves others untouched. | Aditya | In progress |
 | WF-07 | Hermes compares impacted requests **together** and proposes a coordinated set of amendments, including joint allocation under contention. | S scope, S eval | Contention fixture: only a joint plan recovers both events. | Aditya | Not started |
-| WF-08 | Recovery preserves unaffected assignments and accounts for every unresolved requirement. | S scope | Assertion: unaffected lines are byte-identical before and after. | Both | Not started |
+| WF-08 | Recovery preserves unaffected assignments and accounts for every unresolved requirement. | S scope | Assertion: unaffected lines are byte-identical before and after. | Both | In progress |
 | WF-09 | Recovery distinguishes **complete recovery**, **authorized partial recovery** and **escalation**. | S scope | Proposal enum; one fixture each. | Aditya | Not started |
 | WF-10 | The reviewer approves the full amendment set, and the app commits it **together**. | S scope | Transaction test: all or nothing. | Aditya | Not started |
-| WF-11 | The original reservation history is retained (append-only revisions and audit trail). | S scope | Test: prior versions remain readable after commit. | Aditya | Not started |
+| WF-11 | The original reservation history is retained (append-only revisions and audit trail). | S scope | Test: prior versions remain readable after commit. | Aditya | In progress |
 
 ## 8. Domain model and business rules
 
@@ -185,21 +185,21 @@ All times are fixture values. The travel matrix and windows must be chosen so th
 | ARC-05 | The tested Hermes version and model are pinned in deployment config. | S impl | Pinned values in config; recorded in STATUS. | Aditya | In progress |
 | ARC-06 | Model: USC ChatGPT Edu via Hermes native Codex OAuth is primary (try GPT-5.6 Sol). Pin only after a real **deployed** tool-call round trip, token reporting and sign-in recovery. Fallback: Claude Sonnet 5.5 via the Anthropic API as the single provider. | S model, M §3 | [Deployed smoke result and operator sign-in recovery](STATUS.md#backend-checkpoint-1). See Q-01. | Aditya | Verified |
 | ARC-07 | Credentials stored securely (Secret Manager), with access limited to the runtime identity. | S model | IAM capture; secret scan of the repo is clean. | Aditya | Not started |
-| ARC-08 | Firestore holds versioned department inventory, equipment and transport availability, slot capacity, operator requests and confirmations, reservations, immutable proposal revisions, review decisions, and audit events, plus the policy source versions used. In-process stores are caches only. | M §4, S state | Schema doc plus code inspection. | Aditya | Not started |
-| ARC-09 | A pending review and a committed reservation survive an **instance restart** and a **redeploy**, with the same durable store across instance replacement. | M §4, §8, S observability | `scripts/` durability check with before/after captures. | Aditya | Not started |
-| ARC-10 | The commit transaction validates: reviewer and revision, policy and reservation versions, equipment compatibility, overlapping loan periods, aggregate equipment and pickup capacity across the entire amendment, route feasibility, and matching unexpired operator confirmations. | S state | One integration test per check. | Aditya | Not started |
-| ARC-11 | Accepted reservation, inventory, transport and slot changes are applied in **one** transaction. | S state | Test: a fault injected mid-transaction leaves no partial writes. | Aditya | Not started |
-| ARC-12 | A stable decision ID bound to the authorized case, exact revision, and decision makes the commit idempotent; a matching repetition returns the recorded result. | S state | Test: duplicate approval returns the same outcome with one write set. | Aditya | Not started |
-| ARC-13 | A stale approval leaves every allocation and capacity record intact, records the rejection, and resumes planning with the new facts. | S state | Test with a full state diff. | Aditya | Not started |
+| ARC-08 | Firestore holds versioned department inventory, equipment and transport availability, slot capacity, operator requests and confirmations, reservations, immutable proposal revisions, review decisions, and audit events, plus the policy source versions used. In-process stores are caches only. | M §4, S state | Schema doc plus code inspection. | Aditya | In progress |
+| ARC-09 | A pending review and a committed reservation survive an **instance restart** and a **redeploy**, with the same durable store across instance replacement. | M §4, §8, S observability | `scripts/` durability check with before/after captures. | Aditya | In progress |
+| ARC-10 | The commit transaction validates: reviewer and revision, policy and reservation versions, equipment compatibility, overlapping loan periods, aggregate equipment and pickup capacity across the entire amendment, route feasibility, and matching unexpired operator confirmations. | S state | One integration test per check. | Aditya | In progress |
+| ARC-11 | Accepted reservation, inventory, transport and slot changes are applied in **one** transaction. | S state | Test: a fault injected mid-transaction leaves no partial writes. See [emulator evidence](STATUS.md#backend-checkpoint-2). | Aditya | Verified |
+| ARC-12 | A stable decision ID bound to the authorized case, exact revision, and decision makes the commit idempotent; a matching repetition returns the recorded result. | S state | Test: duplicate approval returns the same outcome with one write set. See [emulator evidence](STATUS.md#backend-checkpoint-2). | Aditya | Verified |
+| ARC-13 | A stale approval leaves every allocation and capacity record intact, records the rejection, and resumes planning with the new facts. | S state | Test with a full state diff. | Aditya | In progress |
 
 ## 13. Safety and guardrails (all enforced in code)
 
 | ID | Requirement | Source | Acceptance evidence | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| SAF-01 | Requester ownership is checked server-side. | S guardrails | Authorization-matrix test. | Aditya | Not started |
-| SAF-02 | Reviewer role is checked server-side for approve and reject. | S guardrails | Test: wrong role gets 403 and the state is unchanged. | Aditya | Not started |
-| SAF-03 | Operator department scope is enforced. | S guardrails | Test: Engineering operator cannot act on a Media Services request. | Aditya | Not started |
-| SAF-04 | Case scope: requester-owned requests, assigned reviewer and staff cases, assigned department operator requests, and server-enumerated reservation IDs for each recovery run. Apply scope to APIs, tools, timeline, citations, and exports. | S guardrails, S shared contract | Tests for both authorized cross-reservation reads and denied unrelated-case reads. | Both | Not started |
+| SAF-01 | Requester ownership is checked server-side. | S guardrails | Authorization-matrix test. | Aditya | In progress |
+| SAF-02 | Reviewer role is checked server-side for approve and reject. | S guardrails | Test: wrong role gets 403 and the state is unchanged. | Aditya | In progress |
+| SAF-03 | Operator department scope is enforced. | S guardrails | Test: Engineering operator cannot act on a Media Services request. | Aditya | In progress |
+| SAF-04 | Case scope: requester-owned requests, assigned reviewer and staff cases, assigned department operator requests, and server-enumerated reservation IDs for each recovery run. Apply scope to APIs, tools, timeline, citations, and exports. | S guardrails, S shared contract | Tests for both authorized cross-reservation reads and denied unrelated-case reads. | Both | In progress |
 | SAF-05 | Input validation on every API and every tool argument (Pydantic, with bounds). | M §5, S guardrails | Fuzz and negative tests. | Both | Not started |
 | SAF-06 | Bounded search and replan attempts. | S guardrails | F1-02, F2-06. | Aditya | Not started |
 | SAF-07 | The app's agent entry point is rate-limited. | M §5, S guardrails | Test: request N+1 within the window gets 429. | Aditya | Not started |
@@ -314,11 +314,11 @@ The shot list is written before recording, timed, and kept in `docs/VIDEO_SCRIPT
 | --- | --- | --- | --- | --- |
 | QA-01 | Unit tests for domain, validator, retrieval and policy precedence, including boundary cases. | `tests/unit/` green in CI. | Aditya | Not started |
 | QA-02 | Contract tests for every shared schema and adapter. | Green in CI. | Both | Not started |
-| QA-03 | Integration tests against the Firestore emulator for every ARC-10..ARC-13 check. | Green in CI. | Aditya | Not started |
+| QA-03 | Integration tests against the Firestore emulator for every ARC-10..ARC-13 check. | Green in CI. | Aditya | In progress |
 | QA-04 | Agent-loop tests with a scripted fake model (deterministic tool-call sequences). | Green in CI. | Aditya | Not started |
 | QA-05 | E2E tests for SCN-01..SCN-03 through HTTP, asserting final state. | Green in CI. | Both | Not started |
 | QA-06 | Security tests: authorization matrix, input validation, rate limit, XSS escaping. | Green in CI. | Both | Not started |
-| QA-07 | Stress and concurrency: N parallel approvals and reservations on contested stock produce zero double-bookings and one commit per decision ID. | Stress report plus a single-plan test where each line fits individually but combined demand exceeds stock or slot capacity. | Aditya | Not started |
+| QA-07 | Stress and concurrency: N parallel approvals and reservations on contested stock produce zero double-bookings and one commit per decision ID. | Stress report plus a single-plan test where each line fits individually but combined demand exceeds stock or slot capacity. | Aditya | In progress |
 | QA-08 | Deployed smoke check after every deploy (health, sign-in, tool round trip, Firestore read and write, logs). | Script output. | Aditya | In progress |
 | QA-09 | Map checker: a script verifies that every README map path and line range exists and contains the named symbol at HEAD. | Script output on the frozen commit. | Both | Not started |
 | QA-10 | CI runs lint and format checks (ruff), type checks (mypy), security scans (bandit, pip-audit) and the full offline suite with zero failures and zero skips. | CI badge or run link. | Aditya | Not started |
