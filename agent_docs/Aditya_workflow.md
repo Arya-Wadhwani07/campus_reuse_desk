@@ -60,6 +60,8 @@ See the [local API and Hermes walkthrough](LOCAL_BACKEND.md) and [checkpoint 4 v
 
 ## 6. Verify the full backend and hand it off
 
+Backend verification is closed for the pinned retention image. The [handoff for Arya](BACKEND_HANDOFF.md) gives the source, access steps, walkthroughs, and open evaluation findings.
+
 Start with the [USC Edu credential and restart check](EDU_OAUTH.md). Verify the dedicated secret at boot and run the scoped Hermes tool before and after a full instance stop and start.
 
 Use a separate named Cloud Firestore evaluation database for each [deployed showcase](DEPLOYED_SHOWCASES.md). Confirm the full API is serving before seeding either fixture, and compare the committed case and receipt with a separate Firestore read.
@@ -70,7 +72,7 @@ Before handoff, use the deployed authenticated API to run a new, independently e
 
 Use the [deployed guardrail evidence](../eval/injection/checkpoint5-deployed-guardrails.json) to match each case and run ID in Cloud Logging. Check the dashboard for request latency and the blocked-approval count and read back the alert policy. The [verification notes](STATUS.md#checkpoint-5-cloud-logging-and-monitoring) give the observed signals and the remaining alert checks.
 
-Use the [warm planning benchmark](DEPLOYED_SHOWCASES.md#warm-planning-benchmark) for repeated deployed planning measurements. Include every initial plan and replan in the same case total and separate human waits from elapsed machine time. Share the [final retention measurements](STATUS.md#checkpoint-5-final-retention-warm-p95) and [earlier comparisons](STATUS.md#checkpoint-5-warm-planning-p95) with the backend handoff.
+Use the [warm planning benchmark](DEPLOYED_SHOWCASES.md#warm-planning-benchmark) for repeated deployed planning measurements. Include every initial plan and replan in the same case total and separate human waits from elapsed machine time. Share the [verified deployment measurements](STATUS.md#checkpoint-5-final-retention-warm-p95), [candidate comparison](STATUS.md#checkpoint-5-fewer-model-calls-at-2-vcpus), and [ordinary deployment runbook](DEPLOYED_SHOWCASES.md#ordinary-deployment) with the backend handoff.
 
 Share the tested commit, startup instructions, deployed API access procedure, API contract and sample exchanges, role-based test account instructions, fixture reset procedure, and verification results. Share credentials through the authorized private channel. Arya begins console implementation after receiving this handoff.
 

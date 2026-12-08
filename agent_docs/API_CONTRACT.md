@@ -40,7 +40,7 @@ All paths in the table are relative to `/api/v1`. A role in the table still requ
 
 Both intake routes persist the case and queue work before returning. The UI opens the case immediately and polls for progress while Hermes works asynchronously. Use the normal disruption route to report a closure in both operational and showcase runs.
 
-Demo actions are `reset_fixture`, `take_loading_slot`, and `take_usb_c_adapter`. The current implementation enables them only in a named loopback emulator database. Use a fresh database for each `reset_fixture` call. An existing dataset returns `409`. A competing booking updates that environment's reservation ledger through the same service. The new-loan showcase pauses after its first draft so staff can claim the slot before validation. A successful competing booking resumes that check. Normal requests continue directly to validation.
+Demo actions are `reset_fixture`, `take_loading_slot`, and `take_usb_c_adapter`. An explicitly configured scenario clock enables those actions for assigned staff in a named loopback emulator database or a named Cloud Firestore evaluation database. The ordinary deployment returns `404` for this route. Use a fresh evaluation database for each `reset_fixture` call. An existing dataset returns `409`. A competing booking updates that environment's reservation ledger through the same service. The new-loan showcase pauses after its first draft so staff can claim the slot before validation. A successful competing booking resumes that check. Ordinary requests continue directly to validation. [Backend handoff](BACKEND_HANDOFF.md#replay-both-showcases)
 
 ## Data shapes
 

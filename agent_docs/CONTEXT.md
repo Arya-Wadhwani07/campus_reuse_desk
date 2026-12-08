@@ -98,13 +98,17 @@ _Last updated: 2026-12-07 by Aditya and Codex._
 
 - Repeated five warm runs per workflow on the final retention image at 2 vCPUs. All ten passed the showcase checks. Allocation p95 was 34.5 seconds and recovery p95 was 59.5 seconds, with zero retained-booking retries. See [final retention benchmark](STATUS.md#checkpoint-5-final-retention-warm-p95).
 
+- Removed avoidable policy and route repair turns in a candidate image. Five passing samples used three model calls per allocation and five per recovery. A separate recovery proposed a partial route after a travel conflict, so the deployment kept the verified final-retention image at the new 2-vCPU default. See [benchmark and ordinary configuration](STATUS.md#checkpoint-5-fewer-model-calls-at-2-vcpus).
+
+- Closed Checkpoint 5 backend verification. Rechecked the pinned 2-vCPU deployment, reran the full test suite on the verified runtime source, and prepared [Arya's handoff](BACKEND_HANDOFF.md) for private delivery.
+
 **Not done yet**
 - The capstone operator owns browser renewal. Publishing and verifying a replacement grant is still pending.
 - Both planning p95 targets remain open on the final retention image. Visible browser progress, final evaluation report, alert activation and delivery evidence, CI, and the console are pending.
 
 **Next tasks, in order**
-1. Aditya: package the verified backend and its planning, security, and monitoring captures for handoff. Keep the benchmark percentiles and subsequent optimization samples separate in the evaluation report.
-2. Arya: start the console on `arya` after the handoff. Then verify both integrated showcases together.
+1. Arya: import the private handoff and start the console fixtures on `arya`. Aditya supplies fresh role grants and confirms live Cloud Run access for the joint replay.
+2. Both: verify the integrated browser showcases. Keep the verified-image benchmark and the subsequent optimization samples separate in the evaluation report.
 
 ## Key decisions
 
@@ -137,6 +141,7 @@ Append one line per session, newest last. Say who, what changed, and what is lef
 | 2026-12-06 | Arya + Claude Code | First commit on `main`. On branch `arya/frontend-and-standards`: added the operations console requirement (UI-01..UI-14, Q-06, D8), checkpoint-commit and coding standards, root `CLAUDE.md`/`AGENTS.md` pointers. | Push and PR pending the visibility decision; D8 front-end stack. |
 | 2026-12-06 | Arya + Claude Code | Pushed `main` publicly; renamed the working branch to the long-lived personal branch `arya` and pushed it; switched the branch convention in AGENTS.md to personal branches. Coding paused until Aditya is set up. | Aditya onboarding, branch protection, D8, PR from `arya` to `main`. |
 | 2026-12-06 | Arya + Claude Code | Added the PR template; switched to merge-commit-only merges; opened and merged the first PR (`arya` → `main`); enabled branch protection on `main`; created the `aditya` branch. | Aditya's collaborator invite; CI check to require once CI exists; D1, D8. |
+| 2026-12-06 | Arya + Claude Code | Recorded the collaborator invitation for Aditya. | Acceptance and local setup. |
 | 2026-12-06 | Aditya + Codex | Completed the audit follow-up on local `main`. Set ownership and model choices, clarified permission and transaction requirements, added two demo cases and both personal workflows. | Shared contract sign-off, collaborator access, cloud setup, and implementation. |
 | 2026-12-06 | Aditya + Codex | Selected the frontend stack, fixed the v1 API and browser boundaries, and wrote two versioned fixture exchanges and independent setup steps. | Publish the planning changes, then start console work and Cloud Run setup on the personal branches. |
 | 2026-12-06 | Aditya + Codex | Clarified operational scope, separated showcase controls, and documented p95 response-time targets and the exact approval gate. | Implement and measure those behaviors after setup. |
@@ -157,3 +162,5 @@ Append one line per session, newest last. Say who, what changed, and what is lef
 | 2026-12-08 | Aditya + Codex | Recorded ten warm baseline timings and two comparison pairs. Fixed managed pickup ordering and verified it through the emulator and both deployed showcases. | Updated-image p95, remaining API and browser timings, evaluation report, and console handoff. |
 | 2026-12-08 | Aditya + Codex | Measured five warm runs per workflow at 2 vCPUs, captured HTTP and Hermes setup timing, and checked retained pickups in both proposal paths. | Recovery target, repeated measurements on the final image, browser timings, evaluation report, and console handoff. |
 | 2026-12-08 | Aditya + Codex | Verified five warm runs per workflow at 2 vCPUs on the final retention image. Captured the p95s, setup evidence, and exact Firestore results for all ten runs. | Both planning p95 targets, browser timings, evaluation report, and console handoff. |
+| 2026-12-08 | Aditya + Codex | Verified fewer model calls across five passing samples per workflow and captured a failed partial recovery separately. Verified the ordinary Firestore database and approved image at 2 vCPUs and stopped the instance. | Both p95 targets and candidate release acceptance. |
+| 2026-12-08 | Aditya + Codex | Reverified the pinned source and 2-vCPU deployment, reconciled the API notes with the runtime, and prepared Arya's private handoff. | Arya's live access check, console development, and joint integration evidence. |

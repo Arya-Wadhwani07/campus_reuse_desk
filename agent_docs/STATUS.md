@@ -239,3 +239,24 @@ On December 8, 2026 PT, the final retention image from `e3815f4` passed five all
 Both final p95s exceeded their targets. Recovery improved by 19.1 seconds against the previous 2-vCPU series and had no retained-booking retries. Its slowest run spent 50.9 seconds in recorded model requests. The slowest allocation needed four model calls. The other four used three. The benchmark used nearest-rank p95, so the longest of five samples determined each p95. The planning totals include queue time and every replan. Human waits, fixture pauses, and warm-up are recorded separately.
 
 All five recoveries blocked the stale approval, confirmed Engineering's exact pickup window, preserved the eight chairs, and amended both loans once after human review. All five allocations retrieved the missing policy, resolved the loading-slot conflict, and created one booking after reviewer approval. [Raw timing, setup, and receipt evidence](../eval/results/checkpoint5-final-retention-warm-p95.json)
+
+## Checkpoint 5 fewer model calls at 2 vCPUs
+
+An exact-ID policy lookup now accepts the IDs alone, with the same section and search limits. Managed proposals order fixed pickup windows and reuse mandatory citations only when the case already retrieved the current version. The route validator reports the exact missing directed leg. Hermes reuses current handoff evidence after confirmation and still searches when a rule is missing. The runtime candidate keeps the collected-pickup fix and all existing itinerary, operator, and reviewer authorization checks.
+
+| Workflow | Passing runs | Calls per passing run | Prior p95 | Candidate p95 | Target |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Allocation | 5/5 | 3 | 34.5 s | 32.5 s | ≤30 s |
+| Coordinated recovery | 5/6 | 5 | 59.5 s | 57.6 s | ≤45 s |
+
+The five passing runs per workflow determined the nearest-rank p95s. Across those passing samples, allocation used 15 model calls versus 16 previously, and recovery used 25 versus 28. Three allocation runs and two passing recovery runs met their time targets. The retained-booking retry stayed absent, and the verifier matched the approved revisions and receipts in Firestore. Cloud Logging showed Hermes ready before all 28 sessions across the eleven attempts. The 66 local tests, Ruff, mypy, and the medium- and high-severity Bandit gate passed.
+
+On one recovery attempt, the confirmed Engineering display could not fit after Event B's original pickup sequence. Hermes reached review with a partial proposal that omitted the display. Event B was ready at 09:48 with a shortfall, and the verifier stopped before approval because the showcase requires the complete 09:58 route. The stale approval had already been blocked. Both Firestore reservations still pointed to their original revisions. A fresh recovery sample passed the full verifier. [Timing, failed proposal, and unchanged loan evidence](../eval/results/checkpoint5-call-reduction-warm-p95.json)
+
+## Ordinary deployment at 2 vCPUs
+
+The instance keeps the previously verified final-retention image from `e3815f4` because the call-reduction candidate missed a showcase quality check. It uses 2 vCPUs, 1 GiB, the bundled policy, and `campus-reuse-eval-ordinary`. Authenticated health returned 200, fixture actions returned 404, and the ordinary recovery case, committed revision and loan matched an independent Firestore read and its saved receipt. The instance was stopped and the retained configuration was read back. [Ordinary deployment runbook](DEPLOYED_SHOWCASES.md#ordinary-deployment) · [Deployment and benchmark evidence](../eval/results/checkpoint5-call-reduction-warm-p95.json)
+
+## Checkpoint 5 backend handoff
+
+Backend verification closed on December 8, 2026 PT. We ran all 66 tests from an isolated export of `e3815f4`, including the fixture contracts and both authenticated showcase tests. We matched that source to the pinned retention image and confirmed Cloud Run generation 130 is stopped at 2 vCPUs and 1 GiB with the ordinary Firestore database and fixture controls disabled. The authenticated API and receipt checks and both live showcases are linked as recorded evidence. Arya's own Cloud Run access and the integrated browser replay remain to be checked together. [Handoff](BACKEND_HANDOFF.md) · [Verification record](../eval/results/checkpoint5-backend-handoff.json)

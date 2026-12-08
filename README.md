@@ -17,12 +17,13 @@ Campus Reuse Desk is an equipment-loan application under development for CSCI 59
 | [agent_docs/CAMPUS_DATA.md](agent_docs/CAMPUS_DATA.md) | Versioned campus data, policy retrieval, department channels, and route rules |
 | [Local backend walkthrough](agent_docs/LOCAL_BACKEND.md) | Credentials, API startup, and the two authenticated showcase checks |
 | [Deployed showcases](agent_docs/DEPLOYED_SHOWCASES.md) | Cloud Run authentication, isolated fixtures, and deployed API replay |
+| [Checkpoint 5 backend handoff](agent_docs/BACKEND_HANDOFF.md) | Verified frontend starting point, access, walkthroughs, and latency |
 | [agent_docs/TEAMMATE_BRIEF.md](agent_docs/TEAMMATE_BRIEF.md) | Two-page project summary |
 | [Aditya's workflow](agent_docs/Aditya_workflow.md) | Backend, Hermes, Firestore, Cloud Run, and verification checkpoints |
 | [Arya's workflow](agent_docs/Arya_workflow.md) | Interactive operations console, contract fixtures, and browser verification checkpoints |
 | [agent_docs/reference_docs/](agent_docs/reference_docs/) | Assignment 4 master and the Capability-to-Code Map template (unchanged) |
 
-Aditya will implement and verify the full backend, including the deployed Hermes workflows, before handing it to Arya. Arya will then build the console against the verified API and use the sample exchanges for browser regression tests.
+The backend and deployed Hermes workflows have been verified. The [handoff](agent_docs/BACKEND_HANDOFF.md) gives Arya the tested backend source for console development and browser regression tests.
 
 ## Planned demo
 
@@ -78,7 +79,7 @@ uv run python -m campus_reuse_desk.firestore_probe read 'REPLACE_WITH_PROBE_ID'
 
 ## Deploy
 
-The `Dockerfile` packages the API and the pinned Hermes build for the `campus-reuse-desk` Cloud Run Instance in `us-west1`. Configure the two Firestore settings above, the dedicated `campus-reuse-runtime` service account, and IAM-protected ingress. See [Aditya’s provider checkpoint](agent_docs/Aditya_workflow.md#2-prove-the-cloud-run-and-provider-path) and [verification status](agent_docs/STATUS.md) for the authorized deployment and smoke-test requirements.
+The `Dockerfile` packages the API and the pinned Hermes build for the `campus-reuse-desk` Cloud Run Instance in `us-west1`. The ordinary deployment uses 2 vCPUs, 1 GiB, the dedicated `campus-reuse-runtime` service account, and IAM-protected ingress. See the [ordinary deployment runbook](agent_docs/DEPLOYED_SHOWCASES.md#ordinary-deployment) for the Firestore database, image digest, and verification steps.
 
 ## Capability-to-Code Map
 

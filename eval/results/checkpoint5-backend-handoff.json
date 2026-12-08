@@ -1,0 +1,54 @@
+{
+  "checkpoint": 5,
+  "verification_date_pt": "2026-12-08",
+  "tested_runtime_source": "e3815f45d84006891a41b866414ff936dff624c4",
+  "original_arya_branch_tip": "8112bc2914d3e327dbc6d35c5ec3b6d651846935",
+  "local_verification": {
+    "method": "Extracted Git archive of the verified runtime source, checked interpreter import location, then used the isolated loopback Firestore emulator and full pytest suite.",
+    "passed": 66,
+    "scope": "Includes the API v1 fixtures and both role-checked showcase workflows with scripted model decisions."
+  },
+  "current_cloud_readback": {
+    "image": "us-west1-docker.pkg.dev/project-1-511601/campus-reuse-desk/backend@sha256:b397870570ee0781734efb73faeed892e7e4ab0faf9dd8b12564e18404a6961c",
+    "cpu": 2,
+    "memory": "1Gi",
+    "database": "campus-reuse-eval-ordinary",
+    "database_location": "us-west1",
+    "firestore_type": "FIRESTORE_NATIVE",
+    "generation": "130",
+    "state": "INSTANCE_STOPPED",
+    "showcase_controls": false,
+    "custom_policy_path": false,
+    "public_member_in_instance_invoker_binding": false,
+    "observed_at_utc": "2026-12-08T19:07:04.1755091Z"
+  },
+  "archived_authenticated_ordinary_check": {
+    "health_http": 200,
+    "fixture_action_http": 404,
+    "database": "campus-reuse-eval-ordinary",
+    "case_id": "2632f8e362c6452eb1e00ec6f5db2c45",
+    "revision_id": "fbf992a3b2d442d2bc5c018d6053f292",
+    "loan_id": "loan-002926943de4496089ac65fdcb147c39",
+    "commit_id": "804e324725c44e2dbcfa75cf6fe7f62c",
+    "authenticated_api_and_firestore_match": true
+  },
+  "archived_live_benchmark": "checkpoint5-final-retention-warm-p95.json",
+  "archived_live_check_by_workflow": {
+    "allocation": {
+      "count": 5,
+      "planning_median_ms": 27574,
+      "planning_p95_ms": 34460,
+      "example_case_id": "06cbdec993a24cdea2b2e3265e5653a6",
+      "example_verified_receipt": "1fa210a73ce446af9087779d18ae8dd6"
+    },
+    "recovery": {
+      "count": 5,
+      "planning_median_ms": 53650,
+      "planning_p95_ms": 59512,
+      "example_case_id": "640efc743d5d49f7b1da64834aae71d2",
+      "example_verified_receipt": "2f267b2f016a4c58b979e31820521a42"
+    }
+  },
+  "recorded_candidate": "checkpoint5-call-reduction-warm-p95.json",
+  "access_status": "Existing operator access was used for deployment readback. Arya can start with local fixtures. Arya must use an approved Cloud Run identity and fresh separate application grants for a scheduled live session."
+}

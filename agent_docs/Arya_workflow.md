@@ -6,7 +6,7 @@ Build one live case workspace first. The viewer should be able to follow the req
 
 ## 1. Verify the backend handoff and set up the console
 
-Start from the tested backend commit. Run the authenticated API walkthroughs for both workflows using Aditya’s handoff and verify that the returned revision IDs and receipts match what you expect from the contract. Use the fixture app below for repeatable browser checks.
+Use the [Checkpoint 5 backend handoff](BACKEND_HANDOFF.md) to import the tested backend and open the contract fixtures. Review the two recorded live walkthroughs, then start the fixture app below for repeatable browser checks. Coordinate a live replay with Aditya when the Cloud Run access and fresh role grants are ready. Check the returned revision IDs and receipts against the contract behavior.
 
 Use **Python 3.12, a FastAPI router, Jinja2 3.1 templates, HTMX 2.0.11, plain CSS, and a small amount of vanilla JavaScript**. Use **pytest and Playwright for Python with Chromium** for browser checks. This lets us deploy HTML, static assets, and JSON routes in one FastAPI application on the Cloud Run Instance. HTMX can refresh a case timeline or submit a review without reloading the whole page. [FastAPI templates](https://fastapi.tiangolo.com/advanced/templates/) · [HTMX polling](https://htmx.org/docs/#polling) · [Playwright Python tests](https://playwright.dev/python/docs/test-runners)
 
@@ -23,7 +23,7 @@ $env:UV_PYTHON_INSTALL_DIR = "$PWD\.cache\python"
 uv run --no-project --python 3.12 --with fastapi --with uvicorn --with "jinja2>=3.1,<3.2" --with python-multipart uvicorn campus_reuse_desk.console.dev_app:app --app-dir src --reload
 ```
 
-Once the shared `pyproject.toml` and lockfile exist, use `uv sync --group dev` and run the app with the locked dependencies. Set `PLAYWRIGHT_BROWSERS_PATH` to `$PWD\.cache\playwright`, run `uv run playwright install chromium`, then run `uv run pytest tests/e2e/console --browser chromium`.
+Add the console dependencies to the shared `pyproject.toml` and update `uv.lock` on `arya`. Once Playwright and its pytest integration are in the locked dev group, set `PLAYWRIGHT_BROWSERS_PATH` to `$PWD\.cache\playwright`, run `uv run playwright install chromium`, and run `uv run pytest tests/e2e/console --browser chromium`.
 
 **Check:** The local app opens at `http://127.0.0.1:8000/console/cases`. It renders both sample cases, lets you switch between fixture roles, and loads HTMX and CSS from local assets. Each action has an exact request and response example.
 

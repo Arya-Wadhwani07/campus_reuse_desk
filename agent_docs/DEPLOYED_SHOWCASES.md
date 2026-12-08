@@ -2,6 +2,24 @@
 
 The capstone Cloud Run Instance in `project-1-511601`, `us-west1` runs the backend image by digest. It uses the [verified Edu OAuth startup and mount](EDU_OAUTH.md), its dedicated runtime service account, and Cloud Run IAM at ingress. The baseline used `campus-reuse-eval-allocation` and `campus-reuse-eval-recovery`. The latency follow-up uses `campus-reuse-eval-perf-allocation` and `campus-reuse-eval-perf-recovery`. The runtime account has conditional IAM access for each exact database name. Fixture writes require an explicitly enabled scenario clock, a named evaluation database, and the assigned staff role.
 
+## Ordinary deployment
+
+`campus-reuse-desk` uses 2 vCPUs, 1 GiB of memory, the bundled policy, and the `campus-reuse-eval-ordinary` Firestore database. Keep the private ingress, runtime service account, and USC Edu OAuth mount when updating the instance. Use the image digest in the latest verified deployment evidence. [Deployment evidence](../eval/results/checkpoint5-call-reduction-warm-p95.json) · [Cloud Run CPU configuration](https://docs.cloud.google.com/run/docs/configuring/instances/cpu)
+
+Run the following from the repository in PowerShell when restoring the ordinary deployment after a fixture run.
+
+```powershell
+$capstoneProof = Get-Content 'eval/results/checkpoint5-call-reduction-warm-p95.json' -Raw | ConvertFrom-Json
+$capstoneImage = $capstoneProof.restored.image
+gcloud beta run instances update campus-reuse-desk --project=project-1-511601 --region=us-west1 --cpu=2 --memory=1Gi "--image=$capstoneImage" --update-env-vars=CAPSTONE_FIRESTORE_DATABASE=campus-reuse-eval-ordinary --remove-env-vars=CAPSTONE_DEMO_START,CAPSTONE_POLICY_PATH
+```
+
+Wait for the active digest and resource limits to match. Verify authenticated health and that the staff session exposes no fixture actions. Read an existing case through the authenticated API and compare its committed revision and loan with Firestore. Stop the instance between sessions after the checks. A restart uses the configured 2 vCPUs and ordinary database.
+
+```powershell
+gcloud beta run instances stop campus-reuse-desk --project=project-1-511601 --region=us-west1
+```
+
 ## Set up a run
 
 1. Set `CAPSTONE_API_ENABLED=true`, `CAPSTONE_DEMO_START=2026-12-09T07:20:00-08:00`, and `CAPSTONE_FIRESTORE_DATABASE` to the selected fresh evaluation database. Configure the project and role grants as described in [Local backend](LOCAL_BACKEND.md#run-the-http-process). Use `campus-reviewer`, `campus-staff`, and `operator-engineering` scoped to `engineering-av` for the walkthrough. Issue separate requester, other requester, and other operator grants. Supply only the SHA-256 digests to Cloud Run.
@@ -9,17 +27,22 @@ The capstone Cloud Run Instance in `project-1-511601`, `us-west1` runs the backe
 3. From the repo root, pass the verifier a private JSON file of short-lived application grant values under `requester`, `other`, `staff`, `reviewer`, `operator`, and `wrong_operator`. Use an operator-authorized terminal and keep this file out of Git and build output. The verifier sends the Cloud Run identity in `X-Serverless-Authorization` and the application role grant in `Authorization`. [Cloud Run authentication headers](https://docs.cloud.google.com/run/docs/authenticating/service-to-service#acquire_and_configure_the_id_token)
 
    ```powershell
-   $env:CAPSTONE_RUN_ID_TOKEN = (gcloud auth print-identity-token).Trim()
    $endpoint = 'https://campus-reuse-desk-99344028053.us-west1.run.app'
-   .venv/Scripts/python.exe scripts/verify_deployed_showcase.py allocation --url $endpoint --grants .cache/checkpoint5-role-tokens.json --output .cache/allocation-proof.json
-   Remove-Item Env:CAPSTONE_RUN_ID_TOKEN
+   $grantFile = Read-Host 'Path to the private application test grants JSON'
+   New-Item -ItemType Directory -Path .cache -Force | Out-Null
+   $env:CAPSTONE_RUN_ID_TOKEN = (gcloud auth print-identity-token).Trim()
+   try {
+       uv run --locked python scripts/verify_deployed_showcase.py allocation --url $endpoint --grants "$grantFile" --output .cache/allocation-proof.json
+   } finally {
+       Remove-Item Env:CAPSTONE_RUN_ID_TOKEN -ErrorAction SilentlyContinue
+   }
    ```
 
 4. After allocation completes, switch the same instance to the separate recovery database. Wait for the update to finish, obtain a fresh Cloud Run identity token, and run the same command with `recovery` as the workflow. The verifier seeds each selected fixture through the staff route and exercises retrieval, a conflict, human decisions, and the persisted commit receipt. Keep completed databases for evidence. Use an empty evaluation database for a new replay.
 
 ## Ordinary intake and pending-review durability
 
-The [ordinary verifier](../scripts/verify_deployed_ordinary.py) uses `campus-reuse-eval-ordinary` and the catalog's December 9 schedule. The database starts with the validated `campus-v1` catalog and policy and zero reservations. Enable the normal API, remove `CAPSTONE_DEMO_START`, and use the same Cloud Run identity and scoped application credentials as above. Supply a short-lived Google Cloud access token for the verifier's independent Firestore reads in `CAPSTONE_ORDINARY_FIRESTORE_TOKEN`.
+The [ordinary verifier](../scripts/verify_deployed_ordinary.py) used `campus-reuse-eval-ordinary` and the catalog's December 9 schedule. The original run started with the validated `campus-v1` catalog and policy and zero reservations. The current database contains its verified recovery and booking records. Use those records for a read-only ordinary smoke check. A fresh durability replay needs fresh evaluation data and its own verifier configuration. Enable the normal API, remove `CAPSTONE_DEMO_START`, and use the same Cloud Run identity and scoped application credentials as above. Supply a short-lived Google Cloud access token for the verifier's independent Firestore reads in `CAPSTONE_ORDINARY_FIRESTORE_TOKEN`.
 
 Run `start` with a private grants file and a proof path under `.cache`. The verifier submits and approves the dated loan, reports unavailability against the allocated equipment, and records the exact recovery revision waiting for approval. After a complete stop and start, run `after_stop_start` with the same proof path. Deploy a distinct image digest against the same Firestore database and run `after_redeploy`. Both comparisons check the proposal, case timeline, original review decision, reservation, and holds. Run `approve` to accept the original pending revision, replay the decision, and compare the amended reservation and its replacement hold with Firestore.
 
@@ -41,6 +64,6 @@ Once the rollout serves the selected database, provide the Cloud Run identity an
 .venv/Scripts/python.exe scripts/measure_deployed_planning.py allocation --url $endpoint --database campus-reuse-eval-p95a01 --grants .cache/checkpoint5-role-tokens.json --output .cache/allocation-warm.json
 ```
 
-The verifier primes the authenticated API and seeds the fixture before waiting out 45 seconds from the first healthy response. It runs the same showcase assertions and checks the committed revision and receipt in Firestore. Record the deployment generation before and after each sample. Sum queue time and Hermes session duration across each case's planning segments. Keep operator waits, reviewer waits, fixture pauses, rollout time, and warm-up outside that sum. The verifier logs HTTP round trips for intake and reviewer actions and calculates the time until the backend records its first planning event. Use the console separately to measure when that progress becomes visible to a person. Report every sample and use nearest rank for observed p95. Restore the ordinary database and disable showcase controls after the run.
+The verifier primes the authenticated API and seeds the fixture before waiting out 45 seconds from the first healthy response. It runs the same showcase assertions and checks the committed revision and receipt in Firestore. Record the deployment generation before and after each sample. Sum queue time and Hermes session duration across each case's planning segments. Keep operator waits, reviewer waits, fixture pauses, rollout time, and warm-up outside that sum. The verifier logs HTTP round trips for intake and reviewer actions and calculates the time until the backend records its first planning event. Use the console separately to measure when that progress becomes visible to a person. Report every sample and use nearest rank for observed p95. Return to the [ordinary deployment](#ordinary-deployment) after the run.
 
 When comparing latency changes, pin the image and vCPU allocation separately. Match the `hermes_setup_timing` Cloud Logging entries to the case and run IDs in the trace. Negative readiness offsets indicate that the runner finished imports before the planning session started. These setup spans can overlap. Use the observed session duration for the end-to-end total.
