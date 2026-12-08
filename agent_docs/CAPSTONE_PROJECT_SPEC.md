@@ -120,7 +120,7 @@ Both showcases use the deployed application and actual role-checked endpoints. C
 
 ## Two-person split
 
-Aditya completes and verifies the full backend on `aditya`, including the Cloud Run deployment, Firestore, the APIs, and both operational Hermes workflows. After he hands off the verified backend and test walkthroughs, Arya starts the console on `arya` using the API contract and fixture JSON. Both verify the integrated showcases and prepare grading evidence. Each teammate keeps their own process log. [Aditya's workflow](Aditya_workflow.md) · [Arya's workflow](Arya_workflow.md)
+Aditya verified the backend on `aditya`, including Cloud Run, Firestore, the APIs, and both Hermes workflows. He is implementing the console and integration on `aditya-console` using that verified backend, the API contract, and the fixture JSON. We submit shared grading evidence and each keep an individual process log describing our own contributions. [Backend workflow](Aditya_workflow.md) · [Console workflow](Arya_workflow.md)
 
 ## Submission evidence checklist
 

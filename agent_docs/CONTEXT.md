@@ -44,10 +44,10 @@ This file is the handoff between every working session, human or AI, for **Arya*
 
 | Person | Track | Owns (see the module table in AGENTS.md) |
 | --- | --- | --- |
-| Arya | Frontend | Interactive operations console and browser checks. [Arya's workflow](Arya_workflow.md) |
-| Aditya | Backend | Agents, department integrations, planning, Firestore, role enforcement, APIs, Cloud Run, and backend checks. [Aditya's workflow](Aditya_workflow.md) |
+| Arya | Team submission | Shared deliverables and his individual process log. |
+| Aditya | Implementation | Verified backend on `aditya`; console and integration on `aditya-console`. [Backend workflow](Aditya_workflow.md) · [Console workflow](Arya_workflow.md) |
 
-- **Shared:** use the selected [API contract and fixture responses](API_CONTRACT.md). Aditya verifies the entire backend, then hands it off to Arya for console implementation. Both teammates verify the integrated app and final grading evidence.
+- **Shared:** use the selected [API contract and fixture responses](API_CONTRACT.md) and verify the integrated app and final grading evidence. Aditya is implementing the console after verifying the backend.
 - **Individual:** each person writes and submits their own `process_logs/<name>/PROCESS_LOG.md` (200–300 words).
 
 ## Current state
@@ -101,14 +101,15 @@ _Last updated: 2026-12-07 by Aditya and Codex._
 - Removed avoidable policy and route repair turns in a candidate image. Five passing samples used three model calls per allocation and five per recovery. A separate recovery proposed a partial route after a travel conflict, so the deployment kept the verified final-retention image at the new 2-vCPU default. See [benchmark and ordinary configuration](STATUS.md#checkpoint-5-fewer-model-calls-at-2-vcpus).
 
 - Closed Checkpoint 5 backend verification. Rechecked the pinned 2-vCPU deployment, reran the full test suite on the verified runtime source, and prepared [Arya's handoff](BACKEND_HANDOFF.md) for private delivery.
+- Implemented the local case list, requester intake, and cursor-based workspace on the verified backend base. Both recordings use the standalone [development fixture console](../README.md#development-fixture-console).
 
 **Not done yet**
 - The capstone operator owns browser renewal. Publishing and verifying a replacement grant is still pending.
-- Both planning p95 targets remain open on the final retention image. Visible browser progress, final evaluation report, alert activation and delivery evidence, CI, and the console are pending.
+- Both planning p95 targets remain open on the final retention image. Live browser progress, remaining console actions, the final evaluation report, alert delivery evidence, and CI verification are pending.
 
 **Next tasks, in order**
-1. Arya: import the private handoff and start the console fixtures on `arya`. Aditya supplies fresh role grants and confirms live Cloud Run access for the joint replay.
-2. Both: verify the integrated browser showcases. Keep the verified-image benchmark and the subsequent optimization samples separate in the evaluation report.
+1. Aditya: complete Checkpoint 7 on `aditya-console`. Add the evidence, proposal revisions, itinerary, and reviewer, operator, and staff actions.
+2. Aditya: integrate the browser with the authenticated backend. We verify both live workflows and keep the verified-image benchmark and subsequent optimization samples separate in the evaluation report.
 
 ## Key decisions
 
@@ -164,3 +165,4 @@ Append one line per session, newest last. Say who, what changed, and what is lef
 | 2026-12-08 | Aditya + Codex | Verified five warm runs per workflow at 2 vCPUs on the final retention image. Captured the p95s, setup evidence, and exact Firestore results for all ten runs. | Both planning p95 targets, browser timings, evaluation report, and console handoff. |
 | 2026-12-08 | Aditya + Codex | Verified fewer model calls across five passing samples per workflow and captured a failed partial recovery separately. Verified the ordinary Firestore database and approved image at 2 vCPUs and stopped the instance. | Both p95 targets and candidate release acceptance. |
 | 2026-12-08 | Aditya + Codex | Reverified the pinned source and 2-vCPU deployment, reconciled the API notes with the runtime, and prepared Arya's private handoff. | Arya's live access check, console development, and joint integration evidence. |
+| 2026-12-08 | Aditya + Codex | Built the Checkpoint 6 console foundation and two local fixture replays on the verified backend base. | Checkpoint 7 console actions and evidence panels, then authenticated integration. |

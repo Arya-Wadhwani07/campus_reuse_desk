@@ -9,9 +9,9 @@ The two sample exchanges are executable design examples for the frontend fixture
 
 ## Implementation boundary
 
-Use Python 3.12, FastAPI, and Pydantic 2 for versioned JSON under `/api/v1`. Aditya owns the schemas in `src/campus_reuse_desk/contracts/`, the JSON routes in `web/api/`, authentication, and the service that reads or changes durable state. Arya owns `src/campus_reuse_desk/console/`, including its HTML routes, templates, and static assets. Both tracks use the versioned response shapes below.
+We use Python 3.12, FastAPI, and Pydantic 2 for versioned JSON under `/api/v1`. The JSON API in `web/api/` and the console in `src/campus_reuse_desk/console/` share the response shapes below.
 
-The production FastAPI process serves both surfaces on the same origin. JSON routes and HTML routes call the same authenticated application service using the current request's actor and scope. Jinja renders the service response and HTMX requests HTML fragments. Arya's standalone development app injects a fixture provider behind that same interface. Switching to production changes the provider wiring and preserves the templates. The production entry point uses the live provider and cannot select the fixture provider by a browser parameter.
+The standalone development app uses a fixture provider. Jinja renders the case view and HTMX requests incremental timeline fragments. At integration we will serve both surfaces from the same origin and call the same authenticated application service using the current request's actor and scope. The production entry point will use the live provider.
 
 The browser exchanges an assigned application bearer grant at `POST /api/v1/session`. The server returns the session as a Secure, HttpOnly, SameSite=Strict cookie and a CSRF value in the JSON body. Cookie-authenticated writes require `X-CSRF-Token`, and `DELETE /api/v1/session` clears the cookie. Direct API clients use an application bearer grant. The Hermes USC Edu login is separate. Live form actions enforce role, case scope, and CSRF checks on the server. Case actions are hints for what to render. Aditya rechecks the authorization and state on every write. Requesters never receive other organizations' records, operators see only assigned requests, and a Hermes disruption run gets only the affected reservations enumerated by the server.
 

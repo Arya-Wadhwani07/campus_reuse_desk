@@ -1,0 +1,10 @@
+{% for entry in workspace.events %}
+  <li id="event-{{ entry.event_id }}" class="event">
+    <div class="event-meta">
+      <span class="event-actor">{{ 'Hermes' if entry.actor == 'hermes' else entry.actor|capitalize }}</span>
+      <time datetime="{{ entry.occurred_at.isoformat() }}">{{ entry.occurred_at|campus_time }}</time>
+    </div>
+    <p><strong>{{ 'Request received' if entry.kind == 'request_submitted' else entry.kind|replace('_', ' ')|capitalize }}</strong></p>
+    <p>{{ entry.summary }}</p>
+  </li>
+{% endfor %}

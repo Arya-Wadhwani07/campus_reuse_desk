@@ -1,0 +1,9 @@
+{% set case = workspace.case %}
+<h2>Current status</h2>
+<p class="status {{ case.state }}">{{ 'Amendments confirmed' if case.kind == 'recovery' and case.state == 'committed' else state_labels[case.state] }}</p>
+{% if case.next_action %}
+  <p class="next-action"><strong>Next step</strong> {{ case.next_action }}</p>
+{% endif %}
+{% if case.current_revision_id %}
+  <p class="muted small">Revision <code>{{ case.current_revision_id }}</code></p>
+{% endif %}

@@ -1,0 +1,6 @@
+{% include "poll.html" %}
+{% if workspace.events %}
+  <ol id="timeline-events" hx-swap-oob="beforeend">{% include "events.html" %}</ol>
+  <section id="case-status" hx-swap-oob="innerHTML">{% include "case_status.html" %}</section>
+  <section id="case-loans" hx-swap-oob="innerHTML">{% include "case_loans.html" %}</section>
+{% endif %}

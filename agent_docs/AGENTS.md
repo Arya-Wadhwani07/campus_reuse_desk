@@ -49,7 +49,7 @@ The deadline is **Thursday, Dec 10, 2026, 11:59 PM** (America/Los_Angeles). Work
 | --- | --- |
 | Sun Dec 6 | Publish the finalized API and showcase samples. Confirm collaborator access and cloud budget. Start Cloud Run and Edu OAuth preflight once authorized. |
 | Mon Dec 7 | **Aditya:** verify the deployed Hermes tool call and build both backend workflows. |
-| Tue Dec 8 | Target backend verification, including injection and durability checks, then handoff. **Arya:** start the console after handoff. |
+| Tue Dec 8 | Complete backend verification, then start the console against the verified API and fixtures. |
 | Wed Dec 9 | Evaluation harness runs (full agent against one-pass baseline, with repeats). Evaluation report, slides (10 or more), README with Capability-to-Code Map. **Code freeze at 8 PM.** |
 | Thu Dec 10 | Record and check the 5–10 min MP4. Fill in the map's line numbers against the frozen commit. Individual process logs. **Submit by 6 PM**, leaving a buffer before 11:59 PM. |
 
@@ -112,7 +112,7 @@ Planned package layout:
 | `workflow/` | Aditya | Firestore store, immutable revisions, review pause and resume, transactional commit with idempotent decision IDs, and audit events. |
 | `security/` | Aditya | Authentication, role and case scope, rate limiting, and server validation. |
 | `web/api/` | Aditya | FastAPI JSON routes, request identity, and v1 payloads. |
-| `console/` | Arya | HTML routes, Jinja2 templates, locally served HTMX and CSS, and browser verification (UI-01..UI-14). |
+| `console/` | Aditya | HTML routes, Jinja2 templates, locally served HTMX and CSS, and browser verification (UI-01..UI-14). |
 | `observability/` | Aditya | Structured logs with case and run IDs, latency and failure metrics, and blocked or stale approvals. |
 
 Empty folders hold a `.gitkeep` until real files arrive.
@@ -174,9 +174,9 @@ These are non-negotiable unless both teammates agree and the spec is updated.
 
 ## Team split and shared contracts
 
-- **Aditya:** backend, including domain fixtures, policies, Hermes and adapters, API and auth, Firestore workflow, Cloud Run, and backend tests. Follow [Aditya's workflow](Aditya_workflow.md).
-- **Arya:** interactive operations console, including requester, reviewer, operator and staff views, timeline and evidence panels, and browser tests. Follow [Arya's workflow](Arya_workflow.md).
-- **Build order:** Aditya completes and verifies the backend, including Hermes and both deployed workflows, on `aditya`. He hands off the tested commit, API and startup instructions, and authenticated test walkthroughs. Arya then builds the console on `arya` using [API v1 and its checked-in examples](API_CONTRACT.md). Both verify the integrated showcases and prepare the final evidence.
+- **Aditya:** backend implementation and verification on `aditya`, then interactive console and integration on local `aditya-console`. Follow the [backend workflow](Aditya_workflow.md) and [console workflow](Arya_workflow.md).
+- **Shared:** team submission and final evidence. Each teammate records their own contributions and writes their own process log.
+- **Build order:** verify the complete Hermes backend first. Implement the console against that verified source and [the v1 API examples](API_CONTRACT.md). Verify the integrated showcases before recording the final evidence.
 
 `contracts/` defines the interface between tracks. Both teammates sign off on contract changes. The author records their sign-off and the other teammate reviews the PR. Update the contract tests and sample payloads in the same PR.
 
@@ -185,7 +185,7 @@ These are non-negotiable unless both teammates agree and the spec is updated.
 The GitHub repository is <https://github.com/Arya-Wadhwani07/campus_reuse_desk> (owner Arya; public, by Arya's decision on Dec 6).
 
 - `main` is always releasable and protected on GitHub: PRs only, one approval from the other teammate, stale approvals dismissed on new pushes, conversations resolved before merge, linear history not required, no force-pushes and no deletion. The required CI status check is added as soon as the CI workflow exists. Admin bypass stays available to Arya (repository owner) for emergencies only, and any bypass is recorded in the session log.
-- **Personal branches (Arya, Dec 6).** Each teammate works on one long-lived branch named after them: `arya` and `aditya`. Changes reach `main` only through a PR from that branch. Before opening a PR, rebase the branch on the latest `main` (or merge `main` into it if the branch is already shared) and resolve conflicts on the branch, never on `main`. Keep each PR small and single-purpose by opening it as soon as a checkpoint is ready, rather than letting the branch drift for days.
+- **Personal branches.** `arya` and `aditya` are the upstream personal branches. The console uses the local `aditya-console` branch to build on the pinned runtime. Before opening a PR, integrate with the latest `main` on a working branch. Keep each PR small and single-purpose.
 - PRs stay small and single-purpose. The description states what changed, how it was tested (commands and results), and which requirement IDs it covers.
 - PRs from personal branches are merged with a **merge commit** (the repository allows only this method). Squash merges would rewrite a long-lived branch's commits on `main` and make every later PR from it conflict. After a merge, fast-forward your branch to `main` (`git fetch && git merge --ff-only origin/main`). Merged branches are never deleted automatically.
 - Every PR uses `.github/pull_request_template.md`.
@@ -264,7 +264,7 @@ A3 scored 75/100. Its regrade notes point to these causes, and each one maps to 
 
 | # | Question | Status |
 | --- | --- | --- |
-| D1 | Backend and frontend ownership | Resolved Dec 6. Aditya owns the backend and Arya owns the frontend. Both own the shared contracts and integration. |
+| D1 | Backend and frontend ownership | Updated Dec 8. Aditya implements the backend and console. We submit shared deliverables as a team and each write our own process log. |
 | D2 | GitHub repository, collaborator, and submission access | Repository currently public. Branch protection is recorded in the session log. Aditya has cloned and switched to his branch. Collaborator permission and course guidance on public source visibility remain to verify. See INT-03. |
 | D3 | GCP project ID, region, and spending budget for Cloud Run, Firestore and any paid model use | Open |
 | D4 | Model setup | Resolved. Edu OAuth is primary and Claude Sonnet 5.5 through Anthropic is the paid fallback. Pin the model after the deployed check. |

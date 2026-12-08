@@ -37,6 +37,6 @@ Submit the source and README with the completed **Capability-to-Code Map**, a **
 
 ### Team split
 
-[Aditya](Aditya_workflow.md) finishes and tests the backend, including Hermes, before handoff. [Arya](Arya_workflow.md) then builds the console with FastAPI, Jinja2, and HTMX using the verified backend and the [API contract](API_CONTRACT.md).
+[Aditya](Aditya_workflow.md) verified the backend, including Hermes, and is implementing the [console](Arya_workflow.md) with FastAPI, Jinja2, and HTMX against the [API contract](API_CONTRACT.md). We submit the shared deliverables and each write our own process log.
 
 [Full project specification](CAPSTONE_PROJECT_SPEC.md) · [Assignment 4 master](reference_docs/Assignment_4_Description.pdf)

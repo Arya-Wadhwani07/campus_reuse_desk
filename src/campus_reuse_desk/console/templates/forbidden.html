@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Access required · Campus Reuse Desk{% endblock %}
+{% block main %}
+  <section class="panel empty"><h1>Access required</h1><p>{{ message }}</p><a href="{{ url_for('case_list').path }}">Return to cases</a></section>
+{% endblock %}

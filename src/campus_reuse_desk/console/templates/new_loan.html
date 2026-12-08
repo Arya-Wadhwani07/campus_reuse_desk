@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% macro error_for(key) %}
+  {% if errors.get(key) %}<span class="field-error" id="error-{{ key }}">{{ errors[key] }}</span>{% endif %}
+{% endmacro %}
+{% macro attributes(key) %}
+  {% if errors.get(key) %}aria-invalid="true" aria-describedby="error-{{ key }}"{% endif %}
+{% endmacro %}
+{% macro item_row(row, index) %}
+  {% set prefix = 'items.' ~ index ~ '.' %}
+  <div class="equipment-row" data-equipment>
+    <label>Category
+      <select name="category" required {{ attributes(prefix ~ 'category') }}>
+        <option value="">Choose equipment</option>
+        {% for key, name in equipment.items() %}
+          <option value="{{ key }}"{% if row.category == key %} selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+      {{ error_for(prefix ~ 'category') }}
+    </label>
+    <label>Quantity
+      <input type="number" name="quantity" min="1" max="10000" required value="{{ row.quantity|default(1) }}" {{ attributes(prefix ~ 'quantity') }}>
+      {{ error_for(prefix ~ 'quantity') }}
+    </label>
+    <label>Compatibility requirements <span class="optional">optional</span>
+      <input name="requirements" value="{{ row.requirements|default('') }}" placeholder="e.g. usb-c" aria-describedby="compatibility-help{% if errors.get(prefix ~ 'requirements.0') %} error-{{ prefix }}requirements.0{% endif %}">
+      {% for key in errors if key.startswith(prefix ~ 'requirements') %}{{ error_for(key) }}{% endfor %}
+    </label>
+    <button type="button" class="button quiet" data-remove-equipment>Remove item</button>
+  </div>
+{% endmacro %}
+{% block title %}New loan · Campus Reuse Desk{% endblock %}
+{% block main %}
+  <p class="crumb"><a href="{{ url_for('case_list').path }}">← All cases</a></p>
+  <section class="page-heading">
+    <div><h1>New loan request</h1><p class="muted">Enter the event schedule and equipment needs.</p></div>
+    {% if fixture_mode %}<a class="button quiet" href="{{ url_for('new_loan').path }}?example=true">Load allocation example</a>{% endif %}
+  </section>
+  {% if errors %}
+    <div class="form-error" role="alert">
+      <strong>Check the highlighted request details.</strong>
+      {% if errors.get('form') %}<p>{{ errors['form'] }}</p>{% endif %}
+    </div>
+  {% endif %}
+  <form class="panel request-form" method="post" action="{{ url_for('new_loan').path }}">
+    <fieldset>
+      <legend>Event and schedule</legend>
+      <div class="form-grid">
+        <label>Event title
+          <input name="title" required maxlength="160" value="{{ values.title|default('') }}" {{ attributes('title') }}>
+          {{ error_for('title') }}
+        </label>
+        <label>Venue
+          <select name="venue_id" required {{ attributes('venue_id') }}>
+            <option value="">Choose a venue</option>
+            {% for key, name in venues.items() %}
+              <option value="{{ key }}"{% if values.venue_id == key %} selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+          </select>
+          {{ error_for('venue_id') }}
+        </label>
+        {% for key, label in [('loan_start', 'Loan starts'), ('setup_deadline', 'Setup deadline'), ('loan_end', 'Loan ends'), ('pickup_not_before', 'Earliest pickup')] %}
+          <label>{{ label }} {% if key == 'pickup_not_before' %}<span class="optional">optional</span>{% endif %}
+            <input name="{{ key }}" type="datetime-local" value="{{ values.get(key, '') }}" {% if key != 'pickup_not_before' %}required{% endif %} {{ attributes(key) }}>
+            {{ error_for(key) }}
+          </label>
+        {% endfor %}
+      </div>
+      <p class="muted small">All dates and times are in the campus timezone (Pacific time).</p>
+    </fieldset>
+    <fieldset>
+      <legend>Equipment</legend>
+      <p class="muted small" id="compatibility-help">Separate compatibility requirements with commas. Choose HDMI (<code>hdmi</code>) or USB-C (<code>usb-c</code>) for a presentation kit.</p>
+      {{ error_for('items') }}
+      <div id="equipment-rows">
+        {% for row in values.get('items', []) %}
+          {{ item_row(row, loop.index0) }}
+        {% else %}
+          {{ item_row({}, 0) }}
+        {% endfor %}
+      </div>
+      <template id="equipment-template">{{ item_row({}, -1) }}</template>
+      <button type="button" class="button quiet" id="add-equipment">Add equipment</button>
+    </fieldset>
+    <fieldset class="options">
+      <legend>Pickup and alternatives</legend>
+      <label><input type="checkbox" name="morning_pickup"{% if 'morning_pickup' in values.pickup_preferences|default([]) %} checked{% endif %}> Prefer morning pickup</label>
+      <label><input type="checkbox" name="allow_substitutions"{% if values.allow_substitutions %} checked{% endif %}> Allow compatible substitutions</label>
+      <label><input type="checkbox" name="allow_partial"{% if values.allow_partial %} checked{% endif %}> Allow partial fulfillment</label>
+    </fieldset>
+    <div class="form-footer"><button type="submit" class="button primary">Submit request</button></div>
+  </form>
+{% endblock %}

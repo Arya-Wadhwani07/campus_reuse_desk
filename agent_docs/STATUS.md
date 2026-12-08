@@ -260,3 +260,18 @@ The instance keeps the previously verified final-retention image from `e3815f4` 
 ## Checkpoint 5 backend handoff
 
 Backend verification closed on December 8, 2026 PT. We ran all 66 tests from an isolated export of `e3815f4`, including the fixture contracts and both authenticated showcase tests. We matched that source to the pinned retention image and confirmed Cloud Run generation 130 is stopped at 2 vCPUs and 1 GiB with the ordinary Firestore database and fixture controls disabled. The authenticated API and receipt checks and both live showcases are linked as recorded evidence. Arya's own Cloud Run access and the integrated browser replay remain to be checked together. [Handoff](BACKEND_HANDOFF.md) · [Verification record](../eval/results/checkpoint5-backend-handoff.json)
+
+## Checkpoint 6 local console foundation
+
+We built the standalone case list, new-loan form, and case workspace on the verified `e3815f4` backend. The console uses the v1 response models, two checked-in recordings, and locally served HTMX 2.0.11. Recorded reviewer and operator events advance during replay. A custom valid request gets a local case and acknowledgement. Live planning for that request belongs to the authenticated integration checkpoint.
+
+We ran `uv run --locked --offline pytest -q` with local Firestore and Chromium on December 8, 2026 PT. **70 passed**, including all 66 prior backend tests and four new browser tests. The existing Starlette test-client deprecation warning was the only warning. Ruff, strict mypy, and the medium- and high-severity Bandit scan of the console also passed.
+
+| Browser check | Observed result |
+| --- | --- |
+| Case list and roles | Reviewer saw both fixture cases. Requester could open the form. Unavailable case reads returned 404 and direct intake access without the requester role returned 403. |
+| Allocation | We added and removed an equipment row, corrected a 422 without losing the other inputs, and watched the timeline move through the loading-slot conflict and pending review. The recorded confirmation showed `loan-01`, revision `loan-r2`, and pickup `annex-0940`. |
+| Coordinated recovery | The workspace showed stale approval, operator confirmation, and two finalized loans, including the preserved eight chairs. A simulated 503 and overlapping event replay preserved focus and the open disclosure, cleared the reconnect message, and displayed ten unique events. |
+| Independent input and layout | Custom request text stayed escaped and the case list reopened that request. We checked the desktop list and workspace and the form at desktop width and at 390 px without horizontal overflow. |
+
+Polling stopped after both recorded commits. Checkpoint 7 adds evidence and itinerary panels and interactive reviewer, operator, and staff actions. [Run the fixture console](../README.md#development-fixture-console) · [Browser tests](../tests/e2e/console/test_foundation.py)

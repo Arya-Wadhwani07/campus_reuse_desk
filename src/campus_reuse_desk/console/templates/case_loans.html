@@ -1,0 +1,11 @@
+<h2>Loan results</h2>
+{% for loan in workspace.loans %}
+  <article class="loan">
+    <h3>{{ loan.event_id }}</h3>
+    <p class="muted small">{{ loan.loan_id }} · revision {{ loan.committed_revision_id }}</p>
+    <ul>{% for item in loan.items %}<li>{{ item.quantity }} × {{ item.label }}</li>{% endfor %}</ul>
+    {% if loan.pickup_slot_ids %}<p class="muted small">Pickups {{ loan.pickup_slot_ids|join(', ') }}</p>{% endif %}
+  </article>
+{% else %}
+  <p class="muted">The case has no confirmed changes yet.</p>
+{% endfor %}

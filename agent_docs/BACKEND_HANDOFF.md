@@ -17,7 +17,7 @@ uv sync --locked --python 3.12
 uv run --locked pytest -q tests/unit/test_api_contract.py
 ```
 
-The fast-forward check protects any newer work on your branch. If it reports a divergence, coordinate the merge with Aditya using your current branch tip. Start with the fixture provider in [Arya's workflow](Arya_workflow.md#1-verify-the-backend-handoff-and-set-up-the-console). The [allocation fixture](../fixtures/contracts/v1/new_loan.json) and [recovery fixture](../fixtures/contracts/v1/coordinated_recovery.json) supply repeatable sample exchanges and local test roles. Fixture-based frontend work can begin with the repository and the local Python setup.
+The fast-forward check protects any newer work on your branch. If it reports a divergence, coordinate the merge with Aditya using your current branch tip. See the [console workflow](Arya_workflow.md#1-checkpoint-6-setup) for the fixture provider. The [allocation fixture](../fixtures/contracts/v1/new_loan.json) and [recovery fixture](../fixtures/contracts/v1/coordinated_recovery.json) supply repeatable sample exchanges and local test roles.
 
 The [local backend runbook](LOCAL_BACKEND.md#run-the-local-verification) gives the Firestore emulator setup for a full API run. Aditya reran all 66 tests on an export of the verified source, including the API fixture contracts and both authenticated showcase paths with scripted model decisions. The deployed traces below contain the live Hermes runs.
 

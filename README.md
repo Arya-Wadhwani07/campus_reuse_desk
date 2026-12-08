@@ -20,10 +20,10 @@ Campus Reuse Desk is an equipment-loan application under development for CSCI 59
 | [Checkpoint 5 backend handoff](agent_docs/BACKEND_HANDOFF.md) | Verified frontend starting point, access, walkthroughs, and latency |
 | [agent_docs/TEAMMATE_BRIEF.md](agent_docs/TEAMMATE_BRIEF.md) | Two-page project summary |
 | [Aditya's workflow](agent_docs/Aditya_workflow.md) | Backend, Hermes, Firestore, Cloud Run, and verification checkpoints |
-| [Arya's workflow](agent_docs/Arya_workflow.md) | Interactive operations console, contract fixtures, and browser verification checkpoints |
+| [Console workflow](agent_docs/Arya_workflow.md) | Interactive operations console, contract fixtures, and browser verification checkpoints |
 | [agent_docs/reference_docs/](agent_docs/reference_docs/) | Assignment 4 master and the Capability-to-Code Map template (unchanged) |
 
-The backend and deployed Hermes workflows have been verified. The [handoff](agent_docs/BACKEND_HANDOFF.md) gives Arya the tested backend source for console development and browser regression tests.
+We use the [verified backend source and deployment record](agent_docs/BACKEND_HANDOFF.md) as the basis for console development and browser regression tests.
 
 ## Planned demo
 
@@ -39,6 +39,28 @@ uv sync --locked --python 3.12
 ```
 
 ## Run locally
+
+### Development fixture console
+
+Start the standalone console from the repository root after the locked setup above.
+
+```powershell
+uv run --locked uvicorn campus_reuse_desk.console.dev_app:app --host 127.0.0.1 --port 8000
+```
+
+Open <http://127.0.0.1:8000/console/cases>. The Reviewer role can open both recorded cases. To test intake, switch to Requester, choose **New loan request**, and select **Load allocation example**. The example progresses through recorded timeline and loan states. A different valid request is acknowledged in memory for form testing. Its planning requires the live backend when we integrate the console.
+
+To run the browser checks in VS Code PowerShell:
+
+```powershell
+$env:PLAYWRIGHT_BROWSERS_PATH = "$PWD\.cache\playwright"
+uv run --locked playwright install chromium
+uv run --locked pytest -q tests/e2e/console
+```
+
+Third-party asset: HTMX 2.0.11 is served from the [vendored copy](src/campus_reuse_desk/console/static/vendor/htmx.min.js), with the [upstream source](https://github.com/bigskysoftware/htmx/tree/v2.0.11) and [license](src/campus_reuse_desk/console/static/vendor/HTMX-LICENSE.txt).
+
+### Backend service
 
 Start the app in one VS Code terminal and call it from another. Expect HTTP 200 and `{"status":"ok"}`. Enable authenticated routes using the [local backend walkthrough](agent_docs/LOCAL_BACKEND.md).
 

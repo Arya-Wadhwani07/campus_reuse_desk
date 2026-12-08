@@ -1,8 +1,8 @@
 # Aditya’s backend workflow
 
-**Working branch:** `aditya` after the shared planning update is available. Own Cloud Run, Firestore, authentication and role checks, the application API, Hermes, policy retrieval, department adapters, itinerary validation, reservation execution, and backend verification. Arya owns the browser console. Use the [project specification](CAPSTONE_PROJECT_SPEC.md), [requirements](REQUIREMENTS.md), and [Assignment 4 master](reference_docs/Assignment_4_Description.pdf) as the acceptance references.
+**Backend branch:** `aditya`. This workflow covers Cloud Run, Firestore, authentication and role checks, the API, Hermes, policy retrieval, department adapters, itinerary validation, reservation execution, and backend verification. For the console and integration on `aditya-console`, see the [console workflow](Arya_workflow.md). Check acceptance against the [requirements](REQUIREMENTS.md) and [Assignment 4 master](reference_docs/Assignment_4_Description.pdf).
 
-Work through the checkpoints in order. Record the command or run ID, result, and any open issue in [CONTEXT.md](CONTEXT.md) and later in `STATUS.md`. Finish and test the entire backend, including Hermes and both deployed workflows, before Arya starts the console. Use role-checked test or demo environments for reset and contention controls.
+Work through the checkpoints in order. We record the command or run ID, result, and any open issue in [CONTEXT.md](CONTEXT.md) and [STATUS.md](STATUS.md). We verified Hermes and both deployed workflows before starting the console. Use role-checked test or demo environments for reset and contention controls.
 
 ## 1. Use the defined API contract
 
@@ -74,12 +74,12 @@ Use the [deployed guardrail evidence](../eval/injection/checkpoint5-deployed-gua
 
 Use the [warm planning benchmark](DEPLOYED_SHOWCASES.md#warm-planning-benchmark) for repeated deployed planning measurements. Include every initial plan and replan in the same case total and separate human waits from elapsed machine time. Share the [verified deployment measurements](STATUS.md#checkpoint-5-final-retention-warm-p95), [candidate comparison](STATUS.md#checkpoint-5-fewer-model-calls-at-2-vcpus), and [ordinary deployment runbook](DEPLOYED_SHOWCASES.md#ordinary-deployment) with the backend handoff.
 
-Share the tested commit, startup instructions, deployed API access procedure, API contract and sample exchanges, role-based test account instructions, fixture reset procedure, and verification results. Share credentials through the authorized private channel. Arya begins console implementation after receiving this handoff.
+Record the tested commit, startup instructions, deployed API access procedure, API contract and samples, role grants, fixture setup, and verification results. Share credentials through the authorized private channel. Aditya uses this record as the starting point for console implementation.
 
 **Check:** Each workflow works through real endpoints and Firestore with the verified Hermes model. A pending review survives restart and redeploy, allocations stay unchanged until approval, and approved replays return one receipt. Arya can independently reproduce both API walkthroughs using the handoff.
 
 ## 7. Capture grading evidence with Arya
 
-After Arya builds the console, compare visible case state, revision IDs, and receipts with the verified backend. Run the full agent and one-pass baseline with the same versioned fixtures and model. Target warm p95 ≤1 second for intake, ≤3 seconds for visible progress, ≤30 seconds of machine planning for allocation or ≤45 seconds for recovery, and ≤2 seconds for the reviewer result. Track human waits, cold/restarted runs, and timeouts separately. Combine observed results, model and fixture versions, sample sizes, dates, tokens, weekly cost assumptions, failures, and the verified injection traces in the report. Complete the README Capability-to-Code Map against the frozen source.
+After console integration, compare visible case state, revision IDs, and receipts with the verified backend. Run the full agent and one-pass baseline with the same versioned fixtures and model. Target warm p95 ≤1 second for intake, ≤3 seconds for visible progress, ≤30 seconds of machine planning for allocation or ≤45 seconds for recovery, and ≤2 seconds for the reviewer result. Track human waits, cold/restarted runs, and timeouts separately. Combine observed results, model and fixture versions, sample sizes, dates, tokens, weekly cost assumptions, failures, and the verified injection traces in the report. Complete the README Capability-to-Code Map against the frozen source.
 
 **Check:** Both deployed showcases replay reliably. The 5–10 minute video, slide deck, evaluation report, source map, and individual process logs match the verified behavior. Each teammate reviews the grading claims and supplies their own process log.

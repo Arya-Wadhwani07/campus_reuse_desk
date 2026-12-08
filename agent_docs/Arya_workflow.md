@@ -1,29 +1,28 @@
-# Arya’s frontend workflow
+# Operations console workflow
 
-**Working branch:** `arya`. Start console implementation after Aditya completes and tests the full backend, including Hermes, and gives you the verified commit, startup instructions, API access, and both walkthroughs. Own the interactive operations console, requester and reviewer pages, department operator queue, staff demo controls, and browser verification. Use the [API contract](API_CONTRACT.md), [project specification](CAPSTONE_PROJECT_SPEC.md), [requirements UI-01 to UI-14](REQUIREMENTS.md#23-operations-console-front-end--major-requirement), and [Assignment 4 master](reference_docs/Assignment_4_Description.pdf).
+**Working branch:** `aditya-console`. We kept the console design from the original frontend workflow. Aditya is implementing it on the verified backend source (`e3815f4`). Use the [API contract](API_CONTRACT.md), [requirements UI-01 to UI-14](REQUIREMENTS.md#23-operations-console-front-end--major-requirement), and [Assignment 4 master](reference_docs/Assignment_4_Description.pdf).
 
 Build one live case workspace first. The viewer should be able to follow the request, evidence, plan, conflict, revision, decision, and resulting loan from the same screen. Use the API as the source of statuses, permissions, timing, and outcomes.
 
-## 1. Verify the backend handoff and set up the console
+## 1. Checkpoint 6 setup
 
-Use the [Checkpoint 5 backend handoff](BACKEND_HANDOFF.md) to import the tested backend and open the contract fixtures. Review the two recorded live walkthroughs, then start the fixture app below for repeatable browser checks. Coordinate a live replay with Aditya when the Cloud Run access and fresh role grants are ready. Check the returned revision IDs and receipts against the contract behavior.
+Use the [Checkpoint 5 backend record](BACKEND_HANDOFF.md) for the tested source, deployment, and live walkthroughs. Start the fixture app for repeatable browser checks.
 
 Use **Python 3.12, a FastAPI router, Jinja2 3.1 templates, HTMX 2.0.11, plain CSS, and a small amount of vanilla JavaScript**. Use **pytest and Playwright for Python with Chromium** for browser checks. This lets us deploy HTML, static assets, and JSON routes in one FastAPI application on the Cloud Run Instance. HTMX can refresh a case timeline or submit a review without reloading the whole page. [FastAPI templates](https://fastapi.tiangolo.com/advanced/templates/) · [HTMX polling](https://htmx.org/docs/#polling) · [Playwright Python tests](https://playwright.dev/python/docs/test-runners)
 
 - Work in `src/campus_reuse_desk/console/`. Put HTML routes in `routes.py`, the console provider interface in `gateway.py`, pages and partials in `templates/`, CSS and the small script in `static/`, and the standalone fixture app in `dev_app.py`. The provider follows the route and data shapes in the contract. Serve the pinned HTMX release locally under `static/vendor/` with its license. Keep browser tests under `tests/e2e/console/`.
 - Implement the fixture provider first. Use [new-loan samples](../fixtures/contracts/v1/new_loan.json) and [recovery samples](../fixtures/contracts/v1/coordinated_recovery.json). Use `exchanges` to drive each walkthrough and `alternatives` for error and alternate states. Show a visible **Development fixture** label. The fixture app uses fake identities locally. The live app supplies the role-scoped service provider to the same HTML routes.
-- Provide pages at `/console/cases`, `/console/cases/new`, `/console/cases/{case_id}`, `/console/disruptions/new`, and `/console/operator`. Serve the timeline as an HTML partial at `/console/cases/{case_id}/timeline`. Forms post to the HTML routes, which call the same application service behind the JSON endpoints. The browser renders the server's allowed actions and outcomes.
+- Checkpoint 6 provides `/console/cases`, `/console/cases/new`, `/console/cases/{case_id}`, and the `/console/cases/{case_id}/timeline` partial. Checkpoint 7 adds `/console/disruptions/new`, `/console/operator`, and review actions. The integrated HTML routes will use the service behind the JSON endpoints.
 - Use a two-second HTMX poll while a case is active. Update the timeline partial by cursor, preserve focus and open panels, and keep review forms stable while the user is interacting. Stop polling when the case reaches a terminal state. Refresh visible case state after an action and on reconnect.
 
-After creating `dev_app.py`, run this from the repository root in the VS Code terminal to start the local fixture app:
+Run this from the repository root in the VS Code terminal to start the local fixture app.
 
 ```powershell
-$env:UV_CACHE_DIR = "$PWD\.cache\uv"
-$env:UV_PYTHON_INSTALL_DIR = "$PWD\.cache\python"
-uv run --no-project --python 3.12 --with fastapi --with uvicorn --with "jinja2>=3.1,<3.2" --with python-multipart uvicorn campus_reuse_desk.console.dev_app:app --app-dir src --reload
+uv sync --locked --python 3.12
+uv run --locked uvicorn campus_reuse_desk.console.dev_app:app --host 127.0.0.1 --port 8000
 ```
 
-Add the console dependencies to the shared `pyproject.toml` and update `uv.lock` on `arya`. Once Playwright and its pytest integration are in the locked dev group, set `PLAYWRIGHT_BROWSERS_PATH` to `$PWD\.cache\playwright`, run `uv run playwright install chromium`, and run `uv run pytest tests/e2e/console --browser chromium`.
+The [README](../README.md#development-fixture-console) has the locked Playwright commands. Example requests replay the recorded agent and human activity automatically. Other valid requests get a local case ID and acknowledgement. Full live integration is Checkpoint 8.
 
 **Check:** The local app opens at `http://127.0.0.1:8000/console/cases`. It renders both sample cases, lets you switch between fixture roles, and loads HTMX and CSS from local assets. Each action has an exact request and response example.
 
