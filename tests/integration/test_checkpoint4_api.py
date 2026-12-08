@@ -150,15 +150,17 @@ class ScenarioDriver:
                 search("Library Media desk projector signal path policy")
                 slot = "annex-0915"
             else:
-                conflict = tools.call(
-                    "validate_itinerary",
-                    {
-                        "proposal": context["latest_draft"]["proposal"],
-                    },
-                )
+                conflict = tools.call("validate_saved_draft", {})
                 assert conflict["error"]["code"] == "CAPACITY_EXCEEDED", conflict
                 assert conflict["error"]["resource_ids"] == ["annex-0915"]
-                slot = "annex-0940"
+                assert {
+                    choice["slot_id"] for choice in conflict["error"]["facts"]["candidate_slots"]
+                } == {"annex-0940"}
+                call(
+                    "revise_pickups",
+                    changes=[{"event_id": event_id, "stop_index": 1, "slot_id": "annex-0940"}],
+                )
+                return self.usage()
 
             plan = Plan(
                 event_id=event_id,
@@ -176,11 +178,24 @@ class ScenarioDriver:
                     ),
                 ),
             )
-            candidate = proposal(plan, ids=all_rules)
-            if call("save_draft", proposal=candidate)["paused"]:
-                return self.usage()
-            call("validate_itinerary", proposal=candidate)
-            call("submit_proposal", proposal=candidate)
+            result = call(
+                "submit_managed_route",
+                routes=[
+                    {
+                        "stops": [
+                            {
+                                "slot_id": stop.slot_id,
+                                "selections": [
+                                    item.model_dump(mode="json") for item in stop.selections
+                                ],
+                            }
+                            for stop in plan.stops
+                        ]
+                    }
+                ],
+                evidence_ids=all_rules,
+            )
+            assert result.get("paused") or result["state"] == "awaiting_review"
             return self.usage()
 
         targets = {row["event"]["event_id"]: row for row in context["targets"]}
@@ -237,8 +252,6 @@ class ScenarioDriver:
                 )
             )
             candidate = proposal(a, b, ids=(*all_rules, "ev-priority"))
-            call("save_draft", proposal=candidate)
-            call("validate_itinerary", proposal=candidate)
             call("submit_proposal", proposal=candidate)
             return self.usage()
 
@@ -310,9 +323,24 @@ class ScenarioDriver:
                 ids=(*all_rules, "ev-priority", "ev-av-sub", "ev-eng-early"),
             )
             if self.alternate != "late":
-                call("save_draft", proposal=candidate)
-                call("validate_itinerary", proposal=candidate)
-                call("submit_proposal", proposal=candidate)
+                call(
+                    "revise_pickups",
+                    changes=[
+                        {
+                            "event_id": "event-b",
+                            "stop_index": 2,
+                            "slot_id": operator["slot_id"],
+                            "selections": [
+                                select(
+                                    "display-usb-c-01",
+                                    "av",
+                                    confirmation=operator["confirmation_id"],
+                                ).model_dump(mode="json")
+                            ],
+                        }
+                    ],
+                    additional_evidence_ids=["ev-av-sub", "ev-eng-early"],
+                )
                 return self.usage()
             assert tools.call("validate_itinerary", {"proposal": candidate})["error"]["code"] == (
                 "SETUP_DEADLINE"
@@ -694,6 +722,7 @@ def _live_evidence(scenario: str, timeline: dict) -> None:
         for row in timeline["events"]
         if row["kind"]
         in {
+            "planning_started",
             "retrieval_completed",
             "model_turn_completed",
             "validation_conflict",

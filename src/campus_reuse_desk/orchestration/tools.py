@@ -13,23 +13,31 @@ from campus_reuse_desk.contracts.agent import (
     CaseInput,
     Escalation,
     Inquiry,
+    ManagedProposal,
     PolicyInput,
     ProposalInput,
     ReservationInput,
+    RevisePickups,
     StockBatch,
     StockLookup,
 )
 from campus_reuse_desk.contracts.common import Record
-from campus_reuse_desk.contracts.policy import Evidence, SearchQuery
+from campus_reuse_desk.contracts.policy import Citation, Evidence, SearchQuery
 from campus_reuse_desk.retrieval.policy_index import PolicyIndex
 from campus_reuse_desk.workflow.models import (
     Case,
     Draft,
+    Event,
     OperatorRequest,
+    Plan,
     PlanningRun,
     Policy,
-    ProposalDraft,
+    Proposal,
+    Resource,
     Revision,
+    Stop,
+    Target,
+    Window,
     WorkflowError,
 )
 from campus_reuse_desk.workflow.service import Workflow
@@ -61,7 +69,19 @@ TOOL_INPUTS: dict[str, tuple[type[Record], str]] = {
         "Check the candidate; get feasibility and conflict facts.",
     ),
     "request_operator": (Inquiry, "Ask about one exact handoff. Yield the run when pending."),
-    "submit_proposal": (ProposalInput, "Submit a validated comparison for an assigned human."),
+    "validate_saved_draft": (CaseInput, "Validate the bound case's exact saved draft."),
+    "submit_proposal": (
+        ProposalInput,
+        "Save and validate a candidate in one call. Pass it to a human if valid.",
+    ),
+    "submit_managed_route": (
+        ManagedProposal,
+        "Submit a draft using slot IDs and retrieved evidence IDs.",
+    ),
+    "revise_pickups": (
+        RevisePickups,
+        "Submit changed stops in the prior saved plan using exact slot IDs.",
+    ),
     "escalate_case": (
         Escalation,
         "Escalate if no reviewable partial or complete plan is feasible.",
@@ -91,7 +111,6 @@ class CaseTools:
         self.run = run
         self.calls = 0
         self.closed = False
-        self.checked: list[ProposalDraft] = []
         self._handlers: dict[str, Callable[[Any], Any]] = {
             "read_case": self._context,
             "read_affected_reservation": lambda args: self.workflow.affected_reservation(
@@ -101,8 +120,11 @@ class CaseTools:
             "read_department_stock": self._stock,
             "save_draft": self._draft,
             "validate_itinerary": self._validate,
+            "validate_saved_draft": self._validate_saved,
             "request_operator": self._operator,
             "submit_proposal": self._submit,
+            "submit_managed_route": self._submit_managed,
+            "revise_pickups": self._revise_pickups,
             "escalate_case": self._escalate,
         }
 
@@ -128,9 +150,19 @@ class CaseTools:
                 },
             }
         except WorkflowError as error:
-            if error.status == 409 and name in {"validate_itinerary", "submit_proposal"}:
-                if error.conflict.code not in {"RUN_INACTIVE", "PREVIEW_REQUIRED"}:
-                    self.workflow.planning_conflict(self.run, error)
+            if (
+                error.status == 409
+                and name
+                in {
+                    "validate_itinerary",
+                    "validate_saved_draft",
+                    "submit_proposal",
+                    "submit_managed_route",
+                    "revise_pickups",
+                }
+                and error.conflict.code != "RUN_INACTIVE"
+            ):
+                self.workflow.planning_conflict(self.run, error)
             response = {"ok": False, "error": error.conflict.model_dump(mode="json")}
         description = response.get("error", {}).get("code", "ok")
         details = self._trace_result(name, response.get("result"))
@@ -166,10 +198,140 @@ class CaseTools:
         keys = {
             "save_draft": ("revision_id", "paused"),
             "submit_proposal": ("revision_id", "state"),
+            "submit_managed_route": ("revision_id", "state"),
+            "revise_pickups": ("revision_id", "state"),
             "request_operator": ("request_id", "status", "state"),
             "validate_itinerary": ("ordering_key",),
+            "validate_saved_draft": ("ordering_key",),
         }.get(name, ())
         return {key: result[key] for key in keys if key in result}
+
+    def initial_context(self) -> dict[str, object]:
+        """Read only the leased case and bounded data already visible to its tools."""
+        context = self._context(CaseInput())
+        if context["draft_released"]:
+            try:
+                self._validate_saved(CaseInput())
+            except WorkflowError as error:
+                if error.status != 409:
+                    raise
+                self.workflow.planning_conflict(self.run, error)
+                context["last_conflict"] = error.conflict.model_dump(mode="json")
+        recovery_conflict = (
+            context["kind"] == "recovery"
+            and context["previous_proposal"] is not None
+            and context["last_conflict"] is not None
+            and context["operator"] is None
+        )
+        if recovery_conflict:
+            context["phase"] = "recovery_conflict"
+        elif context["draft_released"]:
+            context["phase"] = "released_draft"
+        elif context["operator"] is not None:
+            context["phase"] = "operator_response"
+        elif context["previous_proposal"] is None:
+            context["phase"] = "initial"
+        phase = context.get("phase")
+        if phase == "initial" and context["decision_search_count"] == 0:
+            query = (
+                "general equipment loan eligibility"
+                if context["kind"] == "allocation"
+                else "joint recovery priority and general loan eligibility"
+            )
+            context["initial_evidence"] = self._search(
+                PolicyInput(query=query, limit=1 if context["kind"] == "allocation" else 3)
+            )
+        elif (
+            recovery_conflict
+            and context["decision_search_count"] == 0
+            and self._presentation_conflict(context["last_conflict"])
+        ):
+            context["initial_evidence"] = self._search(
+                PolicyInput(
+                    query="general portable USB-C display rules for a projector substitution",
+                    limit=1,
+                )
+            )
+        rows = context["targets"]
+        targets = [Target.model_validate(row) for row in rows] if isinstance(rows, list) else []
+        if len(targets) <= 2 and (
+            recovery_conflict
+            or (context["latest_draft"] is None and context["previous_proposal"] is None)
+        ):
+            lookups = [
+                query
+                for target in targets
+                for query in self._initial_stock(target.event, operator_only=recovery_conflict)
+            ]
+            if lookups:
+                with ThreadPoolExecutor(max_workers=6) as pool:
+                    availability = list(pool.map(self._availability, lookups))
+                context["stock"] = [
+                    {
+                        "event_id": query.event_id,
+                        "site_id": row.site_id,
+                        "status": row.status,
+                        "offers": [
+                            offer.model_dump(
+                                mode="json",
+                                exclude_none=True,
+                                exclude={"condition", "source_version"},
+                            )
+                            for offer in row.offers
+                            if offer.available_quantity != 0
+                        ],
+                    }
+                    for query, row in zip(lookups, availability, strict=True)
+                ]
+        return context
+
+    def _presentation_conflict(self, conflict: object) -> bool:
+        if not isinstance(conflict, dict) or conflict.get("code") != "CAPACITY_EXCEEDED":
+            return False
+
+        def read(tx: Transaction, _case: Case) -> bool:
+            store = self.workflow.store
+            rule = store.require("policies/active", Policy, tx).presentation
+            if rule is None:
+                return False
+            resources = store.read_many(
+                (f"resources/{identifier}" for identifier in conflict["resource_ids"]), Resource, tx
+            )
+            return any(
+                row.category
+                in {rule.projector, rule.screen, rule.cable, rule.adapter, rule.substitute}
+                for row in resources.values()
+            )
+
+        return self.workflow.read_for_run(self.run, read)
+
+    def _initial_stock(self, event: Event, *, operator_only: bool) -> list[StockLookup]:
+        now = self.workflow.clock()
+        start = max(now, event.pickup_not_before or now)
+        if start >= event.setup_deadline:
+            return []
+        categories = {need.category for need in event.needs}
+        if "presentation_kit" in categories:
+            categories.update(("projector", "screen", "cable", "adapter"))
+        if operator_only:
+            categories.update(choice for need in event.needs for choice in need.alternatives)
+        matching = [
+            (department, site)
+            for department in self.adapters.directory.departments
+            for site in department.locations
+            if set(site.categories).intersection(categories | {"cart"})
+            and (department.channel == "operator_queue") == operator_only
+        ]
+        return [
+            StockLookup(
+                department=department.department,
+                site_id=site.site_id,
+                event_id=event.event_id,
+                pickup=Window(start=start, end=event.setup_deadline),
+                channel=department.channel,
+            )
+            for department, site in matching[:6]
+        ]
 
     def _context(self, _args: CaseInput) -> dict[str, object]:
         def read(tx: Transaction, case: Case) -> dict[str, object]:
@@ -193,10 +355,14 @@ class CaseTools:
             policy = store.require("policies/active", Policy, tx)
             return {
                 "kind": case.kind,
+                "draft_released": case.demo_checkpoint == "released"
+                and not case.current_revision_id,
                 "targets": [row.model_dump(mode="json") for row in case.targets],
                 "directory": self.adapters.directory.model_dump(mode="json"),
                 "travel": [row.model_dump(mode="json") for row in policy.travel],
                 "required_evidence": policy.required_evidence,
+                "already_retrieved_evidence_ids": case.retrieved_evidence_ids,
+                "decision_search_count": case.search_count,
                 "priority_evidence": policy.priority_evidence,
                 "presentation": policy.presentation.model_dump(mode="json")
                 if policy.presentation
@@ -260,13 +426,104 @@ class CaseTools:
         return {"revision_id": draft.revision_id, "paused": self.closed}
 
     def _validate(self, args: ProposalInput) -> dict[str, Any]:
-        if any(stop.slot_id == "annex-0915" for plan in args.proposal.plans for stop in plan.stops):
-            case = self.workflow.read_for_run(self.run, lambda _tx, row: row)
-            if case.demo_checkpoint == "armed":
-                return self._draft(args)
-        preview = self.workflow.preview(self.run, args.to_proposal())
-        self.checked.append(args.proposal)
-        return preview.model_dump(mode="json")
+        draft = self._draft(args)
+        if self.closed:
+            return draft
+        return self.workflow.preview(self.run, args.to_proposal()).model_dump(mode="json")
+
+    def _validate_saved(self, _args: CaseInput) -> dict[str, Any]:
+        def read(tx: Transaction, case: Case) -> Draft:
+            if not case.last_draft_id:
+                raise WorkflowError(404, "NOT_FOUND", "The case has no saved draft.")
+            return self.workflow.store.require(
+                f"cases/{case.case_id}/drafts/{case.last_draft_id}", Draft, tx
+            )
+
+        draft = self.workflow.read_for_run(self.run, read)
+        try:
+            return self.workflow.preview(self.run, draft.proposal).model_dump(mode="json")
+        except WorkflowError as error:
+            if error.conflict.code != "CAPACITY_EXCEEDED":
+                raise
+            alternatives = self._alternative_slots(draft, error.conflict.resource_ids)
+            if not alternatives:
+                raise
+            raise WorkflowError(
+                error.status,
+                error.conflict.code,
+                error.conflict.message,
+                error.conflict.resource_ids,
+                facts={**error.conflict.facts, "candidate_slots": alternatives},
+            ) from error
+
+    def _alternative_slots(
+        self, draft: Draft, identifiers: tuple[str, ...]
+    ) -> list[dict[str, object]]:
+        def read(tx: Transaction, case: Case) -> list[tuple[Event, int, Resource]]:
+            targets = {target.event.event_id: target.event for target in case.targets}
+            rows = self.workflow.store.read_many(
+                (f"resources/{identifier}" for identifier in identifiers), Resource, tx
+            )
+            return [
+                (targets[plan.event_id], position, row)
+                for plan in draft.proposal.plans
+                for position, stop in enumerate(plan.stops)
+                if stop.slot_id in identifiers
+                if (row := rows.get(f"resources/{stop.slot_id}")) is not None
+            ]
+
+        result: list[dict[str, object]] = []
+        for event, position, resource in self.workflow.read_for_run(self.run, read):
+            owner = self.adapters.directory.resolve(resource.department, resource.site)
+            now = self.workflow.clock()
+            start = max(now, event.pickup_not_before or now)
+            if owner is None or start >= event.setup_deadline:
+                continue
+            stock = self._availability(
+                StockLookup(
+                    department=resource.department,
+                    site_id=resource.site,
+                    event_id=event.event_id,
+                    category=resource.category,
+                    pickup=Window(start=start, end=event.setup_deadline),
+                    channel=owner[0].channel,
+                )
+            )
+            for offer in stock.offers[:8]:
+                if not offer.slot or not offer.available_quantity:
+                    continue
+                plans = []
+                for plan in draft.proposal.plans:
+                    if plan.event_id == event.event_id:
+                        stops = list(plan.stops)
+                        stops[position] = stops[position].model_copy(
+                            update={"slot_id": offer.resource_id, "window": offer.slot}
+                        )
+                        plan = plan.model_copy(update={"stops": tuple(stops)})
+                    plans.append(plan)
+                try:
+                    preview = self.workflow.preview(
+                        self.run, draft.proposal.model_copy(update={"plans": tuple(plans)})
+                    )
+                except WorkflowError as error:
+                    if error.status != 409:
+                        raise
+                    continue
+                result.append(
+                    {
+                        "event_id": event.event_id,
+                        "stop_index": position,
+                        "slot_id": offer.resource_id,
+                        "ready_at": next(
+                            itinerary.ready_at.isoformat()
+                            for itinerary in preview.itineraries
+                            if itinerary.event_id == event.event_id
+                        ),
+                    }
+                )
+                if len(result) >= 4:
+                    return result
+        return result
 
     def _operator(self, args: Inquiry) -> dict[str, Any]:
         def previous(tx: Transaction, case: Case) -> OperatorRequest | None:
@@ -293,11 +550,128 @@ class CaseTools:
         return result.model_dump(mode="json")
 
     def _submit(self, args: ProposalInput) -> dict[str, object]:
-        if args.proposal not in self.checked:
-            raise WorkflowError(409, "PREVIEW_REQUIRED", "Validate this exact candidate first.")
+        draft = self._draft(args)
+        if self.closed:
+            return draft
         revision = self.workflow.propose(self.run, args.to_proposal(), retrieved_only=True)
         self.closed = True
         return {"state": "awaiting_review", "revision_id": revision.revision_id}
+
+    def _citations(
+        self, case: Case, tx: Transaction, identifiers: tuple[str, ...]
+    ) -> tuple[Citation, ...]:
+        policy = self.workflow.store.require("policies/active", Policy, tx)
+        if any(
+            identifier not in case.retrieved_evidence_ids or identifier not in policy.evidence
+            for identifier in identifiers
+        ):
+            raise WorkflowError(
+                422, "UNRETRIEVED_EVIDENCE", "Retrieve the requested evidence first."
+            )
+        return tuple(policy.evidence[identifier] for identifier in dict.fromkeys(identifiers))
+
+    def _submit_managed(self, args: ManagedProposal) -> dict[str, object]:
+        def read(tx: Transaction, case: Case) -> Proposal:
+            targets = {target.event.event_id: target for target in case.targets}
+            slots = self.workflow.store.read_many(
+                (f"resources/{stop.slot_id}" for route in args.routes for stop in route.stops),
+                Resource,
+                tx,
+            )
+            plans = []
+            for route in args.routes:
+                event_id = route.event_id or (next(iter(targets)) if len(targets) == 1 else "")
+                if event_id not in targets:
+                    raise WorkflowError(
+                        422, "INVALID_EVENT", "Select one event assigned to this case."
+                    )
+                stops = []
+                for choice in route.stops:
+                    slot = slots.get(f"resources/{choice.slot_id}")
+                    if not slot or not slot.slot:
+                        raise WorkflowError(422, "INVALID_SLOT", "Select a managed pickup slot.")
+                    stops.append(
+                        Stop(
+                            site=slot.site,
+                            slot_id=slot.resource_id,
+                            window=slot.slot,
+                            selections=choice.selections,
+                        )
+                    )
+                plans.append(
+                    Plan(
+                        event_id=event_id,
+                        reservation_id=targets[event_id].reservation_id,
+                        stops=tuple(stops),
+                        retain_collected=route.retain_collected,
+                    )
+                )
+            return Proposal(
+                plans=tuple(plans),
+                citations=self._citations(case, tx, args.evidence_ids),
+                assumptions=(args.assumption,) if args.assumption else (),
+            )
+
+        proposal = self.workflow.read_for_run(self.run, read)
+        return self._submit(ProposalInput(proposal=proposal))
+
+    def _revise_pickups(self, args: RevisePickups) -> dict[str, object]:
+        def read(tx: Transaction, case: Case) -> Proposal:
+            store = self.workflow.store
+            prefix = f"cases/{case.case_id}"
+            if case.current_revision_id:
+                base = store.require(
+                    f"{prefix}/revisions/{case.current_revision_id}", Revision, tx
+                ).proposal
+            elif case.last_draft_id:
+                base = store.require(f"{prefix}/drafts/{case.last_draft_id}", Draft, tx).proposal
+            else:
+                raise WorkflowError(404, "NOT_FOUND", "Start with a candidate before revising it.")
+
+            slots = store.read_many(
+                (f"resources/{change.slot_id}" for change in args.changes), Resource, tx
+            )
+            by_event = {plan.event_id: plan for plan in base.plans}
+            locations = {(change.event_id, change.stop_index) for change in args.changes}
+            if len(locations) != len(args.changes):
+                raise WorkflowError(422, "DUPLICATE_STOP", "Change each existing stop once.")
+            for change in args.changes:
+                plan = by_event.get(change.event_id)
+                slot = slots.get(f"resources/{change.slot_id}")
+                if (
+                    plan is None
+                    or change.stop_index >= len(plan.stops)
+                    or not slot
+                    or not slot.slot
+                ):
+                    raise WorkflowError(
+                        422,
+                        "INVALID_PICKUP_CHANGE",
+                        "Choose an existing stop and managed slot.",
+                    )
+                steps = list(plan.stops)
+                steps[change.stop_index] = Stop(
+                    site=slot.site,
+                    slot_id=slot.resource_id,
+                    window=slot.slot,
+                    selections=change.selections or steps[change.stop_index].selections,
+                )
+                by_event[plan.event_id] = plan.model_copy(update={"stops": tuple(steps)})
+
+            citations = {citation.evidence_id: citation for citation in base.citations}
+            citations.update(
+                (citation.evidence_id, citation)
+                for citation in self._citations(case, tx, args.additional_evidence_ids)
+            )
+            return Proposal(
+                plans=tuple(by_event.values()),
+                citations=tuple(citations.values()),
+                assumptions=(args.assumption,) if args.assumption else base.assumptions,
+                escalated_event_ids=base.escalated_event_ids,
+            )
+
+        proposal = self.workflow.read_for_run(self.run, read)
+        return self._submit(ProposalInput(proposal=proposal))
 
     def _escalate(self, args: Escalation) -> dict[str, str]:
         self.workflow.finish_run(self.run, args.reason)

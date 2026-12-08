@@ -76,6 +76,8 @@ _Last updated: 2026-12-07 by Aditya and Codex._
 
 - Connected the authenticated v1 API and the case-scoped Hermes tool loop. Added durable draft, queue, model usage, and timeline records. Both showcases passed locally through the API with scripted decisions and real GPT-5.6 Sol tool calls. Scripted API tests also covered operator decline, timeout, and a late handoff. See [checkpoint 4](STATUS.md#backend-checkpoint-4).
 
+- Reduced model turns by providing scoped stock and conflict facts up front, submitting managed routes by ID, and handing off to humans directly from the tool result. See [local planning timing](STATUS.md#planning-latency-follow-up).
+
 **Not done yet**
 - The resumed test used a temporary OAuth import. Durable private provisioning and refresh recovery for unattended operation need deployment work.
 - The full deployed backend, three real injection traces, CI, and the console are pending.
@@ -125,3 +127,4 @@ Append one line per session, newest last. Say who, what changed, and what is lef
 | 2026-12-07 | Aditya + Codex | Implemented and verified role-scoped Firestore state, the operator wait, exact-revision review, and atomic booking behavior against the local emulator. | Policy corpus, department adapters, HTTP identity wiring, and live Hermes orchestration. |
 | 2026-12-07 | Aditya + Codex | Added the campus policy corpus and catalog, all four channels, and validated itineraries. Verified both scripted showcase paths and partial recovery on the local Firestore emulator. | Live Hermes choices and authenticated HTTP, durable OAuth, and deployed showcase verification. |
 | 2026-12-07 | Aditya + Codex | Added authenticated API routes, role and CSRF checks, and the pinned Hermes tool loop. Verified both local walkthroughs with the real model and with scripted decisions. | Planning latency, durable OAuth, and deployed backend verification. |
+| 2026-12-07 | Aditya + Codex | Streamlined scoped stock reads, candidate submission, and review handoff. Measured local planning sessions against the Checkpoint 4 traces. | Deployed repeated warm latency, durable OAuth, and deployed verification. |

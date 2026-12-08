@@ -94,6 +94,7 @@ class HermesDriver:
             pipe.write(json.dumps(message, ensure_ascii=True) + "\n")
             pipe.flush()
 
+        last_turn: Usage | None = None
         try:
             send(
                 {
@@ -103,6 +104,7 @@ class HermesDriver:
                     "toolset": TOOLSET,
                     "budget_seconds": self.timeout - 5,
                     "read_only_auth": self.read_only_auth,
+                    "case_context": tools.initial_context(),
                 }
             )
             while True:
@@ -117,10 +119,20 @@ class HermesDriver:
                     break
                 if frame.get("type") == "tool" and isinstance(frame.get("name"), str):
                     send(tools.call(frame["name"], frame.get("arguments")))
+                    if tools.closed and last_turn is not None:
+                        return last_turn.model_copy(
+                            update={
+                                "scope": "session",
+                                "input_tokens": last_turn.session_input_tokens,
+                                "output_tokens": last_turn.session_output_tokens,
+                                "duration_ms": round((monotonic() - started) * 1000),
+                            }
+                        )
                 elif frame.get("type") == "turn_usage":
                     turn = Usage.model_validate(frame["usage"])
                     if turn.model != self.model or turn.scope != "model_turn":
                         break
+                    last_turn = turn
                     tools.workflow.run_progress(
                         tools.run, "model_turn_completed", turn.model_dump(mode="json")
                     )

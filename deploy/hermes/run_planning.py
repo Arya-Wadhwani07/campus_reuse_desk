@@ -4,6 +4,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from threading import Lock
 from time import perf_counter
 
 
@@ -49,6 +50,7 @@ def main() -> None:
                     return False
 
             previous = (0, 0, 0)
+            usage_lock = Lock()
 
             def current_usage() -> tuple[int, int, int]:
                 return (
@@ -81,6 +83,11 @@ def main() -> None:
                 )
                 previous = calls, input_total, output_total
 
+            def record_tool_turn(*_args: object) -> None:
+                # Hermes accounts for the provider response before dispatching tools.
+                with usage_lock:
+                    record_previous_turn(0, ())
+
             agent_type = ReadOnlyAgent if start["read_only_auth"] else AIAgent
             agent = agent_type(
                 model=model,
@@ -97,7 +104,8 @@ def main() -> None:
                 skip_background_review=True,
                 ephemeral_system_prompt=start["prompt"],
                 reasoning_config={"effort": "low"},
-                step_callback=record_previous_turn,
+                step_callback=record_tool_turn,
+                tool_start_callback=record_tool_turn,
             )
             try:
                 expected = {item["name"] for item in start["schemas"]}
@@ -105,7 +113,8 @@ def main() -> None:
                     emit({"type": "error", "code": "HERMES_TOOLSET_MISMATCH"})
                     return
                 agent.run_conversation(
-                    user_message="Plan or resume the assigned case. Use read_case first."
+                    user_message="Plan or resume the assigned case using the following JSON data.\n"
+                    + json.dumps(start["case_context"], ensure_ascii=True, separators=(",", ":"))
                 )
                 record_previous_turn(0, ())
                 calls = getattr(agent, "session_api_calls", 0)

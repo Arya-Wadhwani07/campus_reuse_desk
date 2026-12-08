@@ -62,3 +62,16 @@ The December 7, 2026 runs used the actual authenticated FastAPI routes with a na
 Repeat runs exposed a policy-ranking gap and a missing availability field. The planner now batches exact missing policy IDs within the same search budget, and Engineering stock reads include managed windows even when filtered by equipment category. The API suite verifies both options and the typed response for a mismatched window.
 
 Model session time is measured separately from tool durations and server queue time. The live runs exceeded the 30-second allocation and 45-second recovery planning targets. These local runs do not estimate warm p95. Deployment, durable operator-assisted OAuth refresh and restart verification, and the real injection traces remain in the next backend phase.
+
+## Planning latency follow-up
+
+Both local authenticated API showcases passed with Hermes v0.22.7 and USC Edu GPT-5.6 Sol. The app now loads scoped stock and the first broad policy result before invoking Hermes. Hermes still chooses targeted follow-up retrieval and the proposed route. Managed stops can be submitted by ID, later sessions can change only the relevant stops, and the runner records usage and ends when the app reaches a human wait.
+
+| Workflow | Recorded Checkpoint 4 | Follow-up | Target |
+| --- | ---: | ---: | ---: |
+| New loan | 98.1 s, 12 model calls | 35.3 s, 3 model calls | Warm p95 ≤30 s |
+| Coordinated recovery | 174.2 s, 21 model calls | 77.1 s, 9 model calls | Warm p95 ≤45 s |
+
+The follow-up sums each planning session and its measured queue time. The archived Checkpoint 4 comparison contains session time. Both exclude time spent waiting for the operator, reviewer, and scripted contention. These are successful local samples and both exceeded the deployed planning targets. The workspace rejected the test that disabled reasoning, so the measured runs use low reasoning. The 51-test offline suite, Ruff, strict mypy, and Bandit passed.
+
+[Optimized allocation trace](../eval/results/planning-latency-new-loan.json) · [Optimized recovery trace](../eval/results/planning-latency-recovery.json)

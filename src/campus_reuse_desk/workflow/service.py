@@ -551,6 +551,12 @@ class Workflow:
         def operation(tx: Transaction) -> Draft:
             case = self._active_case(tx, run)
             self.check_retrieved(case, proposal)
+            if case.last_draft_id:
+                prior = self.store.require(
+                    f"cases/{case.case_id}/drafts/{case.last_draft_id}", Draft, tx
+                )
+                if prior.proposal == proposal:
+                    return prior
             policy = self.store.require("policies/active", Policy, tx)
             if any(policy.evidence.get(row.evidence_id) != row for row in proposal.citations):
                 raise conflict("INVALID_CITATION", "The draft includes a changed policy reference.")

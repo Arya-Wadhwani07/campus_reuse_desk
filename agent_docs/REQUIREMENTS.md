@@ -253,7 +253,7 @@ All times are fixture values. The travel matrix and windows must be chosen so th
 | PRF-03 | Estimated weekly deployment cost, with stated usage assumptions. Model subscription or API cost is kept separate from cloud infrastructure cost. | M §6.4, S eval | Report cost table with pricing sources and the access date. | Aditya | Not started |
 | PRF-04 | Significant failures, their triggers and mitigations are documented. | M §5, S eval | Report failure-mode table. | Both | Not started |
 | PRF-05 | Warm p95 targets: request or disruption acknowledgement ≤1 second, first visible progress ≤3 seconds, reviewer action ≤2 seconds for receipt or typed conflict. | S response-time targets | Measure deployed API and browser timings with the standard fixtures. | Both | Not started |
-| PRF-06 | Warm p95 planning targets: ≤30 seconds for a new loan and ≤45 seconds for coordinated recovery, including machine work and queue time. Report human waits and artificial demo pauses separately. | S response-time targets | Deployed repeated runs with timing breakdown and any target misses recorded. | Aditya | Not started |
+| PRF-06 | Warm p95 planning targets: ≤30 seconds for a new loan and ≤45 seconds for coordinated recovery, including machine work and queue time. Report human waits and artificial demo pauses separately. | S response-time targets | Local comparison in [STATUS.md](STATUS.md#planning-latency-follow-up). Repeated deployed measurements remain pending. | Aditya | In progress |
 
 ## 18. Demo video (5–10 min)
 

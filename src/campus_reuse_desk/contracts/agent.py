@@ -8,7 +8,7 @@ from campus_reuse_desk.adapters.availability import StockQuery
 from campus_reuse_desk.adapters.directory import Channel
 from campus_reuse_desk.contracts.common import Id, Record
 from campus_reuse_desk.contracts.policy import SearchQuery
-from campus_reuse_desk.workflow.models import Label, Proposal, ProposalDraft
+from campus_reuse_desk.workflow.models import Label, Proposal, ProposalDraft, Selection
 
 
 class CaseInput(Record):
@@ -54,6 +54,46 @@ class ProposalInput(Record):
     def to_proposal(self) -> Proposal:
         """Convert model output without accepting the application's legacy version pins."""
         return Proposal.model_validate(self.proposal.model_dump())
+
+
+class PickupChange(Record):
+    """Replace one pickup in a saved plan with a currently configured slot."""
+
+    event_id: Id
+    stop_index: int = Field(ge=0, lt=16, strict=True)
+    slot_id: Id
+    selections: tuple[Selection, ...] | None = Field(default=None, min_length=1, max_length=24)
+
+
+class ManagedStop(Record):
+    """Select a configured pickup slot and its equipment."""
+
+    slot_id: Id
+    selections: tuple[Selection, ...] = Field(min_length=1, max_length=24)
+
+
+class ManagedRoute(Record):
+    """Choose the stops for one case event from known pickup slots."""
+
+    event_id: Id | None = None
+    stops: tuple[ManagedStop, ...] = Field(min_length=1, max_length=16)
+    retain_collected: tuple[Id, ...] = Field(default=(), max_length=24)
+
+
+class ManagedProposal(Record):
+    """Propose a route by reference to authoritative slots and retrieved sections."""
+
+    routes: tuple[ManagedRoute, ...] = Field(min_length=1, max_length=12)
+    evidence_ids: tuple[Id, ...] = Field(min_length=1, max_length=24)
+    assumption: Label | None = None
+
+
+class RevisePickups(Record):
+    """Reuse a saved plan and submit changes without repeating unaffected pickups."""
+
+    changes: tuple[PickupChange, ...] = Field(min_length=1, max_length=12)
+    additional_evidence_ids: tuple[Id, ...] = Field(default=(), max_length=12)
+    assumption: Label | None = None
 
 
 class Escalation(Record):
