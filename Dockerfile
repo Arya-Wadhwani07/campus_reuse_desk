@@ -25,6 +25,7 @@ COPY src/ ./src/
 COPY policies/documents-v1.json ./policies/
 COPY fixtures/campus/v1/campus.json ./fixtures/campus/v1/
 RUN uv sync --locked --no-dev --no-editable --python 3.12 \
+    && /opt/capstone/.venv/bin/python -c 'from campus_reuse_desk.console.routes import ROOT; assert (ROOT / "templates/sign_in.html").is_file() and (ROOT / "static/vendor/htmx.min.js").is_file()' \
     && install -d -o 10000 -g 10000 /opt/capstone-hermes
 COPY --chown=10000:10000 deploy/hermes/config.yaml /opt/capstone-hermes/config.yaml
 COPY --chown=10000:10000 deploy/hermes/plugins/campus_reuse_desk_checkpoint/ /opt/capstone-hermes/plugins/campus_reuse_desk_checkpoint/

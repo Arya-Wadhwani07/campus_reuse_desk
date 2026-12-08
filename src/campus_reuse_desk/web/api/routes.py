@@ -127,21 +127,7 @@ def api_router(service: ApiService, auth: Auth, *, secure_cookies: bool = True) 
 
     @router.post("/cases/{case_id}/review-decisions")
     def review(case_id: str, command: ReviewDecision, grant: Grant = current) -> ReviewResult:
-        result = service.workflow.review(grant.actor(), case_id, command)
-        if result.outcome == "blocked":
-            assert result.conflict is not None
-            raise WorkflowError(
-                409,
-                "STALE_REVISION",
-                result.conflict.message,
-                result.conflict.resource_ids,
-                facts={
-                    "revision_id": result.revision_id,
-                    "conflict_code": result.conflict.code,
-                    **result.conflict.facts,
-                },
-            )
-        return result
+        return service.review(grant.actor(), case_id, command)
 
     @router.get("/operator-requests")
     def operator_requests(grant: Grant = current) -> OperatorList:

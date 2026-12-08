@@ -13,6 +13,7 @@
     <div class="form-error" role="alert"><strong>Check the highlighted report details.</strong>{{ error_for('form') }}</div>
   {% endif %}
   <form class="panel request-form" method="post" action="{{ url_for('submit_disruption').path }}" data-single-submit>
+    {% include "csrf.html" %}
     <fieldset>
       <legend>Disruption details</legend>
       <div class="form-grid">

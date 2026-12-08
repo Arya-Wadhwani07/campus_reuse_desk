@@ -14,6 +14,8 @@ Set `CAPSTONE_TEST_HERMES_WARM=0` for an on-demand timing control. Use separate 
 
 ## Run the HTTP process
 
+For the browser interface, open `/console/cases` on the HTTP process and sign in using the application access grant for your role. The sign-in screen exchanges the grant through the existing v1 session endpoint. Native HTML forms carry the same session-bound CSRF value that API clients send in `X-CSRF-Token`. The console and JSON API apply the same authorization and transaction checks.
+
 Set `CAPSTONE_API_ENABLED=true`, the explicit named `CAPSTONE_GCP_PROJECT` and `CAPSTONE_FIRESTORE_DATABASE`, and the routing IDs `CAPSTONE_REVIEWER_ID` and `CAPSTONE_STAFF_IDS`. `CAPSTONE_GRANTS` is a JSON array of expiring access grants. Each record holds the lowercase SHA-256 digest of a private random token, a stable `actor_id`, display name, roles, operator departments when applicable, and an ISO timestamp `expires_at`. Issue separate high-entropy tokens privately and keep the raw tokens out of application settings, source, and shared logs. The Engineering operator grant must match the catalog assignment and department. Configure `CAPSTONE_HERMES_ROOT`, `CAPSTONE_HERMES_PYTHON`, and `CAPSTONE_HERMES_RUNNER` for your install. The image supplies the defaults. Serve locally on loopback. The new model process resolves credentials from its own Hermes store. The current provider is USC Edu with GPT-5.6 Sol.
 
 Send `Authorization: Bearer <application token>` to call the API from a terminal. For browser use, exchange that token at `POST /api/v1/session`, retain the returned CSRF value in memory, and send it in `X-CSRF-Token` on cookie-authenticated writes. The session cookie is Secure, HttpOnly, and SameSite=Strict by default. Use HTTPS on shared endpoints. The application grant and the Hermes model login serve different purposes. Cloud Run IAM remains an additional ingress control for remote operation.
@@ -24,3 +26,13 @@ In a dedicated loopback demo database or a named Cloud Firestore database with t
 
 1. **New loan.** Use the sample request. Inspect the first policy query and the follow-up about the Facilities cart before the initial draft. Place the early Annex slot booking as assigned staff. The planner should record the capacity conflict and submit a later itinerary for review. Verify that approvals from other identities fail and that the loan appears only after the assigned reviewer approves.
 2. **Recovery.** Start in a fresh database with the recovery fixture. Report the North Hall closure through the staff route. Once the reviewer can see the first plan, create the competing USB-C adapter booking. The stale approval must return a conflict with no loan changes. Inspect the Engineering pickup evidence, confirm the exact availability window as the Engineering operator, and verify that confirmation alone leaves both loans unchanged. Approve the revised plan and repeat the same decision ID. Check that there is one receipt, both loans were amended, and the existing chairs were preserved.
+
+## Run the authenticated browser checks
+
+Start the Firestore emulator, set its loopback address in `FIRESTORE_EMULATOR_HOST`, and install Chromium as described in the [README](../README.md#development-fixture-console). From the repository root run:
+
+```powershell
+uv run --locked pytest -q tests/integration/test_live_console.py
+```
+
+The browser checks start the application with scoped grants and a new emulator project for each case. Set `CAPSTONE_TEST_HERMES_ROOT`, `HERMES_HOME`, and `HERMES_WRITE_SAFE_ROOT` as in the [live Hermes setup](#run-the-local-verification) to use actual Hermes. The verification optionally writes run evidence under `CAPSTONE_TEST_CONSOLE_RESULTS`. The Viterbi test accepts an alternate valid loan payload through `CAPSTONE_TEST_VITERBI_REQUEST`, a path to a local JSON file.

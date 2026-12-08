@@ -15,7 +15,8 @@
       </dl>
       {% if entry.state == 'pending' %}
         <p class="muted">Confirming this handoff records availability. Reviewer approval is required to change a loan.</p>
-        <form method="post" action="{{ url_for('operator_decision', request_id=entry.request_id).path }}" data-single-submit>
+        <form method="post" action="{{ url_for('console_operator_decision', request_id=entry.request_id).path }}" data-single-submit>
+          {% include "csrf.html" %}
           <input type="hidden" name="asset_id" value="{{ entry.asset_id }}">
           <input type="hidden" name="window_start" value="{{ entry.window_start.isoformat() }}">
           <label>Decision note <span class="optional">optional</span><textarea name="reason" rows="2" maxlength="500"></textarea></label>

@@ -48,7 +48,9 @@ class Auth:
         if len(self.grants) != len(grants):
             raise ValueError("Application grants must have distinct token digests.")
 
-    def authenticate(self, request: Request, *, bearer_only: bool = False) -> tuple[Grant, str]:
+    def authenticate(
+        self, request: Request, *, bearer_only: bool = False, form_csrf: str = ""
+    ) -> tuple[Grant, str]:
         """Resolve a bearer or cookie and enforce CSRF for browser writes."""
         authorization = request.headers.get("Authorization")
         if authorization is not None or bearer_only:
@@ -65,7 +67,7 @@ class Auth:
                 401, "SESSION_REQUIRED", "An active application session is required."
             )
         if authorization is None and request.method not in {"GET", "HEAD", "OPTIONS"}:
-            header = request.headers.get("X-CSRF-Token", "")
+            header = request.headers.get("X-CSRF-Token", form_csrf)
             if not header.isascii() or not compare_digest(header, csrf_for(token)):
                 raise WorkflowError(403, "CSRF_REQUIRED", "This session write needs a CSRF token.")
         return grant, token

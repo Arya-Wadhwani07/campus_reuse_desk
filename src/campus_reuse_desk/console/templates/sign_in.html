@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Sign in · Campus Reuse Desk</title>
+  <link rel="stylesheet" href="{{ url_for('console_static', path='console.css').path }}">
+  <script defer src="{{ url_for('console_static', path='sign_in.js').path }}"></script>
+</head>
+<body>
+  <header class="masthead"><div class="masthead-inner"><span class="brand">Campus Reuse Desk</span></div></header>
+  <main class="content-width">
+    <section class="page-heading"><h1>Sign in</h1></section>
+    <form class="panel empty" id="sign-in-form" method="post">
+      <p class="muted">Use the application access grant issued for your role.</p>
+      <label>Application access grant<input type="password" id="access-grant" required minlength="32" maxlength="256" autocomplete="off"></label>
+      <p id="sign-in-error" class="field-error" role="alert" hidden></p>
+      <div class="actions"><button class="button primary" type="submit">Sign in</button></div>
+      <noscript>Enable JavaScript to exchange your grant for a browser session.</noscript>
+    </form>
+  </main>
+</body>
+</html>

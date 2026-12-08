@@ -1,6 +1,6 @@
 """Render the case workspace, requester form, and incremental timeline."""
 
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Annotated, Any
 from uuid import uuid4
@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, ValidationError
+from starlette.concurrency import run_in_threadpool
 
 from campus_reuse_desk.console.forms import (
     clock_time,
@@ -74,10 +75,12 @@ EQUIPMENT = {
 
 
 def create_router(
-    provider: Callable[[Request], ConsoleGateway],
+    provider: Callable[[Request], ConsoleGateway | Awaitable[ConsoleGateway]],
     *,
     sample: LoanRequest | None = None,
     disruption: DisruptionRequest | None = None,
+    authenticated: bool = False,
+    demo_enabled: bool = False,
 ) -> APIRouter:
     """Create same-origin console routes around a request-scoped provider."""
     router = APIRouter(prefix="/console")
@@ -89,7 +92,9 @@ def create_router(
         terminal_states=TERMINAL,
         venues=VENUES,
         equipment=EQUIPMENT,
-        fixture_mode=sample is not None,
+        fixture_mode=sample is not None and not authenticated,
+        demo_controls=sample is not None or demo_enabled,
+        authenticated=authenticated,
         fixture_roles=tuple(Role),
     )
     Gateway = Annotated[ConsoleGateway, Depends(provider)]
@@ -117,6 +122,8 @@ def create_router(
 
     @router.get("/cases", response_class=HTMLResponse, name="case_list")
     def case_list(request: Request, gateway: Gateway) -> Response:
+        if authenticated and gateway.session.roles == (Role.OPERATOR,):
+            return RedirectResponse(request.url_for("operator_queue").path, status_code=303)
         return render(request, gateway, "case_list.html", cases=gateway.list_cases())
 
     @router.get("/cases/new", response_class=HTMLResponse, name="new_loan")
@@ -133,10 +140,19 @@ def create_router(
         async with request.form(max_files=0, max_fields=100) as form:
             values = fields_from_form(form)
         try:
-            intake = gateway.submit_loan(loan_command(values))
+            intake = await run_in_threadpool(gateway.submit_loan, loan_command(values))
         except ValidationError as error:
             return render(
                 request, gateway, "new_loan.html", 422, values=values, errors=_form_errors(error)
+            )
+        except WorkflowError as error:
+            return render(
+                request,
+                gateway,
+                "new_loan.html",
+                error.status,
+                values=values,
+                errors={"form": error.conflict.message},
             )
         path = request.url_for("case_detail", case_id=intake.case_id).path
         return RedirectResponse(path, status_code=303)
@@ -182,7 +198,7 @@ def create_router(
         require_role(gateway, Role.OPERATOR)
         return render(request, gateway, "operator.html", entries=gateway.operator_queue())
 
-    @router.post("/operator/{request_id}/decision", name="operator_decision")
+    @router.post("/operator/{request_id}/decision", name="console_operator_decision")
     def operator_decision(
         request: Request,
         gateway: Gateway,
@@ -236,6 +252,15 @@ def create_router(
             return render(
                 request, gateway, "disruption.html", 422, values=values, errors=_form_errors(error)
             )
+        except WorkflowError as error:
+            return render(
+                request,
+                gateway,
+                "disruption.html",
+                error.status,
+                values=values,
+                errors={"form": error.conflict.message},
+            )
         return case_redirect(request, intake.case_id)
 
     @router.post("/fixtures/actions", name="fixture_action")
@@ -246,7 +271,7 @@ def create_router(
         fixture_version: Annotated[FixtureVersion, Form()],
         case_id: Annotated[str, Form()] = "",
     ) -> Response:
-        if sample is None:
+        if sample is None and not demo_enabled:
             raise HTTPException(404)
         require_role(gateway, Role.STAFF)
         command = _validated(
@@ -264,7 +289,14 @@ def create_router(
                     workspace=case_workspace(gateway, case_id),
                     action_error=error.conflict,
                 )
-            raise HTTPException(error.status, error.conflict.message) from error
+            return render(
+                request,
+                gateway,
+                "case_list.html",
+                error.status,
+                cases=gateway.list_cases(),
+                action_error=error.conflict,
+            )
         if case_id:
             return case_redirect(request, case_id)
         return RedirectResponse(request.url_for("case_list").path, status_code=303)

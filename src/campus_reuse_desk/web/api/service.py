@@ -34,6 +34,8 @@ from campus_reuse_desk.workflow.models import (
     OperatorRequest,
     Policy,
     Resource,
+    ReviewDecision,
+    ReviewResult,
     Revision,
     Role,
     Window,
@@ -221,6 +223,24 @@ class ApiService:
                     if evidence.citation() in revision.proposal.citations:
                         return evidence
         raise WorkflowError(404, "NOT_FOUND", "That evidence is unavailable for this case.")
+
+    def review(self, actor: Actor, case_id: str, command: ReviewDecision) -> ReviewResult:
+        """Share the authorized transaction and stale response across API and console."""
+        result = self.workflow.review(actor, case_id, command)
+        if result.outcome == "blocked":
+            assert result.conflict is not None
+            raise WorkflowError(
+                409,
+                "STALE_REVISION",
+                result.conflict.message,
+                result.conflict.resource_ids,
+                facts={
+                    "revision_id": result.revision_id,
+                    "conflict_code": result.conflict.code,
+                    **result.conflict.facts,
+                },
+            )
+        return result
 
     def loans(self, actor: Actor, case_id: str) -> LoanList:
         """Return durable, role-scoped loan records."""

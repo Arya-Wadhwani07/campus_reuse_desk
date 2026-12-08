@@ -66,6 +66,8 @@ Third-party asset: HTMX 2.0.11 is served from the [vendored copy](src/campus_reu
 
 Start the app in one VS Code terminal and call it from another. Expect HTTP 200 and `{"status":"ok"}`. Enable authenticated routes using the [local backend walkthrough](agent_docs/LOCAL_BACKEND.md).
 
+When the backend is configured, open `/console/cases` on its listener and use the application grant for your role. The console and API share the same Firestore service and session. The standalone fixture preview uses separate in-memory data. [Authenticated browser verification](agent_docs/LOCAL_BACKEND.md#run-the-authenticated-browser-checks)
+
 ```powershell
 uv run uvicorn campus_reuse_desk.app:app --host 127.0.0.1 --port 8080
 ```

@@ -289,3 +289,17 @@ We verified both interactive fixture paths in Chromium on December 8, 2026 PT. S
 We ran `uv run --locked --offline pytest -q --durations=8` with the local Firestore emulator. **74 tests passed** including eight browser tests. The allocation and recovery browser checks each took 3.67 s with the test fixture clock and scripted browser interactions. These times are local replay durations. Ruff, strict mypy, and Bandit passed. The full suite reported the existing Starlette test-client deprecation warning.
 
 We checked an independent request using a Viterbi Club Showcase title and verified escaped input, local acknowledgement, and reopening from the case list. Real planning for independent requests, live roles and audit, and deployed browser timing belong to Checkpoint 8. [Browser coverage](../tests/e2e/console/test_foundation.py)
+
+## Checkpoint 8 authenticated console integration
+
+We mounted the console on the same FastAPI process as API v1. The browser exchanges the role grant for the existing session cookie. HTML writes verify the session-bound CSRF value and use the same scope, exact revision checks, and Firestore transaction as the JSON API. The standalone fixture router and data stay outside the Cloud Run image.
+
+All **77 local regression tests passed** with the Firestore emulator. We independently ran three authenticated browser flows against pinned Hermes with GPT-5.6 Sol through USC Edu. We matched the browser receipt to each Firestore decision and loan. Local runs covered unsigned and wrong-scope access, missing CSRF, repeated approval, and operator confirmation before fresh reviewer approval. [Recorded local results](../eval/results/checkpoint8-local-console.json)
+
+| Local real-Hermes run | Result |
+| --- | --- |
+| Allocation | Three model calls in two sessions. A competing booking moved the pickup to 09:40 and the approved revision produced one loan. |
+| Recovery | Five model calls in three sessions. The stale approval returned 409. Both original loans stayed in place until the reviewer approved after Engineering confirmation. The final receipt matched both amendments and the eight retained chairs. |
+| Viterbi Club Showcase | Two model calls in one session. We entered a fresh Student Center request for four tables and an HDMI presentation kit with an 11:30 setup deadline. The role-scoped reviewer approved the exact revision, producing a durable loan with fixture controls disabled. |
+
+Local browser acknowledgements were 359 ms for allocation and 281 ms for Viterbi. These are single-run intake observations. Live visible planning p95 remains a separate evaluation measurement.

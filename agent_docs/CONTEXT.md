@@ -103,14 +103,15 @@ _Last updated: 2026-12-08 by Aditya and Codex._
 - Closed Checkpoint 5 backend verification. Rechecked the pinned 2-vCPU deployment, reran the full test suite on the verified runtime source, and prepared [Arya's handoff](BACKEND_HANDOFF.md) for private delivery.
 - Implemented the local case list, requester intake, and cursor-based workspace on the verified backend base. Both recordings use the standalone [development fixture console](../README.md#development-fixture-console).
 - Added policy evidence, pickup itineraries, revision comparison, commit receipts, and interactive staff, reviewer and operator fixture actions. We verified both local browser showcases through their final outcomes.
+- Wired the console to the authenticated Firestore service. Both local browser showcases and an ordinary Viterbi Club Showcase request passed with live Hermes through USC Edu. [Local evidence](../eval/results/checkpoint8-local-console.json)
 
 **Not done yet**
 - The capstone operator owns browser renewal. Publishing and verifying a replacement grant is still pending.
-- Both planning p95 targets remain open on the final retention image. Authenticated browser integration, deployed browser timing, the final evaluation report, alert delivery evidence, and CI verification are pending.
+- Both planning p95 targets remain open. Deployed browser verification and timing, the comparative evaluation, alert delivery evidence, and CI verification are pending.
 
 **Next tasks, in order**
-1. Aditya: complete Checkpoint 8 on `aditya-console`. Connect the console to the authenticated application service and verify the flows against the local emulator before deployment.
-2. We verify both deployed browser workflows and keep the verified-image benchmark and subsequent optimization samples separate in the evaluation report.
+1. Aditya: finish private Cloud Run verification for the integrated console at 2 vCPUs.
+2. We run the comparative evaluation and keep local, deployed, and candidate measurements separate.
 
 ## Key decisions
 
@@ -168,3 +169,4 @@ Append one line per session, newest last. Say who, what changed, and what is lef
 | 2026-12-08 | Aditya + Codex | Reverified the pinned source and 2-vCPU deployment, reconciled the API notes with the runtime, and prepared Arya's private handoff. | Arya's live access check, console development, and joint integration evidence. |
 | 2026-12-08 | Aditya + Codex | Built the Checkpoint 6 console foundation and two local fixture replays on the verified backend base. | Checkpoint 7 console actions and evidence panels, then authenticated integration. |
 | 2026-12-08 | Aditya + Codex | Verified interactive allocation and recovery browser replays, including stale approval, exact operator confirmation, fresh reviewer approval, failure alternatives, and receipts. | Checkpoint 8 authenticated integration and deployed verification. |
+| 2026-12-08 | Aditya + Codex | Verified authenticated console intake, operator confirmation, and review in three local real-Hermes browser runs with Firestore receipts. | Verify the pinned console build in Cloud Run. |

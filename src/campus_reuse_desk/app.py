@@ -11,7 +11,7 @@ from time import monotonic
 
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from google.api_core.exceptions import Aborted, DeadlineExceeded, RetryError, ServiceUnavailable
 from google.auth.credentials import AnonymousCredentials
 from google.cloud.firestore import Client
@@ -21,6 +21,7 @@ from starlette.middleware.base import RequestResponseEndpoint
 
 from campus_reuse_desk.adapters.availability import DepartmentAdapters
 from campus_reuse_desk.adapters.seed import Campus
+from campus_reuse_desk.console.live import mount_console
 from campus_reuse_desk.orchestration.hermes import HermesDriver
 from campus_reuse_desk.orchestration.worker import Worker
 from campus_reuse_desk.retrieval.policy_index import Corpus, PolicyIndex
@@ -108,12 +109,17 @@ def create_app(
     @app.middleware("http")
     async def private_response(request: Request, call_next: RequestResponseEndpoint) -> Response:
         response = await call_next(request)
-        if request.url.path.startswith("/api/"):
+        if request.url.path.startswith(("/api/", "/console/")):
             response.headers["Cache-Control"] = "no-store"
         return response
 
     @app.exception_handler(WorkflowError)
-    async def workflow_error(_request: Request, error: WorkflowError) -> JSONResponse:
+    async def workflow_error(request: Request, error: WorkflowError) -> Response:
+        if error.status == 401 and request.url.path.startswith("/console/"):
+            destination = request.url_for("console_sign_in").path
+            if request.headers.get("HX-Request") == "true":
+                return Response(status_code=401, headers={"HX-Redirect": destination})
+            return RedirectResponse(destination, status_code=303)
         return _error(
             error.status,
             error.conflict.code,
@@ -139,6 +145,7 @@ def create_app(
         app.add_exception_handler(failure, store_error)
     if service is not None and auth is not None:
         app.include_router(api_router(service, auth, secure_cookies=secure_cookies))
+        mount_console(app, service, auth, secure_cookies=secure_cookies)
 
     return app
 

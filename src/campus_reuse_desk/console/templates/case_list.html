@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Cases · Campus Reuse Desk{% endblock %}
 {% block main %}
+  {% include "action_error.html" %}
   <section class="page-heading">
     <div>
       <h1>Cases</h1>
@@ -30,14 +31,15 @@
       {% if fixture_mode %}<p>Switch to Reviewer or Staff to see both recorded cases.</p>{% endif %}
     </section>
   {% endif %}
-  {% if fixture_mode and 'staff' in identity.roles %}
+  {% if demo_controls and 'staff' in identity.roles and (fixture_mode or 'reset_fixture' in identity.allowed_demo_actions) %}
     <section class="panel fixture-actions" aria-label="Fixture setup">
-      <h2>Reset recorded cases</h2>
-      <p class="muted">Start either scenario over in this browser.</p>
+      <h2>{{ 'Reset recorded cases' if fixture_mode else 'Load evaluation data' }}</h2>
+      <p class="muted">{{ 'Start either scenario over in this browser.' if fixture_mode else 'Load one versioned dataset into a fresh evaluation database.' }}</p>
       <form action="{{ url_for('fixture_action').path }}" method="post">
+        {% include "csrf.html" %}
         <input type="hidden" name="action" value="reset_fixture">
-        <button class="button quiet" name="fixture_version" value="new-loan-v1">Reset allocation</button>
-        <button class="button quiet" name="fixture_version" value="recovery-v1">Reset recovery</button>
+        <button class="button quiet" name="fixture_version" value="new-loan-v1">{{ 'Reset' if fixture_mode else 'Load' }} allocation</button>
+        <button class="button quiet" name="fixture_version" value="recovery-v1">{{ 'Reset' if fixture_mode else 'Load' }} recovery</button>
       </form>
     </section>
   {% endif %}

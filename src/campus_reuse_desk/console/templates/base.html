@@ -36,6 +36,12 @@
           </select>
           <button type="submit" class="button quiet">Switch</button>
         </form>
+      {% elif authenticated %}
+        <form class="role-form" method="post" action="{{ url_for('console_sign_out').path }}">
+          {% include "csrf.html" %}
+          <span>{{ identity.display_name }}</span>
+          <button type="submit" class="button quiet">Sign out</button>
+        </form>
       {% endif %}
     </div>
   </header>
