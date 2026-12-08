@@ -16,3 +16,9 @@ The capstone Cloud Run Instance in `project-1-511601`, `us-west1` runs the backe
    ```
 
 4. After allocation completes, switch the same instance to the separate recovery database. Wait for the update to finish, obtain a fresh Cloud Run identity token, and run the same command with `recovery` as the workflow. The verifier seeds each selected fixture through the staff route and exercises retrieval, a conflict, human decisions, and the persisted commit receipt. Keep completed databases for evidence. Use an empty evaluation database for a new replay.
+
+## Ordinary intake and pending-review durability
+
+The [ordinary verifier](../scripts/verify_deployed_ordinary.py) uses `campus-reuse-eval-ordinary` and the catalog's December 9 schedule. The database starts with the validated `campus-v1` catalog and policy and zero reservations. Enable the normal API, remove `CAPSTONE_DEMO_START`, and use the same Cloud Run identity and scoped application credentials as above. Supply a short-lived Google Cloud access token for the verifier's independent Firestore reads in `CAPSTONE_ORDINARY_FIRESTORE_TOKEN`.
+
+Run `start` with a private grants file and a proof path under `.cache`. The verifier submits and approves the dated loan, reports unavailability against the allocated equipment, and records the exact recovery revision waiting for approval. After a complete stop and start, run `after_stop_start` with the same proof path. Deploy a distinct image digest against the same Firestore database and run `after_redeploy`. Both comparisons check the proposal, case timeline, original review decision, reservation, and holds. Run `approve` to accept the original pending revision, replay the decision, and compare the amended reservation and its replacement hold with Firestore.

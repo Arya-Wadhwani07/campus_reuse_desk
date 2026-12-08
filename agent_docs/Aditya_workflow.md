@@ -64,6 +64,8 @@ Start with the [USC Edu credential and restart check](EDU_OAUTH.md). Verify the 
 
 Use a separate named Cloud Firestore evaluation database for each [deployed showcase](DEPLOYED_SHOWCASES.md). Confirm the full API is serving before seeding either fixture, and compare the committed case and receipt with a separate Firestore read.
 
+For the [ordinary-workflow durability check](DEPLOYED_SHOWCASES.md#ordinary-intake-and-pending-review-durability), record the exact pending recovery revision and original booking before stopping the instance. Recheck both on restart, then deploy a new image digest and recheck again before approving the same revision.
+
 Before handoff, use the deployed authenticated API to run a new, independently entered loan request and a disruption affecting an existing loan, plus both showcase cases. Verify real Hermes tool calls and follow-up retrieval, itinerary revision, operator confirmation, the pending-review gate, stale and repeated approvals, durable receipts, and restart recovery. Complete the backend security tests, including the three real injection runs against the operating evaluation environment. Record the observed API and planning latency, security traces, and any remaining limitations.
 
 Share the tested commit, startup instructions, deployed API access procedure, API contract and sample exchanges, role-based test account instructions, fixture reset procedure, and verification results. Share credentials through the authorized private channel. Arya begins console implementation after receiving this handoff.

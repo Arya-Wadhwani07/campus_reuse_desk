@@ -138,3 +138,17 @@ The new image compiles the pinned Hermes runtime, tool packages, and dependencie
 Both optimized runs passed the deployed verifier in fresh named databases. Allocation retrieved the cart rule, revised its pickup after contention, and committed one loan after reviewer approval. Recovery blocked a stale approval, preserved both original loans until the final review, and used the Engineering operator confirmation to amend both loans while preserving the eight chairs. Independent Firestore reads matched both receipts and all three loan records. All 61 local tests passed.
 
 Each total is a single observation. Both exclude human and deliberate fixture waits and exceed the warm p95 target thresholds. The optimized samples spent 41.3 seconds and 99.2 seconds in recorded model requests, respectively. Repeated deployed measurements remain open. [Profile and rerun evidence](../eval/results/checkpoint5-cloud-latency-followup.json)
+
+## Checkpoint 5 ordinary intake and durability
+
+### Ordinary workflows
+
+On December 8, 2026 PT, the deployed API used its normal clock and the isolated `campus-reuse-eval-ordinary` database. The database started with 38 catalog resources and versioned policy. The fixture route returned 404, and the initial reservation count was zero.
+
+A requester submitted a new two-table loan for a mentor workshop through `POST /api/v1/loan-requests`. Live Hermes produced the proposal, and Firestore contained zero reservations while it awaited review. Reviewer approval created the North Hall reservation. Staff then reported the booked table group unavailable through `POST /api/v1/disruptions`. The application found the existing loan, and Hermes proposed replacement tables at Athletics Annex. A requester approval attempt returned 403.
+
+### Restart and redeploy
+
+The exact recovery revision stayed in `awaiting_review` through a confirmed full stop and start on the original digest and a second deployment on a distinct image digest with the same backend layers. Cloud Run reported generations 32, 35, and 36 across those checks. The API proposal and its 15-event timeline matched the original capture. Independent Firestore reads matched the stored revision, existing reservation, original receipt, and resource holds. The recovery decision was absent in each pending snapshot.
+
+The assigned reviewer approved that same revision after the redeploy. Firestore retained one loan ID, released the unavailable table hold, and recorded the replacement hold for two Athletics Annex tables. The approval replay returned the same receipt and the recovery timeline contained one commit. All 61 local tests and the verifier's Ruff checks passed. [Recorded snapshots and image digests](../eval/results/checkpoint5-ordinary-durability.json) · [Verifier instructions](DEPLOYED_SHOWCASES.md#ordinary-intake-and-pending-review-durability)
