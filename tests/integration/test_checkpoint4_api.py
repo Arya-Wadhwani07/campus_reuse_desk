@@ -433,11 +433,17 @@ def harness(db, request):
             Path("deploy/hermes/run_planning.py").resolve(),
             "gpt-5.6-sol",
             220,
-            True,
+            read_only_auth=True,
+            prewarm=os.environ.get("CAPSTONE_TEST_HERMES_WARM", "1") == "1",
         )
     worker = Worker(workflow, DepartmentAdapters(workflow, campus.directory), index, driver)
     auth = Auth(grants)
-    app = create_app(service, auth)
+    app = create_app(
+        service,
+        auth,
+        prepare=driver.prepare if isinstance(driver, HermesDriver) else None,
+        release=driver.close if isinstance(driver, HermesDriver) else None,
+    )
     with TestClient(app, base_url="https://testserver") as client:
         yield Harness(client, workflow, worker, clock, tokens, service, auth)
     index.close()

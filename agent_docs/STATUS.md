@@ -89,3 +89,16 @@ The follow-up sums each planning session and its measured queue time. The archiv
 After the fix, real USC Edu Hermes runs passed twice for allocation and once for coordinated recovery. Allocation took 39.0 and 46.8 seconds of machine planning. Recovery took 89.5 seconds. These samples exclude human waits and remain above the 30-second and 45-second targets. [Local audit evidence](../eval/results/precheckpoint5-audit.json)
 
 The deployed phase still needs the isolated Cloud Run fixtures, durable OAuth restore and refresh, deployed workflow and restart verification, and the evaluation evidence required by the master assignment.
+
+## Hermes startup timing trial
+
+Both authenticated showcases passed in each configuration on December 7, 2026 with Hermes v0.22.7, USC Edu GPT-5.6 Sol at low reasoning, `campus-v1`, and the loopback Firestore emulator. The application keeps one fresh Hermes process ready. Runtime imports start early, and each process still handles a single planning phase. The policy search, itinerary validation, authorized operator confirmation, exact-revision review, and atomic commit use the same code in both configurations.
+
+| Workflow | Earlier optimized sample | On-demand control | With standby | Warm p95 target |
+| --- | ---: | ---: | ---: | ---: |
+| New loan | 35.3 s | 32.8 s | 32.3 s | ≤30 s |
+| Coordinated recovery | 77.1 s | 87.3 s | 74.8 s | ≤45 s |
+
+Measured machine time includes each planning session and its queue time. It excludes human waits and the fixture pauses. Time outside recorded model requests fell by 2.0 seconds for allocation and 2.1 seconds for recovery versus the on-demand control. Recovery also used 8 model calls with the standby and 10 on demand, so part of the total difference came from variation in model decisions. Each cell is a single successful local sample. Deployed warm p95 and memory use with the extra process remain to be measured in Checkpoint 5.
+
+The 55-test suite, Ruff lint and format, strict mypy, and Bandit passed. [Startup timing evidence](../eval/results/planning-startup-trial.json)

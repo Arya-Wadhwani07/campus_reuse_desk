@@ -80,6 +80,8 @@ _Last updated: 2026-12-07 by Aditya and Codex._
 
 - Audited Checkpoints 1–4 before the deployed phase. The worker now uses one planning-state query, and case-scoped retrieval requires the exact policy version. See [the audit](STATUS.md#pre-deployment-backend-audit).
 
+- Prewarmed a single-use Hermes process. Both authenticated live showcases passed locally with 32.3 seconds for allocation and 74.8 seconds for recovery. See [the startup timing trial](STATUS.md#hermes-startup-timing-trial) for the on-demand comparison and pending deployed measurements.
+
 **Not done yet**
 - The resumed test used a temporary OAuth import. Durable private provisioning and refresh recovery for unattended operation need deployment work.
 - The full deployed backend, three real injection traces, CI, and the console are pending.
@@ -131,3 +133,4 @@ Append one line per session, newest last. Say who, what changed, and what is lef
 | 2026-12-07 | Aditya + Codex | Added authenticated API routes, role and CSRF checks, and the pinned Hermes tool loop. Verified both local walkthroughs with the real model and with scripted decisions. | Planning latency, durable OAuth, and deployed backend verification. |
 | 2026-12-07 | Aditya + Codex | Streamlined scoped stock reads, candidate submission, and review handoff. Measured local planning sessions against the Checkpoint 4 traces. | Deployed repeated warm latency, durable OAuth, and deployed verification. |
 | 2026-12-07 | Aditya + Codex | Audited the existing backend, pinned retrieved citations to exact policy versions, and reduced planning-queue queries. | Configured cloud evaluation data, durable OAuth and deployed verification. |
+| 2026-12-07 | Aditya + Codex | Compared single-use Hermes standby and on-demand startup through both real local showcases. Kept prewarming after the workflow and lifecycle checks passed. | Checkpoint 5 deployment, memory and warm p95 measurements, and durable OAuth. |

@@ -2,11 +2,15 @@
 
 The role-scoped HTTP API and the Hermes planner use the same Firestore workflow service. Firestore holds the queue, exact drafts and review revisions, operator requests, decisions, and receipt history. The planner runs in a separate, time-bounded Hermes process. It searches policy by text first and can resolve the exact missing evidence IDs in a bounded follow-up. Its scoped tool schemas are registered in the pinned Hermes tool registry and calls return over a private pipe. The worker supplies a leased case, scoped stock, and the first broad policy result when beginning a decision. Hermes evaluates the first result and chooses targeted follow-up retrieval. Hermes can select managed slots and cite retrieved policies by ID. The application resolves the IDs, saves the draft, runs the full validator, and opens human review if the proposal is feasible. Conflict responses include checked replacement slots when available. The worker releases the model at a durable wait and records usage through the final tool call. The application owns review and reservation commits.
 
+The API starts one standby Hermes process and replenishes it as planning begins. The standby loads the runtime and then waits for a case. Scoped tool registration, OAuth resolution, and the model session begin after dispatch. Each process handles one planning phase. The application closes the standby at shutdown. This overlaps runtime loading with other work and uses memory for one additional process.
+
 ## Run the local verification
 
 Start the Firestore emulator on `127.0.0.1:8789` and set `FIRESTORE_EMULATOR_HOST=127.0.0.1:8789`. From the repo root, run `uv run --locked pytest -q`. Each emulator test creates an independent `demo-*` project with a named database. The authenticated showcase tests use the same FastAPI router, domain tool dispatcher and Firestore transactions. They substitute scripted model choices by default.
 
 For a live local model run, install the pinned [Hermes v0.22.7 source](https://github.com/NousResearch/hermes-agent/tree/v0.22.7) in its own environment and provision a dedicated USC Edu login into that Hermes user's private auth store. Keep the source checkout, dependencies, and credentials out of the repository. Point `CAPSTONE_TEST_HERMES_ROOT` at that checkout. On Windows the probe expects its interpreter under `.venv/Scripts/python.exe`. Set `HERMES_HOME` and `HERMES_WRITE_SAFE_ROOT` to the private Hermes home and set `CAPSTONE_TEST_HERMES_RESULTS` to an ignored output folder. Run `uv run --locked pytest -q tests/integration/test_checkpoint4_api.py::test_authenticated_new_loan_showcase "tests/integration/test_checkpoint4_api.py::test_authenticated_recovery_showcase[confirm]"`. The local harness uses an already-issued access grant in read-only mode. It leaves Cloud Run and cloud Firestore out of the test.
+
+Set `CAPSTONE_TEST_HERMES_WARM=0` for an on-demand timing control. Use separate results folders for the two configurations. Compare machine planning by summing the session and queue times across each case, excluding deliberate fixture pauses and human decision waits.
 
 ## Run the HTTP process
 

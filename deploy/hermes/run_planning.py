@@ -19,7 +19,6 @@ def main() -> None:
             output.flush()
 
         try:
-            start = json.loads(request_stream.readline(1024 * 1024 + 1))
             # Hermes v0.22.7 exposes these entry points in the pinned runtime.
             from hermes_cli.auth_codex import resolve_codex_runtime_credentials
             from run_agent import AIAgent
@@ -28,6 +27,7 @@ def main() -> None:
             sys.path.insert(0, str(Path(__file__).resolve().parent / "plugins"))
             from campus_reuse_planning import register_planning
 
+            start = json.loads(request_stream.readline(1024 * 1024 + 1))
             register_planning(
                 registry.register, start["schemas"], start["toolset"], request_stream, output
             )

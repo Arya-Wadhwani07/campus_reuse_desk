@@ -3,10 +3,10 @@
 import json
 import os
 import subprocess  # nosec B404
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from queue import Empty, Queue
-from threading import Thread
+from threading import Lock, Thread
 from time import monotonic
 from typing import IO
 
@@ -44,7 +44,7 @@ def _read_pipe(pipe: IO[str], inbox: Queue[str]) -> None:
     inbox.put("")
 
 
-@dataclass(frozen=True)
+@dataclass
 class HermesDriver:
     """Launch only the configured operator-installed Hermes interpreter and runner."""
 
@@ -54,22 +54,58 @@ class HermesDriver:
     model: str
     timeout: int
     read_only_auth: bool = False
+    prewarm: bool = True
+    _standby: subprocess.Popen[str] | None = field(default=None, init=False, repr=False)
+    _lock: Lock = field(default_factory=Lock, init=False, repr=False)
+    _closed: bool = field(default=False, init=False, repr=False)
+
+    def _spawn(self) -> subprocess.Popen[str]:
+        child_env = {key: os.environ[key] for key in _ENV if key in os.environ}
+        child_env.update(PYTHONPATH=str(self.root), PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
+        return subprocess.Popen(  # nosec B603
+            [str(self.python), "-u", str(self.runner)],
+            cwd=self.root,
+            env=child_env,
+            encoding="utf-8",
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+        )
+
+    def prepare(self) -> None:
+        """Start one unassigned process so its imports can overlap with other work."""
+        with self._lock:
+            if self.prewarm and not self._closed and self._standby is None:
+                try:
+                    self._standby = self._spawn()
+                except OSError:
+                    # A run can still try to launch on demand.
+                    return
+
+    def close(self) -> None:
+        """Reap the unused process after the planning worker stops."""
+        with self._lock:
+            self._closed = True
+            process, self._standby = self._standby, None
+        if process is not None:
+            with process:
+                if process.poll() is None:
+                    process.kill()
 
     def run(self, prompt: str, tools: CaseTools) -> Usage:
         """Dispatch scoped tool calls until the pinned Hermes session returns usage."""
-        child_env = {key: os.environ[key] for key in _ENV if key in os.environ}
-        child_env.update(PYTHONPATH=str(self.root), PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
         started = monotonic()
+        with self._lock:
+            if self._closed:
+                raise WorkflowError(503, "HERMES_UNAVAILABLE", "The Hermes worker has stopped.")
+            process, self._standby = self._standby, None
+        if process is not None and process.poll() is not None:
+            with process:
+                pass
+            process = None
         try:
-            process = subprocess.Popen(  # nosec B603
-                [str(self.python), "-u", str(self.runner)],
-                cwd=self.root,
-                env=child_env,
-                encoding="utf-8",
-                stdin=subprocess.PIPE,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.DEVNULL,
-            )
+            if process is None:
+                process = self._spawn()
         except OSError as error:
             raise WorkflowError(
                 503, "HERMES_UNAVAILABLE", "The Hermes worker could not start."
@@ -80,6 +116,7 @@ class HermesDriver:
             reader = Thread(target=_read_pipe, args=(process.stdout, inbox), daemon=True)
             reader.start()
             try:
+                self.prepare()
                 return self._exchange(process.stdin, inbox, started, prompt, tools)
             finally:
                 if process.poll() is None:

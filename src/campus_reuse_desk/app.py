@@ -57,6 +57,7 @@ def create_app(
     *,
     poll_seconds: float = 1.0,
     secure_cookies: bool = True,
+    prepare: Callable[[], None] | None = None,
     release: Callable[[], None] | None = None,
 ) -> FastAPI:
     """Build the API using one configured set of server dependencies."""
@@ -80,6 +81,8 @@ def create_app(
                 except TimeoutError:
                     continue
 
+        if prepare is not None:
+            await asyncio.to_thread(prepare)
         task = asyncio.create_task(poll()) if worker is not None else None
         try:
             yield
@@ -176,6 +179,7 @@ def configured_app() -> FastAPI:
     worker = Worker(workflow, DepartmentAdapters(workflow, campus.directory), index, driver)
 
     def release() -> None:
+        driver.close()
         index.close()
         client.close()  # type: ignore[no-untyped-call]  # SDK cleanup lacks an annotation.
 
@@ -185,6 +189,7 @@ def configured_app() -> FastAPI:
         worker,
         poll_seconds=settings.poll_seconds,
         secure_cookies=not settings.local_http_cookies,
+        prepare=driver.prepare,
         release=release,
     )
 
