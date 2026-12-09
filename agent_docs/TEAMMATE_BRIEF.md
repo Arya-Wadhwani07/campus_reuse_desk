@@ -33,7 +33,7 @@ The reviewer approves the exact validated plan in both workflows. An operator co
 
 Compare the full agent with a one-pass retrieval baseline on fixtures with known outcomes. Check complete bundles, correct department routing, operator decline or delay, and pickup deadlines. Measure success, citation correctness, latency, tokens per session, and weekly deployment cost. Verify restart recovery. Run three or more real prompt-injection tests and record traces, outcomes, and mitigations.
 
-Submit the source and README with the completed **Capability-to-Code Map**, a **5–10 minute deployed demo**, a **10+ slide technical presentation** covering the five required topics, and the evaluation report. Each person submits their own **200–300 word process log**.
+Submit the source and README with the completed **Capability-to-Code Map**, a **deployed demo targeting 12–13 minutes** under the instructor's Piazza clarification, a **10+ slide technical presentation** covering the five required topics, and the evaluation report. Each person submits their own **200–300 word process log**.
 
 ### Team split
 

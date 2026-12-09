@@ -106,13 +106,15 @@ _Last updated: 2026-12-08 by Aditya and Codex._
 - Wired the console to the authenticated Firestore service. Both local browser showcases and an ordinary Viterbi Club Showcase request passed with live Hermes through USC Edu. [Local evidence](../eval/results/checkpoint8-local-console.json)
 - Verified both authenticated browser showcases on private Cloud Run. We restored ordinary Firestore mode and checked existing records without reseeding. [Cloud console evidence](../eval/results/checkpoint8-cloud-console.json)
 - Evaluated full Hermes and one-pass retrieval over 18 live-model trials with the same policies, safeguards, and local Firestore fixtures. Full Hermes passed 9 of 9 and one pass passed 3 of 9. All six baseline misses escalated without altering reservations. [Evaluation report](../docs/EVALUATION_REPORT.md)
+- Froze the verified application and evaluation source at `fa8d8b4` (`capstone-source-freeze`), checked the README map against the frozen code, and verified the evaluation report against the saved traces. Aditya's individual draft is in [his process log](../process_logs/aditya/PROCESS_LOG.md). [Release verification](STATUS.md#checkpoint-10-source-freeze-and-submission-evidence)
 
 **Not done yet**
-- The capstone operator owns browser renewal. Publishing and verifying a replacement grant is still pending.
+- The application browser grants were extended to noon PT on Dec 11. The capstone operator owns any new USC Edu provider login and secret version.
 - Both planning p95 targets remain open. Repeated browser timing, alert delivery evidence, and CI verification are pending.
 
 **Next tasks, in order**
-1. At Checkpoint 10, we verify the release and capture final grading evidence against the frozen deployment and code.
+1. Use the frozen source and verified deployment to prepare the technical slides and rehearse the 12–13 minute demo. Document any recording pauses in the README.
+2. Review the shared materials, finish each teammate's own process log, and prepare the Brightspace package.
 
 ## Key decisions
 
@@ -173,3 +175,4 @@ Append one line per session, newest last. Say who, what changed, and what is lef
 | 2026-12-08 | Aditya + Codex | Verified authenticated console intake, operator confirmation, and review in three local real-Hermes browser runs with Firestore receipts. | Verify the pinned console build in Cloud Run. |
 | 2026-12-08 | Aditya + Codex | Verified both private Cloud Run browser showcases at 2 vCPUs and confirmed ordinary Firestore mode with fixture controls disabled. | Comparative evaluation and final submission evidence. |
 | 2026-12-08 | Aditya + Codex | Compared full Hermes with one-pass retrieval over 18 live-model trials, recorded the traces and evaluation report, and passed 78 local regression tests. | Release verification and final submission evidence. |
+| 2026-12-08 | Aditya + Codex | Froze the verified source, checked the README map and evaluation evidence, verified a fresh local setup, and drafted Aditya's individual log from his reflections. | Slides, 12–13 minute demo, individual review, and submission packaging. |

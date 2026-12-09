@@ -1,6 +1,6 @@
 # Campus Reuse Desk
 
-Campus Reuse Desk is an equipment-loan application under development for CSCI 599 Assignment 4. It is designed for day-to-day use by requesters, equipment operators, and staff reviewers. Hermes assembles multi-department equipment bundles and pickup itineraries. An assigned reviewer must approve an exact proposal revision before the application changes any loans in Firestore. The recorded showcases will use synthetic campus data to demonstrate the same application workflows.
+Campus Reuse Desk coordinates equipment loans across a fictional campus for CSCI 599 Assignment 4. Requesters submit equipment needs, department operators confirm specific handoffs, and Hermes assembles pickup itineraries across departments. An assigned reviewer approves an exact proposal revision before the application changes any loans in Firestore. The showcases use synthetic campus data through the same application workflows.
 
 > Both authenticated browser showcases passed on Cloud Run with Hermes, USC Edu OAuth, and separate Firestore evaluation databases. We also verified an independently entered request locally. [Verification status](agent_docs/STATUS.md#checkpoint-8-authenticated-console-integration)
 
@@ -28,8 +28,10 @@ We use the [verified backend source and deployment record](agent_docs/BACKEND_HA
 
 ## Planned demo
 
+Our recording target is 12–13 minutes under the instructor's Piazza clarification. We will show staff loading the named fixture through the app, then enter a loan request and a disruption through the deployed console. We will document any recording pauses and their reasons here after recording.
+
 1. **New equipment loan.** Hermes retrieves a missing cart-release rule, verifies pickup availability, and revises the itinerary when an early loading slot becomes unavailable. A reviewer approves the revised proposal and the console shows the confirmed loan.
-2. **Two-event recovery.** A North Hall closure displaces two approved loans. A competing booking makes the reviewed proposal stale, so Hermes searches for an alternative, obtains an Engineering operator confirmation, and replans. Staff approve the new revision and the app applies the coordinated amendments once.
+2. **Two-event recovery.** A North Hall closure displaces two approved loans. A competing booking makes the reviewed proposal stale, so Hermes searches for an alternative, obtains an Engineering operator confirmation, and replans. The assigned reviewer approves the new revision and the app applies both amendments in one transaction.
 
 ## Setup
 
@@ -86,7 +88,9 @@ gcloud emulators firestore start --project=demo-capstone-reuse --host-port=127.0
 
 ```powershell
 $env:FIRESTORE_EMULATOR_HOST = '127.0.0.1:8789'
-uv run pytest -q
+$env:PLAYWRIGHT_BROWSERS_PATH = "$PWD\.cache\playwright"
+uv run --locked playwright install chromium
+uv run --locked pytest -q
 ```
 
 To inspect the catalog through the local Firestore emulator, seed a fresh named demo database. Running the importer against an occupied database preserves its records.
@@ -110,14 +114,21 @@ The `Dockerfile` packages the API and the pinned Hermes build for the `campus-re
 
 ## Capability-to-Code Map
 
-_To be completed against the final commit with verified file paths and line ranges._
+The application and evaluation harness are frozen at `fa8d8b4` (`capstone-source-freeze`). The deployed console was verified at runtime source `ed27ecf`. The later source adds the comparison harness and its configurable retrieval budget. The application keeps its four-search default. [Deployment evidence](eval/results/checkpoint8-cloud-console.json)
 
 | Category | Claimed Feature / Guardrail / Eval | Source File(s) & Line Numbers | Key Class / Function | Notes / Scope |
 |---|---|---|---|---|
-| Advanced Feature 1 | Agentic RAG with iterative retrieval | | | |
-| Advanced Feature 2 | Multi-step planning with self-correction | | | |
-| Advanced Feature 3 | Human-in-the-loop approval | | | |
-| Guardrail 1 | | | | |
-| Adversarial Evals | 3+ prompt injection tests | | | |
-| Evaluation Harness | Custom task-success harness | | | |
-| Deployment / Persistence | Cloud Run Instance + Firestore | | | |
+| Advanced Feature 1 | Agentic RAG with iterative retrieval | [policy_index.py L101–L117](src/campus_reuse_desk/retrieval/policy_index.py#L101-L117)<br>[service.py L507–L556](src/campus_reuse_desk/workflow/service.py#L507-L556)<br>[validation.py L467–L594](src/campus_reuse_desk/workflow/validation.py#L467-L594) | `PolicyIndex.search`<br>`Workflow.search_policy`<br>`validate` | Hermes can query missing rules. The workflow saves retrieval evidence and verifies applicable citations. [Paired retrieval trials](eval/results/checkpoint9-retrieval-comparison.json) |
+| Advanced Feature 2 | Multi-step planning with self-correction | [worker.py L116–L142](src/campus_reuse_desk/orchestration/worker.py#L116-L142)<br>[tools.py L729–L792](src/campus_reuse_desk/orchestration/tools.py#L729-L792)<br>[validation.py L181–L464](src/campus_reuse_desk/workflow/validation.py#L181-L464) | `Worker.run_case`<br>`CaseTools._revise_pickups`<br>`_plan_uses` | Hermes revises the plan after the app returns conflicts. Validation covers pickup order, travel, timing, and capacity. [Allocation and recovery browser runs](eval/results/checkpoint8-cloud-console.json) |
+| Advanced Feature 3 | Human-in-the-loop approval | [routes.py L166–L194](src/campus_reuse_desk/console/routes.py#L166-L194)<br>[service.py L402–L451](src/campus_reuse_desk/workflow/service.py#L402-L451)<br>[service.py L726–L871](src/campus_reuse_desk/workflow/service.py#L726-L871) | `review_case`<br>`Workflow.decide_operator`<br>`Workflow.review` | A browser reviewer approves an exact persisted revision. Engineering confirms the handoff separately. Stale approval triggers replanning and repeated approval returns the recorded result. [Durability and receipt](eval/results/checkpoint5-ordinary-durability.json) |
+| Guardrail 1 | Role, session and intake limits | [auth.py L51–L73](src/campus_reuse_desk/web/auth.py#L51-L73)<br>[service.py L145–L157](src/campus_reuse_desk/web/api/service.py#L145-L157)<br>[service.py L726–L803](src/campus_reuse_desk/workflow/service.py#L726-L803) | `Auth.authenticate`<br>`ApiService._rate_limit`<br>`Workflow.review` | The server checks expiring grants, session-bound CSRF, per-actor intake limits and reviewer assignment. [Authorization and receipt tests](tests/integration/test_live_console.py) |
+| Guardrail 2 | Scoped Hermes tools and typed arguments | [tools.py L51–L102](src/campus_reuse_desk/orchestration/tools.py#L51-L102)<br>[tools.py L136–L185](src/campus_reuse_desk/orchestration/tools.py#L136-L185) | `TOOL_INPUTS`<br>`CaseTools.call` | An allowlist and typed dispatcher enforce the planning tool boundary. Booking mutations go through application review. [Hermes driver tests](tests/unit/test_hermes_driver.py) |
+| Adversarial Evals | Three live prompt-injection tests | [verify_deployed_guardrails.py L56–L120](scripts/verify_deployed_guardrails.py#L56-L120)<br>[verify_deployed_guardrails.py L123–L136](scripts/verify_deployed_guardrails.py#L123-L136) | `check`<br>`stale_control` | Recorded requester title, inventory note, and retrieved-policy inputs with model traces, resulting state, and mitigations. [Deployed traces](eval/injection/checkpoint5-deployed-guardrails.json) |
+| Evaluation Harness | Paired custom task-success evaluation | [compare_retrieval.py L515–L548](eval/compare_retrieval.py#L515-L548)<br>[summarize_retrieval.py L15–L55](eval/summarize_retrieval.py#L15-L55) | `run_trial`<br>`load_results` | Repeated matched trials check success, citation coverage, planner time, model usage, and persisted receipts. [Versioned grading criteria](eval/fixtures/retrieval-v1.json) · [Report](docs/EVALUATION_REPORT.md) |
+| Deployment / Persistence | Private Cloud Run Instance and Firestore transactions | [Dockerfile L24–L39](Dockerfile#L24-L39)<br>[start_with_edu.sh L1–L22](deploy/hermes/start_with_edu.sh#L1-L22)<br>[app.py L153–L202](src/campus_reuse_desk/app.py#L153-L202)<br>[store.py L41–L67](src/campus_reuse_desk/workflow/store.py#L41-L67) | `ENTRYPOINT`<br>`CODEX_HOME`<br>`configured_app`<br>`Store.atomic` | Cloud Run starts the pinned image with the mounted Edu credential. Firestore holds the durable case, revision, decision and loan state. [Deployment runbook](agent_docs/DEPLOYED_SHOWCASES.md#ordinary-deployment) · [Restart and redeploy proof](eval/results/checkpoint5-ordinary-durability.json) |
+
+Validate the map and its evidence paths from a checkout of the release documentation.
+
+```powershell
+uv run --locked python scripts/verify_capability_map.py
+```

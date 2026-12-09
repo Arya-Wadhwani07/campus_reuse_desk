@@ -322,3 +322,11 @@ We ran 18 trials on December 8, 2026 PT. Both arms used Hermes v0.22.7 and GPT-5
 | Total | 9/9 | 3/9 |
 
 All six one-pass misses escalated for missing evidence with no booking receipt and no change to the affected reservations. The full regression suite passed **78 tests**. The comparison used local Firestore and left the existing Cloud Run deployment stopped. The report records local timing, model usage, the grading criteria, and the separate Cloud Run evidence. [Evaluation report](../docs/EVALUATION_REPORT.md) · [Trace](../eval/results/checkpoint9-retrieval-comparison.json)
+
+## Checkpoint 10 source freeze and submission evidence
+
+We froze the application and evaluation source at `fa8d8b4` under the local Git tag `capstone-source-freeze`. The full regression suite passed **78 tests**, including Chromium and Firestore emulator tests. A separate checkout installed from the lockfile, passed **31 unit tests**, and answered `/health` with HTTP 200. Cloud Run retains the verified console image from runtime source `ed27ecf`. The later local source adds the comparative harness and keeps the deployed workflow's four-search default. [Cloud Run evidence](../eval/results/checkpoint8-cloud-console.json)
+
+We checked all eight README map rows, their 22 source ranges, and the tracked evidence links against the frozen source. We regenerated the report's paired tables, recomputed the warm Cloud Run medians and p95s from all ten recorded runs, checked the three deployed injection traces and the restart and redeploy snapshots, and recalculated the weekly cost estimate from the stated assumptions. [Capability-to-Code Map](../README.md#capability-to-code-map) · [Evaluation report](../docs/EVALUATION_REPORT.md)
+
+Aditya's individual draft covers his development, AI assistance, verification, and lessons learned in 255 words. Each teammate reviews and submits their own log. The slides, recorded demo, and final package remain open. [Aditya's process log](../process_logs/aditya/PROCESS_LOG.md)

@@ -51,7 +51,7 @@ The deadline is **Thursday, Dec 10, 2026, 11:59 PM** (America/Los_Angeles). Work
 | Mon Dec 7 | **Aditya:** verify the deployed Hermes tool call and build both backend workflows. |
 | Tue Dec 8 | Complete backend verification, then start the console against the verified API and fixtures. |
 | Wed Dec 9 | Evaluation harness runs (full agent against one-pass baseline, with repeats). Evaluation report, slides (10 or more), README with Capability-to-Code Map. **Code freeze at 8 PM.** |
-| Thu Dec 10 | Record and check the 5–10 min MP4. Fill in the map's line numbers against the frozen commit. Individual process logs. **Submit by 6 PM**, leaving a buffer before 11:59 PM. |
+| Thu Dec 10 | Record and check the 12–13 min MP4 using the frozen source. Individual process logs. **Submit by 6 PM**, leaving a buffer before 11:59 PM. |
 
 Any slip of more than half a day triggers a scope cut agreed by both of us, not a later freeze.
 
@@ -134,7 +134,7 @@ The rubric weights [M §8] are Technical Implementation 40%, Originality and Des
 ### Five deliverables [M §6]
 
 1. **Source and `README.md`:** setup, run and deploy instructions, plus the completed Capability-to-Code Map with real paths, **line ranges**, key functions or classes, and links to evidence.
-2. **Demo MP4, 5–10 minutes:** end-to-end run, all three features visibly triggering, at least one guardrail engaging. It shows real behavior, not slides.
+2. **Demo MP4, 12–13 minute team target.** The instructor's Piazza clarification allows a longer recording than the Master's stated 5–10 minutes. Show the operating app end to end, all three features visibly triggering, and at least one guardrail engaging. Show the application adding data and document any recording pauses and their reasons in the README.
 3. **Technical presentation, 10+ slides:** the five topics, detailed enough that a technical reader could rebuild the architecture. It explains *why* this topology fits this problem. Direct register: no "we leveraged" or "we utilized".
 4. **Evaluation report (Markdown or PDF):** methodology, sample size, date, results, at least 3 injection traces with mitigations, failure modes and mitigations, tokens per session, deployment cost per week.
 5. **Individual `PROCESS_LOG.md`:** AI tools used, development narrative, AI-generated code disclosure, verification narrative, what each of us learned.

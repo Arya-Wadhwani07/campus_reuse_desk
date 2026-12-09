@@ -17,6 +17,7 @@ This baseline records assignment requirements and the team's design commitments,
 | --- | --- | --- |
 | **M** | [Assignment_4_Description.pdf](reference_docs/Assignment_4_Description.pdf), 13 pages; sections cited as `M §n` | Governs everything. Wins any conflict. |
 | **BS** | Brightspace assignment notes (recorded by Arya, Dec 6) | Due date and the five deliverable types. |
+| **Piazza** | Instructor replies shared by Aditya on demo length, prefilled examples, recording pauses, and process logs. | Clarifies the written demo guidance and process log format. |
 | **MAP** | [Capability-to-Code-Map.md](reference_docs/Capability-to-Code-Map.md) | Required README map format. |
 | **S** | [CAPSTONE_PROJECT_SPEC.md](CAPSTONE_PROJECT_SPEC.md); sections cited by heading | Our design. Must stay consistent with M. |
 | **T** | [TEAMMATE_BRIEF.md](TEAMMATE_BRIEF.md) | Summary of S; adds no requirements. |
@@ -29,15 +30,15 @@ This baseline records assignment requirements and the team's design commitments,
 | --- | --- | --- | --- | --- | --- |
 | SUB-01 | Submit all deliverables on Brightspace by **Dec 10, 2026, 11:59 PM PT**. Internal target: Dec 10, 6 PM. | BS | Brightspace submission receipt for each person. | Both | Not started |
 | SUB-02 | Deliverable 1: complete source as a GitHub link or ZIP, one per team. | M §6.1, §7 | Repository link or ZIP matching the frozen commit hash. | Both | Not started |
-| SUB-03 | `README.md` covers setup, run and deployment, reproducible from a clean clone. | M §6.1 | Fresh-clone dry run by the teammate who did not write the section. | Both | Not started |
-| SUB-04 | README contains the **Capability-to-Code Map** in the supplied format (Category, Claimed Feature / Guardrail / Eval, Source File(s) & Line Numbers, Key Class / Function, Notes / Scope), covering all 3 features, guardrails, adversarial evals, evaluation harness, and deployment/persistence. | M §6.1, MAP, S checklist | Each row's path and line range opens to the named symbol at the frozen commit; checked by script (see QA-09). | Both | Not started |
-| SUB-05 | Map rows link to reproducible evidence: traces, eval output, durability captures. | S checklist | Every link resolves to a committed file. | Both | Not started |
-| SUB-06 | Deliverable 2: demo video, **5–10 min MP4**, uploaded to Brightspace or as an accessible hosted link. | M §6.2, BS | File duration is between 5:00 and 10:00; plays end to end. See section 18. | Both | Not started |
+| SUB-03 | `README.md` covers setup, run and deployment, reproducible from a clean clone. | M §6.1 | [Clean checkout setup, unit tests and health check](STATUS.md#checkpoint-10-source-freeze-and-submission-evidence). The deployed walkthrough has its own verification record. | Both | Verified |
+| SUB-04 | README contains the **Capability-to-Code Map** in the supplied format (Category, Claimed Feature / Guardrail / Eval, Source File(s) & Line Numbers, Key Class / Function, Notes / Scope), covering all 3 features, guardrails, adversarial evals, evaluation harness, and deployment/persistence. | M §6.1, MAP, S checklist | [README map](../README.md#capability-to-code-map) and QA-09. | Both | Verified |
+| SUB-05 | Map rows link to reproducible evidence: traces, eval output, durability captures. | S checklist | All map evidence paths resolve to committed files. [Check results](STATUS.md#checkpoint-10-source-freeze-and-submission-evidence) | Both | Verified |
+| SUB-06 | Deliverable 2: demo MP4, uploaded to Brightspace or as an accessible hosted link. Our target is **12–13 minutes** under the instructor's clarification. | M §6.2, BS, Piazza | File meets the team target and plays end to end. See section 18. | Both | Not started |
 | SUB-07 | Deliverable 3: technical presentation, **≥10 slides**, covering all 5 topics. | M §6.3 | See section 19. | Both | Not started |
 | SUB-08 | Deliverable 4: evaluation report with quantitative metrics (Markdown or PDF). | M §6.4 | [Evaluation report](../docs/EVALUATION_REPORT.md). See section 20. | Both | Verified |
-| SUB-09 | Deliverable 5: an **individual** `PROCESS_LOG.md`, 200–300 words, from each of Arya and Aditya, submitted separately. | M §6.5, §7 | Two files in `process_logs/`, word counts checked, each submitted by its author. | Each | Not started |
+| SUB-09 | Deliverable 5: an **individual** `PROCESS_LOG.md`, 200–300 words, from each of Arya and Aditya, submitted separately. | M §6.5, §7 | [Aditya's 255-word draft](../process_logs/aditya/PROCESS_LOG.md). Arya supplies his own log. Each submits their own file. | Each | In progress |
 | CAP-01 | Not an Assignment 3 extension, rebadge or continuation (Originality would be capped at 10/20). | M §1, §2, §6 | No A3 code, imports or copied files. The slides state what is new. | Both | Not started |
-| CAP-02 | ≥3 **real** prompt-injection attacks with execution traces and mitigations (Evaluation would be capped at 7.5/15). | M §5, §6 | Three deployed canary traces captured. Report and paired mitigation comparison remain open. | Both | In progress |
+| CAP-02 | ≥3 **real** prompt-injection attacks with execution traces and mitigations (Evaluation would be capped at 7.5/15). | M §5, §6 | [Three deployed attacks, traces and mitigations](../docs/EVALUATION_REPORT.md#deployed-prompt-injection-checks). | Both | Verified |
 | CAP-03 | ≥10 slides covering all 5 mandatory topics (Presentation would be capped at 7.5/15). | M §6 | PRS-01..PRS-08 verified. | Both | Not started |
 | CAP-04 | Guardrails are enforceable code or architectural boundaries. Prompt-only rules do not count. | M §6, §8 | Every SAF row maps to code plus a test; none relies on prompt text. | Both | Not started |
 | CAP-05 | A missing individual process log costs that student 10 points. | M §6, §7 | SUB-09 for both people. | Each | Not started |
@@ -49,7 +50,7 @@ This baseline records assignment requirements and the team's design commitments,
 | Technical Implementation | 40% | ≥3 menu features working end to end and shown in the video. Framework fits the claims. Durable state for the persistence claims. README locates every feature. | F1-\*, F2-\*, F3-\*, ARC-\*, WF-\*, DOM-\*, DEP-\*, ITN-\*, SCN-\*, UI-\*, SUB-04, VID-\* |
 | Originality and Design | 20% | Original synthesis, not a tutorial copy and not A3. The slides explain *why* this topology fits this problem. Team scope is clearly larger than a solo project. | CAP-01, TEAM-\*, PRS-02, PRS-03 |
 | Evaluation and Results | 15% | Quantitative metrics. A custom harness with methodology, sample size, date and interpretation. ≥3 injection tests. Results backed by code, traces and reproducible evidence. | EVL-\*, INJ-\*, PRF-\*, RPT-\* |
-| Presentation Clarity and Demo | 15% | ≥10 slides at spec-level depth, so a reader could rebuild the architecture. A 5–10 min video showing every feature and a guardrail. Direct technical register. | PRS-\*, VID-\*, UI-14 |
+| Presentation Clarity and Demo | 15% | ≥10 slides at spec-level depth, so a reader could rebuild the architecture. A video showing every feature and a guardrail. See section 18 for the recording target. Direct technical register. | PRS-\*, VID-\*, UI-14 |
 | Safety, Ethics, Alignment | 10% | Guardrails across appropriate surfaces, implemented in source. ≥3 injection attacks with actual results. Failure modes and mitigations documented. Scored on evidence built, not claims. | SAF-\*, INJ-\*, RPT-04 |
 
 ## 3. Team scope
@@ -255,9 +256,9 @@ All times are fixture values. The travel matrix and windows must be chosen so th
 | PRF-05 | Warm p95 targets: request or disruption acknowledgement ≤1 second, first visible progress ≤3 seconds, reviewer action ≤2 seconds for receipt or typed conflict. | S response-time targets | [Deployed API](STATUS.md#response-latency-and-its-causes) met the acknowledgement and reviewer targets. First progress was persisted within 1.057 s at p95. Browser verification remains open. | Both | In progress |
 | PRF-06 | Warm p95 planning targets: ≤30 seconds for a new loan and ≤45 seconds for coordinated recovery, including machine work and queue time. Report human waits and artificial demo pauses separately. | S response-time targets | [Final retention image at 2 vCPUs](STATUS.md#checkpoint-5-final-retention-warm-p95) yielded 34.5 s allocation and 59.5 s recovery. [Call-reduction candidate](STATUS.md#checkpoint-5-fewer-model-calls-at-2-vcpus) yielded 32.5 s and 57.6 s across five passing samples per workflow, with one separate failed recovery. Both targets remain open. | Aditya | In progress |
 
-## 18. Demo video (5–10 min)
+## 18. Demo video (12–13 minute team target)
 
-The shot list is written before recording, timed, and kept in `docs/VIDEO_SCRIPT.md`.
+The shot list is written before recording, timed, and kept in `docs/VIDEO_SCRIPT.md`. The instructor confirmed on Piazza that recordings may exceed the written 5–10 minute range. We show how the app adds data and document any recording pauses and reasons in the README.
 
 | ID | Must appear on screen | Source | Status |
 | --- | --- | --- | --- |
@@ -269,7 +270,7 @@ The shot list is written before recording, timed, and kept in `docs/VIDEO_SCRIPT
 | VID-06 | A guardrail engaging: stale approval blocked and/or an unauthorized action refused. | M §6.2, S checklist | Not started |
 | VID-07 | A real operator response through the Engineering AV queue. | S eval | Not started |
 | VID-08 | Final state, a brief durable-state check (after restart) and the monitoring dashboard. | S checklist | Not started |
-| VID-09 | Duration between 5:00 and 10:00; MP4; no secrets on screen; direct technical narration. | M §6.2, §8 | Not started |
+| VID-09 | 12–13 minute target, MP4, private credentials kept off screen, direct technical narration. | M §6.2, §8, Piazza | Not started |
 
 ## 19. Technical presentation (≥10 slides)
 
@@ -320,7 +321,7 @@ The shot list is written before recording, timed, and kept in `docs/VIDEO_SCRIPT
 | QA-06 | Security tests: authorization matrix, input validation, rate limit, XSS escaping. | Green in CI. | Both | Not started |
 | QA-07 | Stress and concurrency: N parallel approvals and reservations on contested stock produce zero double-bookings and one commit per decision ID. | Stress report plus a single-plan test where each line fits individually but combined demand exceeds stock or slot capacity. | Aditya | In progress |
 | QA-08 | Deployed smoke check after every deploy (health, sign-in, tool round trip, Firestore read and write, logs). | Script output. | Aditya | In progress |
-| QA-09 | Map checker: a script verifies that every README map path and line range exists and contains the named symbol at HEAD. | Script output on the frozen commit. | Both | Not started |
+| QA-09 | Map checker: a script verifies that every README map path and line range exists and contains the named symbol at HEAD. | [Checker](../scripts/verify_capability_map.py) and [frozen-source verification](STATUS.md#checkpoint-10-source-freeze-and-submission-evidence). | Both | Verified |
 | QA-10 | CI runs lint and format checks (ruff), type checks (mypy), security scans (bandit, pip-audit) and the full offline suite with zero failures and zero skips. | CI badge or run link. | Aditya | Not started |
 
 ## 23. Operations console (front end) — major requirement
