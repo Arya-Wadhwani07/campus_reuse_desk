@@ -83,6 +83,7 @@ campus_reuse_desk/
 │   ├── Aditya_workflow.md     # backend and Cloud Run checkpoints
 │   ├── Arya_workflow.md       # console development and browser checks
 │   ├── API_CONTRACT.md        # v1 interface and showcase samples
+│   ├── ADITYA_FOLLOWUPS.md    # open security and consistency items from Arya's verification
 │   ├── CONTEXT.md            # live handoff: current state, next tasks, session log (read first)
 │   ├── REQUIREMENTS.md       # traceable requirement IDs → code → test → evidence
 │   ├── STATUS.md             # current verified results; other docs link here
