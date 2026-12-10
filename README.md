@@ -93,6 +93,19 @@ uv run --locked playwright install chromium
 uv run --locked pytest -q
 ```
 
+### Regression guards
+
+Two further checks show that the suite keeps protecting every claimed behavior over time.
+
+- **Deliberate-break check.** [check_regression_guards.py](scripts/check_regression_guards.py) breaks each feature and guardrail once, such as citation verification, the stale-revision block, operator expiry, role and scope checks, the tool allowlist and both injection boundaries. It runs the full suite after each break and restores the file. Every break must make at least one test fail. Run it with the emulator up and no uncommitted changes in `src/`. [Latest result](eval/results/regression-guards-2026-12-09.json)
+- **Future-date run.** The fixtures are dated December 9, 2026. CI also runs the full suite with the wall clock moved to January 15, 2027, using [shift_clock.py](tests/support/shift_clock.py), so no result depends on the date it runs. CI runs daily as well as on every push.
+
+```bash
+uv run --locked python scripts/check_regression_guards.py eval/results/regression-guards.json
+SHIFT_CLOCK_TO=2027-01-15T09:00:00-08:00 PYTHONPATH=tests/support \
+  uv run --locked --with time-machine python -m pytest -q -p shift_clock
+```
+
 To inspect the catalog through the local Firestore emulator, seed a fresh named demo database. Running the importer against an occupied database preserves its records.
 
 ```powershell

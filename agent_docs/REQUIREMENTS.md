@@ -323,6 +323,7 @@ The shot list is written before recording, timed, and kept in `docs/VIDEO_SCRIPT
 | QA-08 | Deployed smoke check after every deploy (health, sign-in, tool round trip, Firestore read and write, logs). | Script output. | Aditya | In progress |
 | QA-09 | Map checker: a script verifies that every README map path and line range exists and contains the named symbol at HEAD. | [Checker](../scripts/verify_capability_map.py) and [frozen-source verification](STATUS.md#checkpoint-10-source-freeze-and-submission-evidence). | Both | Verified |
 | QA-10 | CI runs lint and format checks (ruff), type checks (mypy), security scans (bandit, pip-audit) and the full offline suite with zero failures and zero skips. | CI badge or run link. | Aditya | Verified ([first green run, Dec 9](https://github.com/Arya-Wadhwani07/campus_reuse_desk/actions/runs/48462394765)) |
+| QA-11 | Deliberate-break check: removing any guarded feature or guardrail check makes at least one test fail, and the suite passes with the clock moved past grading. | [regression-guards-2026-12-09.json](../eval/results/regression-guards-2026-12-09.json) shows 30/30 caught; CI runs the future-date suite daily. | Arya | Verified |
 
 ## 23. Operations console (front end) — major requirement
 

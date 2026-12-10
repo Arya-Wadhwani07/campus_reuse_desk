@@ -739,3 +739,77 @@ def test_partial_review_requires_dual_permission_and_lists_shortfalls(
     revision = workflow.propose(run, proposed)
     assert [(gap.need_id, gap.missing_quantity) for gap in revision.shortfalls] == [("chair", 1)]
     assert reservations(db) == {}
+
+
+# Regression guards added Dec 9 after a mutation run showed these checks had no test.
+# Each test pairs the refused input with a passing control that differs in one value.
+
+
+def _preview_error(workflow: Workflow, case: Case, pickup: Stop) -> str | None:
+    run = workflow.start_run(case.case_id)
+    plan = Plan(event_id=case.targets[0].event.event_id, stops=(pickup,))
+    try:
+        workflow.preview(run, proposal(plan))
+    except WorkflowError as error:
+        return error.conflict.code
+    finally:
+        workflow.finish_run(run, "regression_preview")
+    return None
+
+
+def test_handoff_longer_than_its_pickup_window_is_refused(workflow: Workflow) -> None:
+    asset(workflow, "quick-table")
+    asset(workflow, "slow-table", handoff_minutes=15)
+    quick = workflow.submit(REQUESTER, "Quick handoff", event("event-quick"), ASSIGNMENT)
+    slow = workflow.submit(REQUESTER, "Slow handoff", event("event-slow"), ASSIGNMENT)
+    assert _preview_error(workflow, quick, stop("quick-table")) is None
+    assert _preview_error(workflow, slow, stop("slow-table")) == "ROUTE_TIMING"
+
+
+def test_selection_above_the_requested_quantity_is_refused(workflow: Workflow) -> None:
+    asset(workflow, "table-pair", capacity=2)
+    exact = workflow.submit(REQUESTER, "Exact quantity", event("event-exact"), ASSIGNMENT)
+    excess = workflow.submit(REQUESTER, "Excess quantity", event("event-excess"), ASSIGNMENT)
+
+    def pickup(quantity: int) -> Stop:
+        selection = Selection(resource_id="table-pair", quantity=quantity, need_id="kit")
+        return Stop(site="annex", window=window(9), selections=(selection,))
+
+    assert _preview_error(workflow, exact, pickup(1)) is None
+    assert _preview_error(workflow, excess, pickup(2)) == "EXCESS_QUANTITY"
+
+
+def test_pickup_that_has_already_started_is_refused(workflow: Workflow, clock: Clock) -> None:
+    asset(workflow, "table")
+    timely = workflow.submit(REQUESTER, "Timely planning", event("event-timely"), ASSIGNMENT)
+    late = workflow.submit(REQUESTER, "Late planning", event("event-late"), ASSIGNMENT)
+    assert _preview_error(workflow, timely, stop("table")) is None
+    clock.now = at(9, 1)
+    assert _preview_error(workflow, late, stop("table")) == "PICKUP_PASSED"
+
+
+def test_operator_confirmation_after_expiry_records_expired(
+    workflow: Workflow, db: Client, clock: Clock
+) -> None:
+    asset(
+        workflow,
+        "owned-display",
+        site="engineering",
+        department="engineering",
+        operator_id=OPERATOR.actor_id,
+        capabilities=("usb-c",),
+    )
+    event_input = event("event-expiry", connector="usb-c")
+    case = workflow.submit(REQUESTER, "Equipment request", event_input, ASSIGNMENT)
+    run = workflow.start_run(case.case_id)
+    req = workflow.request_operator(run, event_input.event_id, "owned-display", window(9))
+    command = OperatorDecision(
+        decision="confirm", asset_id=req.asset_id, window_start=req.window.start
+    )
+    clock.now = req.expires_at
+    with pytest.raises(WorkflowError) as late:
+        workflow.decide_operator(OPERATOR, req.request_id, command)
+    assert late.value.conflict.code == "OPERATOR_REQUEST_EXPIRED"
+    stored = db.document(f"operator_requests/{req.request_id}").get().to_dict()
+    assert stored is not None and stored["state"] == "expired"
+    assert list(db.collection("confirmations").stream()) == []

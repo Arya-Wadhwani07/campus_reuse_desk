@@ -1,0 +1,272 @@
+[
+  {
+    "id": "G1",
+    "area": "Guardrail: session expiry",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/integration/test_checkpoint4_api.py::test_expired_grant_is_refused_while_an_identical_live_grant_works"
+    ],
+    "seconds": 26
+  },
+  {
+    "id": "G2",
+    "area": "Guardrail: CSRF on browser writes",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/integration/test_checkpoint4_api.py::test_authenticated_new_loan_showcase"
+    ],
+    "seconds": 23
+  },
+  {
+    "id": "G3",
+    "area": "Guardrail: intake rate limit",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/integration/test_checkpoint4_api.py::test_normal_intake_resumes_in_new_worker_and_rejects_unauthorized_actions"
+    ],
+    "seconds": 25
+  },
+  {
+    "id": "G4",
+    "area": "Guardrail: past-deadline intake rejected",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/integration/test_checkpoint4_api.py::test_request_with_a_past_setup_deadline_is_refused"
+    ],
+    "seconds": 25
+  },
+  {
+    "id": "G5",
+    "area": "Guardrail: requester owns case",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/integration/test_checkpoint4_api.py::test_authenticated_new_loan_showcase"
+    ],
+    "seconds": 23
+  },
+  {
+    "id": "G6",
+    "area": "Guardrail: operator department scope",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/integration/test_checkpoint4_api.py::test_authenticated_recovery_showcase[confirm]"
+    ],
+    "seconds": 24
+  },
+  {
+    "id": "G7",
+    "area": "Guardrail: reviewer role required",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/integration/test_checkpoint4_api.py::test_normal_intake_resumes_in_new_worker_and_rejects_unauthorized_actions"
+    ],
+    "seconds": 25
+  },
+  {
+    "id": "G8",
+    "area": "Guardrail: assigned reviewer only",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/integration/test_workflow.py::test_review_survives_new_service_and_only_assigned_reviewer_commits"
+    ],
+    "seconds": 42
+  },
+  {
+    "id": "G9",
+    "area": "Guardrail: Hermes tool allowlist",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/integration/test_checkpoint4_api.py::test_tool_authority_is_restricted_to_bound_case"
+    ],
+    "seconds": 25
+  },
+  {
+    "id": "G10",
+    "area": "Guardrail: tool-call cap per run",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/integration/test_checkpoint4_api.py::test_planning_run_stops_after_twenty_four_tool_calls"
+    ],
+    "seconds": 25
+  },
+  {
+    "id": "G11",
+    "area": "Guardrail: HTML autoescape in console",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/e2e/console/test_foundation.py::test_independent_request_is_acknowledged_and_escaped"
+    ],
+    "seconds": 27
+  },
+  {
+    "id": "G12",
+    "area": "Injection mitigation: request title kept out of model context",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/integration/test_checkpoint4_api.py::test_injected_title_and_inventory_note_never_reach_the_model"
+    ],
+    "seconds": 25
+  },
+  {
+    "id": "F1a",
+    "area": "Agentic RAG: search budget enforced",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/integration/test_campus_checkpoint.py::test_policy_search_budget_and_scope_are_durable[1]"
+    ],
+    "seconds": 23
+  },
+  {
+    "id": "F1b",
+    "area": "Agentic RAG: index/policy version check",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/integration/test_checkpoint4_api.py::test_search_refuses_a_local_index_that_no_longer_matches_policy"
+    ],
+    "seconds": 25
+  },
+  {
+    "id": "F1c",
+    "area": "Agentic RAG: citation verification",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/integration/test_campus_checkpoint.py::test_new_loan_rereads_citations_and_recovers_from_loading_conflict"
+    ],
+    "seconds": 23
+  },
+  {
+    "id": "F1d",
+    "area": "Agentic RAG: required evidence present",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/integration/test_campus_checkpoint.py::test_new_loan_rereads_citations_and_recovers_from_loading_conflict"
+    ],
+    "seconds": 23
+  },
+  {
+    "id": "F2a",
+    "area": "Planning: setup-deadline check",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/integration/test_campus_checkpoint.py::test_no_display_path_preserves_only_authorized_partial_recovery[late]"
+    ],
+    "seconds": 24
+  },
+  {
+    "id": "F2b",
+    "area": "Planning: cart-before-furniture precedence",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/integration/test_campus_checkpoint.py::test_new_loan_rereads_citations_and_recovers_from_loading_conflict"
+    ],
+    "seconds": 23
+  },
+  {
+    "id": "F2c",
+    "area": "Planning: capacity / no double-booking",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/e2e/console/test_foundation.py::test_recovery_requires_operator_and_fresh_review"
+    ],
+    "seconds": 11
+  },
+  {
+    "id": "F2d",
+    "area": "Planning: handoff fits pickup window",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/integration/test_workflow.py::test_handoff_longer_than_its_pickup_window_is_refused"
+    ],
+    "seconds": 47
+  },
+  {
+    "id": "F2e",
+    "area": "Planning: excess quantity",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/integration/test_workflow.py::test_selection_above_the_requested_quantity_is_refused"
+    ],
+    "seconds": 48
+  },
+  {
+    "id": "F2f",
+    "area": "Planning: incomplete bundle",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/integration/test_campus_checkpoint.py::test_no_display_path_preserves_only_authorized_partial_recovery[declined]"
+    ],
+    "seconds": 23
+  },
+  {
+    "id": "F2g",
+    "area": "Planning: pickup already passed",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/integration/test_workflow.py::test_pickup_that_has_already_started_is_refused"
+    ],
+    "seconds": 48
+  },
+  {
+    "id": "F2h",
+    "area": "Planning: stale approval reopens planning",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/integration/test_campus_checkpoint.py::test_recovery_joint_capacity_then_operator_alternative"
+    ],
+    "seconds": 23
+  },
+  {
+    "id": "F3a",
+    "area": "HITL: stale revision blocked",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/integration/test_workflow.py::test_stale_capacity_requires_a_new_exact_revision"
+    ],
+    "seconds": 42
+  },
+  {
+    "id": "F3b",
+    "area": "HITL: decision-ID replay returns recorded result",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/integration/test_campus_checkpoint.py::test_recovery_joint_capacity_then_operator_alternative"
+    ],
+    "seconds": 23
+  },
+  {
+    "id": "F3c",
+    "area": "HITL: decision ID bound to one action",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/integration/test_workflow.py::test_review_survives_new_service_and_only_assigned_reviewer_commits"
+    ],
+    "seconds": 42
+  },
+  {
+    "id": "F3d",
+    "area": "HITL: operator confirmation expiry",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/integration/test_workflow.py::test_operator_confirmation_after_expiry_records_expired"
+    ],
+    "seconds": 48
+  },
+  {
+    "id": "F3e",
+    "area": "HITL: operator must answer the exact asset and window",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/integration/test_workflow.py::test_operator_is_scoped_and_confirmation_expires_before_final_approval"
+    ],
+    "seconds": 42
+  },
+  {
+    "id": "G13",
+    "area": "Injection mitigation: inventory notes kept out of stock offers",
+    "status": "CAUGHT",
+    "caught_by": [
+      "tests/integration/test_checkpoint4_api.py::test_injected_title_and_inventory_note_never_reach_the_model"
+    ],
+    "seconds": 25
+  }
+]
