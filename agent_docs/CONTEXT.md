@@ -111,7 +111,7 @@ _Last updated: 2026-12-08 by Aditya and Codex._
 **Not done yet**
 - The application browser grants were extended to noon PT on Dec 11. The capstone operator owns any new USC Edu provider login and secret version.
 - Both planning p95 targets remain open. Repeated browser timing and alert delivery evidence are pending.
-- Arya's verification on Dec 9 (branch `arya`, same tree as `aditya` at `27c1084`): ruff, format, strict mypy, bandit (no medium or high findings) and pip-audit clean; 39/39 unit and console browser tests; 78/78 full suite on the Firestore emulator (Java 25 required by the current emulator); capability map 8 rows and 22 ranges verified; both showcases walked in Chromium at 1080p with every value in the testing guide matching. Added GitHub Actions CI and verbatim attack records in the evaluation report.
+- Arya's verification on Dec 9 (branch `arya`, same tree as `aditya` at `27c1084`): ruff, format, strict mypy, bandit (no medium or high findings) and pip-audit clean; 39/39 unit and console browser tests; 78/78 full suite on the Firestore emulator (Java 25 required by the current emulator); capability map 8 rows and 22 ranges verified; both showcases walked in Chromium at 1080p with every value in the testing guide matching. Added GitHub Actions CI ([first run green](https://github.com/Arya-Wadhwani07/campus_reuse_desk/actions/runs/48462394765)) and verbatim attack records in the evaluation report.
 - **Open submission risks:** the technical slides are not started (hard cap: Presentation at most 7.5/15); Arya's process log is missing (−10 points for Arya); the demo target of 12–13 minutes conflicts with the master's 5–10 minutes unless the Piazza clarification is confirmed in writing.
 
 **Next tasks, in order**

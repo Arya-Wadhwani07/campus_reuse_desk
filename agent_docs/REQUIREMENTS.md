@@ -322,7 +322,7 @@ The shot list is written before recording, timed, and kept in `docs/VIDEO_SCRIPT
 | QA-07 | Stress and concurrency: N parallel approvals and reservations on contested stock produce zero double-bookings and one commit per decision ID. | Stress report plus a single-plan test where each line fits individually but combined demand exceeds stock or slot capacity. | Aditya | In progress |
 | QA-08 | Deployed smoke check after every deploy (health, sign-in, tool round trip, Firestore read and write, logs). | Script output. | Aditya | In progress |
 | QA-09 | Map checker: a script verifies that every README map path and line range exists and contains the named symbol at HEAD. | [Checker](../scripts/verify_capability_map.py) and [frozen-source verification](STATUS.md#checkpoint-10-source-freeze-and-submission-evidence). | Both | Verified |
-| QA-10 | CI runs lint and format checks (ruff), type checks (mypy), security scans (bandit, pip-audit) and the full offline suite with zero failures and zero skips. | CI badge or run link. | Aditya | In progress (workflow added Dec 9; mark Verified after the first green run) |
+| QA-10 | CI runs lint and format checks (ruff), type checks (mypy), security scans (bandit, pip-audit) and the full offline suite with zero failures and zero skips. | CI badge or run link. | Aditya | Verified ([first green run, Dec 9](https://github.com/Arya-Wadhwani07/campus_reuse_desk/actions/runs/48462394765)) |
 
 ## 23. Operations console (front end) — major requirement
 
