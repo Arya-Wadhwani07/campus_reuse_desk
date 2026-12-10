@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main, arya, aditya]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, types, security and full test suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      FIRESTORE_EMULATOR_HOST: 127.0.0.1:8789
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.cache/playwright
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install locked dependencies
+        run: uv sync --locked --python 3.12
+
+      - name: Ruff lint
+        run: uv run --locked ruff check .
+
+      - name: Ruff format
+        run: uv run --locked ruff format --check .
+
+      - name: Mypy (strict)
+        run: uv run --locked mypy
+
+      - name: Bandit (medium severity and above)
+        run: uv run --locked bandit -q -r src deploy/hermes eval scripts --severity-level medium
+
+      - name: Dependency audit
+        run: uv run --locked pip-audit
+
+      - name: Java for the Firestore emulator
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Google Cloud CLI with the Firestore emulator
+        uses: google-github-actions/setup-gcloud@v2
+        with:
+          install_components: cloud-firestore-emulator
+
+      - name: Start the Firestore emulator
+        run: |
+          gcloud emulators firestore start --project=demo-capstone-reuse \
+            --host-port="$FIRESTORE_EMULATOR_HOST" > emulator.log 2>&1 &
+          for _ in $(seq 1 60); do
+            grep -q "Dev App Server is now running" emulator.log && exit 0
+            sleep 1
+          done
+          cat emulator.log
+          exit 1
+
+      - name: Install Chromium for browser tests
+        run: uv run --locked playwright install --with-deps chromium
+
+      - name: Full test suite
+        run: uv run --locked pytest -q
+
+      - name: Capability-to-Code Map check
+        run: uv run --locked python scripts/verify_capability_map.py

@@ -80,7 +80,7 @@ Invoke-RestMethod http://127.0.0.1:8080/health
 uv run pytest -q tests/unit
 ```
 
-For the full suite, install the Google Cloud CLI Firestore emulator component and a compatible Java runtime. Start the emulator in one terminal and run the tests in a second terminal. [Firestore emulator documentation](https://docs.cloud.google.com/firestore/native/docs/emulator)
+For the full suite, install the Google Cloud CLI Firestore emulator component and Java 25 or later (the current emulator refuses older runtimes). GitHub Actions runs the same lint, type, security and full-suite checks on every push to `main`, `arya` and `aditya` ([workflow](.github/workflows/ci.yml)). Start the emulator in one terminal and run the tests in a second terminal. [Firestore emulator documentation](https://docs.cloud.google.com/firestore/native/docs/emulator)
 
 ```powershell
 gcloud emulators firestore start --project=demo-capstone-reuse --host-port=127.0.0.1:8789

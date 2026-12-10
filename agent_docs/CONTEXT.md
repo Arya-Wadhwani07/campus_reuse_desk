@@ -110,7 +110,9 @@ _Last updated: 2026-12-08 by Aditya and Codex._
 
 **Not done yet**
 - The application browser grants were extended to noon PT on Dec 11. The capstone operator owns any new USC Edu provider login and secret version.
-- Both planning p95 targets remain open. Repeated browser timing, alert delivery evidence, and CI verification are pending.
+- Both planning p95 targets remain open. Repeated browser timing and alert delivery evidence are pending.
+- Arya's verification on Dec 9 (branch `arya`, same tree as `aditya` at `27c1084`): ruff, format, strict mypy, bandit (no medium or high findings) and pip-audit clean; 39/39 unit and console browser tests; 78/78 full suite on the Firestore emulator (Java 25 required by the current emulator); capability map 8 rows and 22 ranges verified; both showcases walked in Chromium at 1080p with every value in the testing guide matching. Added GitHub Actions CI and verbatim attack records in the evaluation report.
+- **Open submission risks:** the technical slides are not started (hard cap: Presentation at most 7.5/15); Arya's process log is missing (−10 points for Arya); the demo target of 12–13 minutes conflicts with the master's 5–10 minutes unless the Piazza clarification is confirmed in writing.
 
 **Next tasks, in order**
 1. Use the frozen source and verified deployment to prepare the technical slides and rehearse the 12–13 minute demo. Document any recording pauses in the README.
@@ -176,3 +178,4 @@ Append one line per session, newest last. Say who, what changed, and what is lef
 | 2026-12-08 | Aditya + Codex | Verified both private Cloud Run browser showcases at 2 vCPUs and confirmed ordinary Firestore mode with fixture controls disabled. | Comparative evaluation and final submission evidence. |
 | 2026-12-08 | Aditya + Codex | Compared full Hermes with one-pass retrieval over 18 live-model trials, recorded the traces and evaluation report, and passed 78 local regression tests. | Release verification and final submission evidence. |
 | 2026-12-08 | Aditya + Codex | Froze the verified source, checked the README map and evaluation evidence, verified a fresh local setup, and drafted Aditya's individual log from his reflections. | Slides, 12–13 minute demo, individual review, and submission packaging. |
+| 2026-12-09 | Arya + Claude Code | Merged `aditya` into `arya` without changing `aditya`. Reran all checks and the full suite, walked both showcases in the browser, added CI (`.github/workflows/ci.yml`) and verbatim injection records in the evaluation report. | Slides, Arya's process log, video length confirmation, CI status check on `main`. |
