@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"allowEval":false,"allowScriptTags":false,"selfRequestsOnly":true}'>
+  <title>{% block title %}Campus Reuse Desk{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('console_static', path='console.css').path }}">
+  <script defer src="{{ url_for('console_static', path='vendor/htmx.min.js').path }}"></script>
+  <script defer src="{{ url_for('console_static', path='console.js').path }}"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="{{ url_for('case_list').path }}">Campus Reuse Desk</a>
+      <nav aria-label="Console">
+        <a href="{{ url_for('case_list').path }}">Cases</a>
+        {% if 'requester' in identity.roles %}
+          <a href="{{ url_for('new_loan').path }}">New loan</a>
+        {% endif %}
+        {% if 'staff' in identity.roles %}
+          <a href="{{ url_for('disruption_form').path }}">Report disruption</a>
+        {% endif %}
+        {% if 'operator' in identity.roles %}
+          <a href="{{ url_for('operator_queue').path }}">Handoff queue</a>
+        {% endif %}
+      </nav>
+      {% if fixture_mode %}
+        <form class="role-form" method="post" action="{{ url_for('fixture_role').path }}">
+          <label for="fixture-role">Fixture role</label>
+          <select id="fixture-role" name="role">
+            {% for role in fixture_roles %}
+              <option value="{{ role }}"{% if role in identity.roles %} selected{% endif %}>{{ role|capitalize }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="button quiet">Switch</button>
+        </form>
+      {% elif authenticated %}
+        <form class="role-form" method="post" action="{{ url_for('console_sign_out').path }}">
+          {% include "csrf.html" %}
+          <span>{{ identity.display_name }}</span>
+          <button type="submit" class="button quiet">Sign out</button>
+        </form>
+      {% endif %}
+    </div>
+  </header>
+  {% if fixture_mode %}
+    <div class="environment"><div class="content-width"><strong>Development fixture</strong><span>{{ identity.display_name }}</span></div></div>
+  {% endif %}
+  <main class="content-width" id="content">
+    {% block main %}{% endblock %}
+  </main>
+</body>
+</html>

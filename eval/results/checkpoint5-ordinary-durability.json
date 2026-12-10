@@ -1,0 +1,159 @@
+{
+  "verification_date_pt": "2026-12-08",
+  "project": "project-1-511601",
+  "region": "us-west1",
+  "instance": "campus-reuse-desk",
+  "backend_commit": "bc0b802",
+  "redeploy_image_change": "OCI verification labels on the exact baseline image",
+  "lifecycle": {
+    "database": "campus-reuse-eval-ordinary",
+    "before_restart": {
+      "generation": "32",
+      "observed_generation": "32",
+      "image": "us-west1-docker.pkg.dev/project-1-511601/campus-reuse-desk/backend@sha256:d42223424f0d2582abf4dca6cfc26021391ce24b28d7f18d5c0172297efd6407",
+      "status": "CONDITION_SUCCEEDED",
+      "transitioned_utc": "2026-12-08T08:15:55.561734Z",
+      "reason": null
+    },
+    "stopped": {
+      "reason": "Stopped",
+      "last_transition_utc": "2026-12-08T08:18:04.722366Z"
+    },
+    "after_stop_start": {
+      "generation": "35",
+      "observed_generation": "35",
+      "image": "us-west1-docker.pkg.dev/project-1-511601/campus-reuse-desk/backend@sha256:d42223424f0d2582abf4dca6cfc26021391ce24b28d7f18d5c0172297efd6407",
+      "status": "CONDITION_SUCCEEDED",
+      "transitioned_utc": "2026-12-08T08:18:30.740424Z",
+      "reason": null
+    },
+    "after_redeploy": {
+      "generation": "36",
+      "observed_generation": "36",
+      "image": "us-west1-docker.pkg.dev/project-1-511601/campus-reuse-desk/backend@sha256:72f866a68a123014eea27a3f96ec02e4a47397799245b2d06b0867abe76ed8b6",
+      "status": "CONDITION_SUCCEEDED",
+      "transitioned_utc": "2026-12-08T08:20:24.57679Z",
+      "reason": null
+    },
+    "redeploy_build_id": "b68507f6-da07-41b5-91c5-8086a74d6b21"
+  },
+  "verification": {
+    "database": "campus-reuse-eval-ordinary",
+    "loan_request": {
+      "title": "Student mentor workshop tables",
+      "venue_id": "venue-hall-b",
+      "setup_deadline": "2026-12-09T12:40:00-08:00",
+      "loan_start": "2026-12-09T13:00:00-08:00",
+      "loan_end": "2026-12-09T15:00:00-08:00",
+      "pickup_not_before": "2026-12-09T08:30:00-08:00",
+      "items": [
+        {
+          "category": "tables",
+          "quantity": 2,
+          "requirements": [
+            "standard"
+          ]
+        }
+      ],
+      "allow_substitutions": false,
+      "allow_partial": false,
+      "pickup_preferences": []
+    },
+    "loan_case": "/cases/002926943de4496089ac65fdcb147c39",
+    "loan_revision": "5215bed382d549b2b9dce746f6955596",
+    "loan_id": "loan-002926943de4496089ac65fdcb147c39",
+    "loan_receipt": {
+      "commit_id": "4fc1ada32a9c47239fef4fb6b520bd89",
+      "committed_at": "2026-12-08T08:16:58.099583Z",
+      "loan_ids": [
+        "loan-002926943de4496089ac65fdcb147c39"
+      ]
+    },
+    "disruption_request": {
+      "kind": "asset_unavailable",
+      "asset_id": "north-hall-tables-event-a",
+      "effective_at": "2026-12-09T08:00:00-08:00",
+      "reason": "The equipment group is unavailable for a scheduled inspection."
+    },
+    "unavailable_asset": "north-hall-tables-event-a",
+    "recovery_case": "/cases/2632f8e362c6452eb1e00ec6f5db2c45",
+    "pending_revision": "fbf992a3b2d442d2bc5c018d6053f292",
+    "demo_controls_disabled": true,
+    "before_restart": {
+      "state": "awaiting_review",
+      "revision_id": "fbf992a3b2d442d2bc5c018d6053f292",
+      "proposal_digest": "1c7c128aa3368afcf4d78808f91b52f023d3837028e784d616211da455277081",
+      "stored_revision_digest": "3d37a20b6eccb5e26b282f113321757cbab7dba0e46fab3947085ec3c7ca41f5",
+      "timeline_digest": "976ff7e4cd43d5b91bb4c7a878bb6c205584d2c0c95d82ffa39e92954d54b2b5",
+      "timeline_events": 15,
+      "reservation_digest": "58c76c87f5b48122354d61d5bf715f9a7ad4262b8f735457b1adab57244f00ca",
+      "hold_digest": "f40a8f6f85139112d0c9f6bdd0ccc6a070f38276ab64df5f1bcba63aae5474d6",
+      "original_decision_digest": "2ef991bff868dedb2bff5dda702ab1cf1c4fa389636ffe467ef4e94495c9fc32",
+      "recovery_decision_absent": true
+    },
+    "after_stop_start": {
+      "state": "awaiting_review",
+      "revision_id": "fbf992a3b2d442d2bc5c018d6053f292",
+      "proposal_digest": "1c7c128aa3368afcf4d78808f91b52f023d3837028e784d616211da455277081",
+      "stored_revision_digest": "3d37a20b6eccb5e26b282f113321757cbab7dba0e46fab3947085ec3c7ca41f5",
+      "timeline_digest": "976ff7e4cd43d5b91bb4c7a878bb6c205584d2c0c95d82ffa39e92954d54b2b5",
+      "timeline_events": 15,
+      "reservation_digest": "58c76c87f5b48122354d61d5bf715f9a7ad4262b8f735457b1adab57244f00ca",
+      "hold_digest": "f40a8f6f85139112d0c9f6bdd0ccc6a070f38276ab64df5f1bcba63aae5474d6",
+      "original_decision_digest": "2ef991bff868dedb2bff5dda702ab1cf1c4fa389636ffe467ef4e94495c9fc32",
+      "recovery_decision_absent": true
+    },
+    "after_redeploy": {
+      "state": "awaiting_review",
+      "revision_id": "fbf992a3b2d442d2bc5c018d6053f292",
+      "proposal_digest": "1c7c128aa3368afcf4d78808f91b52f023d3837028e784d616211da455277081",
+      "stored_revision_digest": "3d37a20b6eccb5e26b282f113321757cbab7dba0e46fab3947085ec3c7ca41f5",
+      "timeline_digest": "976ff7e4cd43d5b91bb4c7a878bb6c205584d2c0c95d82ffa39e92954d54b2b5",
+      "timeline_events": 15,
+      "reservation_digest": "58c76c87f5b48122354d61d5bf715f9a7ad4262b8f735457b1adab57244f00ca",
+      "hold_digest": "f40a8f6f85139112d0c9f6bdd0ccc6a070f38276ab64df5f1bcba63aae5474d6",
+      "original_decision_digest": "2ef991bff868dedb2bff5dda702ab1cf1c4fa389636ffe467ef4e94495c9fc32",
+      "recovery_decision_absent": true
+    },
+    "recovery_receipt": {
+      "commit_id": "804e324725c44e2dbcfa75cf6fe7f62c",
+      "committed_at": "2026-12-08T08:20:51.623064Z",
+      "loan_ids": [
+        "loan-002926943de4496089ac65fdcb147c39"
+      ]
+    },
+    "replacement_asset": "table-standard-pool",
+    "replacement_hold_verified": true,
+    "unavailable_hold_released": true,
+    "recovery_commit_events": 1,
+    "live_model": {
+      "loan_case": [
+        {
+          "output_tokens": 391,
+          "input_tokens": 2421,
+          "session_output_tokens": 391,
+          "model": "gpt-5.6-sol",
+          "api_calls": 2,
+          "duration_ms": 44313,
+          "session_input_tokens": 2421,
+          "session_id": "20261208_081621_7b59c7",
+          "scope": "session"
+        }
+      ],
+      "recovery_case": [
+        {
+          "output_tokens": 521,
+          "input_tokens": 3127,
+          "session_output_tokens": 521,
+          "model": "gpt-5.6-sol",
+          "api_calls": 3,
+          "duration_ms": 38204,
+          "session_input_tokens": 3127,
+          "session_id": "20261208_081701_3f9f97",
+          "scope": "session"
+        }
+      ]
+    }
+  },
+  "local_tests_passed": 61
+}

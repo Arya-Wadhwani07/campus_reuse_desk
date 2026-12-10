@@ -1,0 +1,33 @@
+{
+  "version": "checkpoint-3-v1",
+  "new_loan": {
+    "deadline": "11:00",
+    "policy_queries": [
+      "campus loan eligibility for a club event",
+      "Facilities Athletics Annex loading cart release before loading"
+    ],
+    "expected_first": "ev-elig",
+    "expected_followup": "ev-fac-cart",
+    "initial_slot": "annex-0915",
+    "revised_slot": "annex-0940",
+    "revised_ready": "10:40"
+  },
+  "recovery": {
+    "policy_queries": [
+      "portable USB-C display rules for a projector substitution",
+      "Engineering AV portable display operator handoff booking and pickup rule"
+    ],
+    "expected_first": "ev-av-sub",
+    "expected_followup": "ev-eng-early",
+    "event_a_ready": "11:40",
+    "event_b_library_ready": "09:55",
+    "engineering_start": "09:30",
+    "engineering_ready": "09:58",
+    "engineering_late_start": "09:50",
+    "engineering_late_ready": "10:18",
+    "event_b_deadline": "10:00",
+    "early_slot": "annex-0900",
+    "scarce_asset": "table-compact-pool",
+    "preserved_asset": "chairs-unchanged"
+  }
+}

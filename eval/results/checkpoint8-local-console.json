@@ -1,0 +1,138 @@
+{
+  "date_pt": "2026-12-08",
+  "environment": "authenticated Chromium, isolated Firestore emulator and Hermes via USC Edu",
+  "backend_base": "e3815f4",
+  "full_local_regression_passed": 77,
+  "workflows": [
+    {
+      "scenario": "allocation",
+      "case_id": "87946076efa24c99b8d39d973b257c48",
+      "model": "gpt-5.6-sol",
+      "sessions": [
+        {
+          "api_calls": 2,
+          "duration_ms": 25359,
+          "input_tokens": 6852,
+          "output_tokens": 577,
+          "session_input_tokens": 6852,
+          "session_output_tokens": 577
+        },
+        {
+          "api_calls": 1,
+          "duration_ms": 8687,
+          "input_tokens": 5633,
+          "output_tokens": 153,
+          "session_input_tokens": 5633,
+          "session_output_tokens": 153
+        }
+      ],
+      "browser_facts": {
+        "acknowledgement_ms": 359.0,
+        "receipt": {
+          "commit_id": "80738322fee047288b83880d38dcbbe1",
+          "committed_at": "2026-12-09 15:20:00+00:00",
+          "loan_ids": [
+            "loan-87946076efa24c99b8d39d973b257c48"
+          ]
+        }
+      }
+    },
+    {
+      "scenario": "recovery",
+      "case_id": "70820be0a95344dfabe32ba9968befa7",
+      "model": "gpt-5.6-sol",
+      "sessions": [
+        {
+          "api_calls": 2,
+          "duration_ms": 25750,
+          "input_tokens": 890,
+          "output_tokens": 793,
+          "session_input_tokens": 890,
+          "session_output_tokens": 793
+        },
+        {
+          "api_calls": 2,
+          "duration_ms": 10704,
+          "input_tokens": 4125,
+          "output_tokens": 232,
+          "session_input_tokens": 4125,
+          "session_output_tokens": 232
+        },
+        {
+          "api_calls": 1,
+          "duration_ms": 8672,
+          "input_tokens": 3501,
+          "output_tokens": 181,
+          "session_input_tokens": 3501,
+          "session_output_tokens": 181
+        }
+      ],
+      "browser_facts": {
+        "stale_status": 409,
+        "event_b_ready": "09:58",
+        "receipt": {
+          "commit_id": "453353482e00487c83fef38debf05102",
+          "committed_at": "2026-12-09 15:20:00+00:00",
+          "loan_ids": [
+            "loan-event-a",
+            "loan-event-b"
+          ]
+        }
+      }
+    },
+    {
+      "scenario": "viterbi",
+      "case_id": "1a0c552b971445ccb89634115590743e",
+      "model": "gpt-5.6-sol",
+      "sessions": [
+        {
+          "api_calls": 2,
+          "duration_ms": 21687,
+          "input_tokens": 3434,
+          "output_tokens": 659,
+          "session_input_tokens": 3434,
+          "session_output_tokens": 659
+        }
+      ],
+      "browser_facts": {
+        "acknowledgement_ms": 281.0,
+        "payload": {
+          "title": "Viterbi Club Showcase",
+          "venue_id": "venue-student-center",
+          "setup_deadline": "2026-12-09T11:30:00-08:00",
+          "loan_start": "2026-12-09T09:00:00-08:00",
+          "loan_end": "2026-12-09T16:00:00-08:00",
+          "pickup_not_before": "2026-12-09T09:00:00-08:00",
+          "items": [
+            {
+              "category": "tables",
+              "quantity": 4,
+              "requirements": [
+                "standard_or_compact"
+              ]
+            },
+            {
+              "category": "presentation_kit",
+              "quantity": 1,
+              "requirements": [
+                "hdmi"
+              ]
+            }
+          ],
+          "allow_substitutions": true,
+          "allow_partial": false,
+          "pickup_preferences": [
+            "morning_pickup"
+          ]
+        },
+        "receipt": {
+          "commit_id": "b3ece9a688504d428d74900dfbd90ccd",
+          "committed_at": "2026-12-09 15:20:00+00:00",
+          "loan_ids": [
+            "loan-1a0c552b971445ccb89634115590743e"
+          ]
+        }
+      }
+    }
+  ]
+}

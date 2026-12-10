@@ -1,0 +1,6 @@
+{% if action_error %}
+  <div class="form-error" role="alert">
+    <strong>{{ action_error.code }}</strong>
+    <p>{{ action_error.message }}</p>
+  </div>
+{% endif %}

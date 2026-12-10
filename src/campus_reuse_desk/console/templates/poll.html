@@ -1,0 +1,6 @@
+<div id="timeline-poll"
+  {% if workspace.case.state not in terminal_states and (not fixture_mode or workspace.scripted) %}
+    hx-get="{{ url_for('case_timeline', case_id=workspace.case.case_id).path }}?after={{ workspace.next_after }}"
+    hx-trigger="every 2s, online from:window"
+    hx-swap="outerHTML"
+  {% endif %}></div>

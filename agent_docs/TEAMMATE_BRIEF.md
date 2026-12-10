@@ -2,12 +2,12 @@
 
 ## Page 1 · The project and what we’re building
 
-We’re building an agent that arranges short-term loans for student events at a fictional campus. **Facilities** handles tables and chairs through an inventory API. **Media Services** handles projector kits and adapters through a booking portal. **Event Logistics** handles carts, dollies, and dock slots. **Engineering AV** uses a staff queue for portable displays. Each department has its own pickup locations and rules.
+We’re building an equipment-loan application for campus operations. Our showcases use a fictional campus. **Facilities** handles furniture through an inventory API. **Media Services** handles AV equipment through a booking portal. **Event Logistics** handles carts and dock slots. **Engineering AV** uses an operator queue for displays.
 
 ### Two connected workflows
 
-1. **Allocate equipment.** Hermes finds each owner and request channel, assembles compatible equipment, and plans the order and timing of pickups. The itinerary accounts for travel, loading windows, dependencies such as getting the cart first, and setup before the event. Staff approve the exact plan.
-2. **Recover approved reservations.** North Hall closes and disrupts two events. Hermes coordinates replacement tables, a cart, and AV pickups across three sites. Another booking takes the only USB-C adapter mid-review, so the app blocks the stale approval. Hermes checks the substitution policy, gets an Engineering operator’s confirmation for an alternate display, and replans the route for fresh approval. A handoff that misses the deadline triggers escalation.
+1. **New equipment loan.** Hermes retrieves the missing Facilities cart rule and proposes an itinerary. Another booking fills the loading slot before validation. Hermes finds a later slot, rechecks setup time, and presents the revision for staff approval. The console shows the confirmed loan.
+2. **Coordinated recovery.** North Hall closes and disrupts two events. Another booking takes the only USB-C adapter mid-review, so the app blocks stale approval. Hermes finds an alternative, retrieves the Engineering pickup rule, and waits for the operator. Staff approve the revised route and the app commits the amendment once.
 
 ### Three advanced features
 
@@ -17,7 +17,7 @@ We’re building an agent that arranges short-term loans for student events at a
 | **Multi-step planning with self-correction** | A live inventory check invalidates the plan. Hermes uses the new facts to change the allocation or escalate. |
 | **Human-in-the-loop approval** | Staff approve or reject an exact proposal in a browser. A revised proposal needs fresh approval. |
 
-The demo shows why stock availability alone is insufficient. An eligible replacement can still fail the plan if the department cannot release it in time.
+The reviewer approves the exact validated plan in both workflows. An operator confirms availability. The app records a loan change only after staff approval and a successful commit.
 
 <div style="break-before: page; page-break-before: always;"></div>
 
@@ -33,10 +33,10 @@ The demo shows why stock availability alone is insufficient. An eligible replace
 
 Compare the full agent with a one-pass retrieval baseline on fixtures with known outcomes. Check complete bundles, correct department routing, operator decline or delay, and pickup deadlines. Measure success, citation correctness, latency, tokens per session, and weekly deployment cost. Verify restart recovery. Run three or more real prompt-injection tests and record traces, outcomes, and mitigations.
 
-Submit the source and README with the completed **Capability-to-Code Map**, a **5–10 minute deployed demo**, a **10+ slide technical presentation** covering the five required topics, and the evaluation report. Each person submits their own **200–300 word process log**.
+Submit the source and README with the completed **Capability-to-Code Map**, a **deployed demo targeting 12–13 minutes** under the instructor's Piazza clarification, a **10+ slide technical presentation** covering the five required topics, and the evaluation report. Each person submits their own **200–300 word process log**.
 
-### Suggested split
+### Team split
 
-One of us can own department adapters, policy retrieval, and itinerary planning. The other can own operator and reviewer workflows, Firestore transactions, and deployment. We’ll agree on the proposal format, then integrate and test the demo together.
+[Aditya](Aditya_workflow.md) verified the backend, including Hermes, and is implementing the [console](Arya_workflow.md) with FastAPI, Jinja2, and HTMX against the [API contract](API_CONTRACT.md). We submit the shared deliverables and each write our own process log.
 
 [Full project specification](CAPSTONE_PROJECT_SPEC.md) · [Assignment 4 master](reference_docs/Assignment_4_Description.pdf)

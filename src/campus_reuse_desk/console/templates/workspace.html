@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% set case = workspace.case %}
+{% block title %}{{ case.title }} · Campus Reuse Desk{% endblock %}
+{% block main %}
+  <p class="crumb"><a href="{{ url_for('case_list').path }}">← All cases</a></p>
+  <section class="page-heading">
+    <div>
+      <p class="case-kind">{{ 'Equipment loan' if case.kind == 'allocation' else 'Disruption recovery' }}</p>
+      <h1>{{ case.title }}</h1>
+      <p class="case-ref">{{ case.case_id }}</p>
+    </div>
+  </section>
+  {% if fixture_mode %}
+    <p class="fixture-note">
+      {% if workspace.scripted %}Recorded agent responses. Switch fixture roles to complete staff, operator, and reviewer actions.
+      {% else %}Submission received in the local fixture. The live backend is required to plan this request.{% endif %}
+    </p>
+  {% endif %}
+  {% include "action_error.html" %}
+  <div class="workspace">
+    <section class="panel timeline" aria-labelledby="timeline-heading">
+      <header><h2 id="timeline-heading">Case timeline</h2><p class="muted" id="connection-message" role="status" hidden></p></header>
+      <div role="log" aria-label="Case activity" aria-relevant="additions">
+        <ol id="timeline-events">
+          {% include "events.html" %}
+        </ol>
+      </div>
+      {% include "poll.html" %}
+    </section>
+    <aside class="workspace-side" aria-label="Case details">
+      <section class="panel" id="case-status" aria-label="Current case status" aria-live="polite">
+        {% include "case_status.html" %}
+      </section>
+      <div id="case-controls" data-cursor="{{ workspace.next_after }}">{% include "case_controls.html" %}</div>
+      <section class="panel">
+        <h2>Schedule</h2>
+        <dl class="details">
+          {% for event, deadline in workspace.deadlines %}
+            <dt>{{ event }}</dt><dd><time datetime="{{ deadline.isoformat() }}">{{ deadline|campus_time }}</time></dd>
+          {% endfor %}
+        </dl>
+        <p class="muted small">Setup deadlines in campus time</p>
+        {% if case.affected_reservation_ids %}
+          <details class="affected">
+            <summary>Affected loans ({{ case.affected_reservation_ids|length }})</summary>
+            <ul>{% for reservation in case.affected_reservation_ids %}<li>{{ reservation }}</li>{% endfor %}</ul>
+          </details>
+        {% endif %}
+      </section>
+      <section class="panel" id="case-loans" aria-label="Loan results">
+        {% include "case_loans.html" %}
+      </section>
+    </aside>
+  </div>
+  <div id="case-inspection" data-cursor="{{ workspace.next_after }}">{% include "inspection.html" %}</div>
+{% endblock %}

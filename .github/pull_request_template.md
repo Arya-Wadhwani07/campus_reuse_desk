@@ -24,5 +24,5 @@
 - [ ] Every other affected Markdown updated (AGENTS, REQUIREMENTS, STATUS, README, spec)
 - [ ] Affected tests pass with zero failures, errors or skips; lint, format and type checks pass
 - [ ] No secrets, `.env`, keys, tokens, raw logs or recordings committed
-- [ ] Changes to `src/campus_reuse_desk/contracts/` are approved by both teammates and update the contract tests
+- [ ] Shared contract changes have author sign-off and teammate review, with updated sample payloads and contract tests
 - [ ] Adapted external code carries `# Adapted from <URL> — <rationale>`

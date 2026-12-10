@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Cases · Campus Reuse Desk{% endblock %}
+{% block main %}
+  {% include "action_error.html" %}
+  <section class="page-heading">
+    <div>
+      <h1>Cases</h1>
+      <p class="muted">Track equipment requests and changes to existing loans.</p>
+    </div>
+    {% if 'requester' in identity.roles %}
+      <a class="button primary" href="{{ url_for('new_loan').path }}">New loan request</a>
+    {% endif %}
+  </section>
+  {% if cases %}
+    <div class="case-grid">
+      {% for case in cases %}
+        <article class="panel case-card">
+          <div class="card-top">
+            <span class="case-kind">{{ 'Equipment loan' if case.kind == 'allocation' else 'Disruption recovery' }}</span>
+            <span class="status {{ case.state }}">{{ 'Amendments confirmed' if case.kind == 'recovery' and case.state == 'committed' else state_labels[case.state] }}</span>
+          </div>
+          <h2><a href="{{ url_for('case_detail', case_id=case.case_id).path }}">{{ case.title }}</a></h2>
+          <p class="case-ref">{{ case.case_id }}</p>
+          {% if case.affected_reservation_ids %}<p class="muted">{{ case.affected_reservation_ids|length }} affected loans</p>{% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <section class="panel empty">
+      <h2>No cases for this role</h2>
+      {% if fixture_mode %}<p>Switch to Reviewer or Staff to see both recorded cases.</p>{% endif %}
+    </section>
+  {% endif %}
+  {% if demo_controls and 'staff' in identity.roles and (fixture_mode or 'reset_fixture' in identity.allowed_demo_actions) %}
+    <section class="panel fixture-actions" aria-label="Fixture setup">
+      <h2>{{ 'Reset recorded cases' if fixture_mode else 'Load evaluation data' }}</h2>
+      <p class="muted">{{ 'Start either scenario over in this browser.' if fixture_mode else 'Load one versioned dataset into a fresh evaluation database.' }}</p>
+      <form action="{{ url_for('fixture_action').path }}" method="post">
+        {% include "csrf.html" %}
+        <input type="hidden" name="action" value="reset_fixture">
+        <button class="button quiet" name="fixture_version" value="new-loan-v1">{{ 'Reset' if fixture_mode else 'Load' }} allocation</button>
+        <button class="button quiet" name="fixture_version" value="recovery-v1">{{ 'Reset' if fixture_mode else 'Load' }} recovery</button>
+      </form>
+    </section>
+  {% endif %}
+{% endblock %}

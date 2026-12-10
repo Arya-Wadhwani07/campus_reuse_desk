@@ -1,0 +1,4527 @@
+{
+  "date_pt": "2026-12-08",
+  "deployment": {
+    "project": "project-1-511601",
+    "region": "us-west1",
+    "name": "campus-reuse-desk",
+    "cpu": 2,
+    "memory": "1Gi",
+    "image": "us-west1-docker.pkg.dev/project-1-511601/campus-reuse-desk/backend@sha256:b397870570ee0781734efb73faeed892e7e4ab0faf9dd8b12564e18404a6961c",
+    "build": "748c2455-547b-4d4f-9e37-dedc28215c02",
+    "backend_commit": "e3815f4",
+    "model": "gpt-5.6-sol",
+    "provider": "openai-codex",
+    "reasoning_effort": "low",
+    "auth": "USC Edu OAuth"
+  },
+  "measurement": {
+    "schedule": "Five interleaved allocation and recovery pairs. Each sample uses a fresh isolated fixture database and one stable Cloud Run generation.",
+    "warm": "Prime authenticated API and seed the fixture after the active rollout. Wait at least 45 seconds from the first healthy response. Match Hermes setup timing to each case and session and confirm imports finished before dispatch.",
+    "planning": "Sum durable queue wait and full Hermes session duration across all planning and replanning phases. Separate human waits, fixture pauses, warm-up and rollout time.",
+    "response": "Intake and reviewer timings are client wall time. First progress measures intake event to first persisted planning event and excludes browser polling and rendering.",
+    "percentile": "Observed nearest-rank p95 equals the maximum for five samples. Provider p95 is calculated on the sum of recorded model-request durations per workflow run."
+  },
+  "prior_pickup_fix_2vcpu": {
+    "source": "checkpoint5-2vcpu-planning-deep-dive.json",
+    "deployment": {
+      "project": "project-1-511601",
+      "region": "us-west1",
+      "name": "campus-reuse-desk",
+      "cpu": 2,
+      "memory": "1Gi",
+      "image": "us-west1-docker.pkg.dev/project-1-511601/campus-reuse-desk/backend@sha256:dafd08bc83bc8199d4cce51d5bcbd3a3f06dabfbde912e1d64045cff7f3017fe",
+      "build": "5d6c2cc1-2066-4b41-9f6f-370d9c006982",
+      "model": "gpt-5.6-sol",
+      "provider": "openai-codex",
+      "reasoning_effort": "low",
+      "auth": "USC Edu OAuth"
+    },
+    "summary": {
+      "allocation": {
+        "attempted": 5,
+        "verified": 5,
+        "target_ms": 30000,
+        "median_ms": 26542,
+        "p95_ms": 28580,
+        "met_target": true,
+        "provider_median_ms": 21459,
+        "provider_p95_ms": 22230,
+        "outside_provider_median_ms": 5764,
+        "queue_median_ms": 1090,
+        "tool_reported_median_ms": 391,
+        "planning_samples_ms": [
+          25167,
+          27994,
+          28580,
+          26524,
+          26542
+        ]
+      },
+      "recovery": {
+        "attempted": 5,
+        "verified": 5,
+        "target_ms": 45000,
+        "median_ms": 59524,
+        "p95_ms": 78590,
+        "met_target": false,
+        "provider_median_ms": 50523,
+        "provider_p95_ms": 70813,
+        "outside_provider_median_ms": 9001,
+        "queue_median_ms": 1805,
+        "tool_reported_median_ms": 1176,
+        "planning_samples_ms": [
+          53622,
+          68525,
+          78590,
+          59524,
+          57989
+        ]
+      }
+    }
+  },
+  "summary": {
+    "allocation": {
+      "attempted": 5,
+      "verified": 5,
+      "target_ms": 30000,
+      "median_ms": 27574,
+      "p95_ms": 34460,
+      "met_target": false,
+      "provider_median_ms": 21890,
+      "provider_p95_ms": 27504,
+      "outside_provider_median_ms": 6003,
+      "queue_median_ms": 1357,
+      "tool_reported_median_ms": 385,
+      "planning_samples_ms": [
+        34460,
+        26301,
+        27574,
+        29543,
+        24756
+      ],
+      "accepted_within_target": 4,
+      "model_calls": [
+        4,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    "recovery": {
+      "attempted": 5,
+      "verified": 5,
+      "target_ms": 45000,
+      "median_ms": 53650,
+      "p95_ms": 59512,
+      "met_target": false,
+      "provider_median_ms": 45252,
+      "provider_p95_ms": 50935,
+      "outside_provider_median_ms": 8193,
+      "queue_median_ms": 1827,
+      "tool_reported_median_ms": 1037,
+      "planning_samples_ms": [
+        41523,
+        54463,
+        59512,
+        53650,
+        50482
+      ],
+      "accepted_within_target": 1,
+      "model_calls": [
+        5,
+        6,
+        6,
+        5,
+        6
+      ]
+    }
+  },
+  "api_response_summary": [
+    {
+      "workflow": "allocation",
+      "verified": 5,
+      "intake_client_p95_ms": 141,
+      "first_progress_persisted_p95_ms": 1038,
+      "reviewer_approval_client_p95_ms": 265,
+      "stale_reviewer_client_p95_ms": null
+    },
+    {
+      "workflow": "recovery",
+      "verified": 5,
+      "intake_client_p95_ms": 187,
+      "first_progress_persisted_p95_ms": 1083,
+      "reviewer_approval_client_p95_ms": 390,
+      "stale_reviewer_client_p95_ms": 406
+    }
+  ],
+  "recovery_validation_conflicts": [
+    {
+      "code": "MISSING_POLICY_EVIDENCE",
+      "occurrences": 1
+    },
+    {
+      "code": "ROUTE_UNAVAILABLE",
+      "occurrences": 1
+    }
+  ],
+  "retention_repair_windows": [],
+  "attempts": [
+    {
+      "exit_code": 0,
+      "completed_at_utc": "2026-12-08T16:07:30.3218546Z",
+      "generation": "100",
+      "workflow": "allocation",
+      "database": "campus-reuse-eval-p95a3f01"
+    },
+    {
+      "exit_code": 0,
+      "completed_at_utc": "2026-12-08T16:10:41.1910915Z",
+      "generation": "101",
+      "workflow": "recovery",
+      "database": "campus-reuse-eval-p95r3f01"
+    },
+    {
+      "exit_code": 0,
+      "completed_at_utc": "2026-12-08T16:13:33.4034994Z",
+      "generation": "102",
+      "workflow": "allocation",
+      "database": "campus-reuse-eval-p95a3f02"
+    },
+    {
+      "exit_code": 0,
+      "completed_at_utc": "2026-12-08T16:15:48.7431032Z",
+      "generation": "103",
+      "workflow": "recovery",
+      "database": "campus-reuse-eval-p95r3f02"
+    },
+    {
+      "exit_code": 0,
+      "completed_at_utc": "2026-12-08T16:17:41.8991856Z",
+      "generation": "104",
+      "workflow": "allocation",
+      "database": "campus-reuse-eval-p95a3f03"
+    },
+    {
+      "exit_code": 0,
+      "completed_at_utc": "2026-12-08T16:20:05.4688807Z",
+      "generation": "105",
+      "workflow": "recovery",
+      "database": "campus-reuse-eval-p95r3f03"
+    },
+    {
+      "exit_code": 0,
+      "completed_at_utc": "2026-12-08T16:23:00.5602502Z",
+      "generation": "106",
+      "workflow": "allocation",
+      "database": "campus-reuse-eval-p95a3f04"
+    },
+    {
+      "exit_code": 0,
+      "completed_at_utc": "2026-12-08T16:25:10.8399767Z",
+      "generation": "107",
+      "workflow": "recovery",
+      "database": "campus-reuse-eval-p95r3f04"
+    },
+    {
+      "exit_code": 0,
+      "completed_at_utc": "2026-12-08T16:26:54.9784601Z",
+      "generation": "108",
+      "workflow": "allocation",
+      "database": "campus-reuse-eval-p95a3f05"
+    },
+    {
+      "exit_code": 0,
+      "completed_at_utc": "2026-12-08T16:29:10.6546946Z",
+      "generation": "109",
+      "workflow": "recovery",
+      "database": "campus-reuse-eval-p95r3f05"
+    }
+  ],
+  "runs": [
+    {
+      "database": "campus-reuse-eval-p95a3f01",
+      "workflow": "allocation",
+      "generation": "100",
+      "warm_wait_seconds": 45,
+      "started_at_utc": "2026-12-08T16:06:52.042432+00:00",
+      "completed_at_utc": "2026-12-08T16:07:30.3218546Z",
+      "case_id": "06cbdec993a24cdea2b2e3265e5653a6",
+      "verified_receipt": "1fa210a73ce446af9087779d18ae8dd6",
+      "verified_loan_ids": [
+        "loan-06cbdec993a24cdea2b2e3265e5653a6"
+      ],
+      "independent_ledger_check": true,
+      "timing": {
+        "planning_ms": 34460,
+        "queue_ms": 1357,
+        "session_ms": 33103,
+        "provider_ms": 27504,
+        "model_calls": 4,
+        "input_tokens": 22559,
+        "output_tokens": 829,
+        "sessions": 2,
+        "tool_reported_ms": 635
+      },
+      "response_ms": {
+        "intake_client": 125,
+        "first_progress_persisted": 1038,
+        "review_client": [
+          {
+            "status": 200,
+            "replay": false,
+            "wall_ms": 265
+          },
+          {
+            "status": 200,
+            "replay": true,
+            "wall_ms": 63
+          }
+        ]
+      },
+      "outside_reported_provider_ms": 6956,
+      "scripted_waits_ms": {
+        "reviewer_final_ms": 1515.0,
+        "fixture_contention_ms": 1070.0
+      },
+      "runs": [
+        {
+          "id": "a2d644e1500d4f71b7c05125810a10cf",
+          "queue_ms": 1046,
+          "session_ms": 25830,
+          "provider_turns_ms": [
+            9124,
+            4357,
+            8640
+          ],
+          "model_api_calls": 3,
+          "input_tokens": 20546,
+          "output_tokens": 656,
+          "measured_start_event": {
+            "event_id": "06cbdec993a24cdea2b2e3265e5653a6-2",
+            "seq": 2,
+            "occurred_at": "2026-12-09T15:20:50.770052Z",
+            "run_id": "a2d644e1500d4f71b7c05125810a10cf",
+            "actor": "app",
+            "kind": "planning_started",
+            "summary": "Planning worker started.",
+            "data": {
+              "queue_ms": 1046
+            }
+          },
+          "measured_session_event": {
+            "event_id": "06cbdec993a24cdea2b2e3265e5653a6-12",
+            "seq": 12,
+            "occurred_at": "2026-12-09T15:21:16.666550Z",
+            "run_id": "a2d644e1500d4f71b7c05125810a10cf",
+            "actor": "hermes",
+            "kind": "model_turn_completed",
+            "summary": "Planning progress recorded.",
+            "data": {
+              "model": "gpt-5.6-sol",
+              "output_tokens": 656,
+              "api_calls": 3,
+              "session_id": "20261208_160654_b68581",
+              "session_output_tokens": 656,
+              "duration_ms": 25830,
+              "input_tokens": 20546,
+              "scope": "session",
+              "session_input_tokens": 20546
+            }
+          }
+        },
+        {
+          "id": "397fee74a98847bdb5497bcf3f343544",
+          "queue_ms": 311,
+          "session_ms": 7273,
+          "provider_turns_ms": [
+            5383
+          ],
+          "model_api_calls": 1,
+          "input_tokens": 2013,
+          "output_tokens": 173,
+          "measured_start_event": {
+            "event_id": "06cbdec993a24cdea2b2e3265e5653a6-14",
+            "seq": 14,
+            "occurred_at": "2026-12-09T15:21:17.865884Z",
+            "run_id": "397fee74a98847bdb5497bcf3f343544",
+            "actor": "app",
+            "kind": "planning_started",
+            "summary": "Planning worker started.",
+            "data": {
+              "queue_ms": 311
+            }
+          },
+          "measured_session_event": {
+            "event_id": "06cbdec993a24cdea2b2e3265e5653a6-20",
+            "seq": 20,
+            "occurred_at": "2026-12-09T15:21:25.203183Z",
+            "run_id": "397fee74a98847bdb5497bcf3f343544",
+            "actor": "hermes",
+            "kind": "model_turn_completed",
+            "summary": "Planning progress recorded.",
+            "data": {
+              "model": "gpt-5.6-sol",
+              "output_tokens": 173,
+              "api_calls": 1,
+              "session_id": "20261208_160721_21d8d8",
+              "session_output_tokens": 173,
+              "duration_ms": 7273,
+              "input_tokens": 2013,
+              "scope": "session",
+              "session_input_tokens": 2013
+            }
+          }
+        }
+      ],
+      "milestones": [
+        {
+          "event_id": "06cbdec993a24cdea2b2e3265e5653a6-3",
+          "seq": 3,
+          "occurred_at": "2026-12-09T15:20:50.860488Z",
+          "run_id": "a2d644e1500d4f71b7c05125810a10cf",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "query": "general equipment loan eligibility",
+            "missing_rule": null,
+            "evidence_ids": [
+              "ev-elig"
+            ]
+          }
+        },
+        {
+          "event_id": "06cbdec993a24cdea2b2e3265e5653a6-5",
+          "seq": 5,
+          "occurred_at": "2026-12-09T15:21:03.134756Z",
+          "run_id": "a2d644e1500d4f71b7c05125810a10cf",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "outcome": "refused",
+            "duration_ms": 0,
+            "result": "INVALID_TOOL_ARGS",
+            "tool": "search_policy"
+          }
+        },
+        {
+          "event_id": "06cbdec993a24cdea2b2e3265e5653a6-7",
+          "seq": 7,
+          "occurred_at": "2026-12-09T15:21:07.594323Z",
+          "run_id": "a2d644e1500d4f71b7c05125810a10cf",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "query": "Facilities cart prerequisite, Operations Dock pickup, Media Services pickup, and presentation kit bundle rules",
+            "missing_rule": "Evidence for the Annex cart prerequisite and a valid projector, screen, HDMI cable presentation bundle.",
+            "evidence_ids": [
+              "ev-fac-cart",
+              "ev-dock",
+              "ev-media-pickup",
+              "ev-av-bundle"
+            ]
+          }
+        },
+        {
+          "event_id": "06cbdec993a24cdea2b2e3265e5653a6-8",
+          "seq": 8,
+          "occurred_at": "2026-12-09T15:21:07.652647Z",
+          "run_id": "a2d644e1500d4f71b7c05125810a10cf",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "outcome": "completed",
+            "duration_ms": 76,
+            "result": "ok",
+            "tool": "search_policy"
+          }
+        },
+        {
+          "event_id": "06cbdec993a24cdea2b2e3265e5653a6-11",
+          "seq": 11,
+          "occurred_at": "2026-12-09T15:21:16.599596Z",
+          "run_id": "a2d644e1500d4f71b7c05125810a10cf",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "outcome": "completed",
+            "duration_ms": 122,
+            "result": "ok",
+            "revision_id": "09bcb5d4d0054d968e81ec8f58da7a12",
+            "tool": "submit_managed_route"
+          }
+        },
+        {
+          "event_id": "06cbdec993a24cdea2b2e3265e5653a6-13",
+          "seq": 13,
+          "occurred_at": "2026-12-09T15:21:17.562063Z",
+          "run_id": "a2d644e1500d4f71b7c05125810a10cf",
+          "actor": "staff",
+          "kind": "fixture_booking_created",
+          "summary": "Staff placed the competing fixture booking.",
+          "data": {
+            "booking_id": "fixture-06cbdec993a24cdea2b2e3265e5653a6",
+            "resource_ids": [
+              "annex-0915"
+            ]
+          }
+        },
+        {
+          "event_id": "06cbdec993a24cdea2b2e3265e5653a6-15",
+          "seq": 15,
+          "occurred_at": "2026-12-09T15:21:18.389810Z",
+          "run_id": "397fee74a98847bdb5497bcf3f343544",
+          "actor": "app",
+          "kind": "validation_conflict",
+          "summary": "Combined booking demand exceeds current capacity.",
+          "data": {
+            "resource_ids": [
+              "annex-0915"
+            ],
+            "message": "Combined booking demand exceeds current capacity.",
+            "code": "CAPACITY_EXCEEDED",
+            "revision_id": "09bcb5d4d0054d968e81ec8f58da7a12",
+            "facts": {
+              "already_booked": 1,
+              "capacity": 1,
+              "proposed": 1,
+              "candidate_slots": [
+                {
+                  "event_id": "9256245142d84e91a58c7377ae9460e1",
+                  "ready_at": "2026-12-09T18:40:00+00:00",
+                  "stop_index": 1,
+                  "slot_id": "annex-0940"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "event_id": "06cbdec993a24cdea2b2e3265e5653a6-18",
+          "seq": 18,
+          "occurred_at": "2026-12-09T15:21:25.073742Z",
+          "run_id": "397fee74a98847bdb5497bcf3f343544",
+          "actor": "app",
+          "kind": "proposal_ready",
+          "summary": "Exact proposal saved for human review.",
+          "data": {
+            "previous_revision_id": "09bcb5d4d0054d968e81ec8f58da7a12",
+            "revision_id": "d3038e99232146e0997870933ba28cc9"
+          }
+        },
+        {
+          "event_id": "06cbdec993a24cdea2b2e3265e5653a6-19",
+          "seq": 19,
+          "occurred_at": "2026-12-09T15:21:25.128906Z",
+          "run_id": "397fee74a98847bdb5497bcf3f343544",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "state": "awaiting_review",
+            "outcome": "completed",
+            "duration_ms": 437,
+            "result": "ok",
+            "revision_id": "d3038e99232146e0997870933ba28cc9",
+            "tool": "revise_pickups"
+          }
+        },
+        {
+          "event_id": "06cbdec993a24cdea2b2e3265e5653a6-21",
+          "seq": 21,
+          "occurred_at": "2026-12-09T15:21:26.589051Z",
+          "run_id": "397fee74a98847bdb5497bcf3f343544",
+          "actor": "reviewer",
+          "kind": "review_recorded",
+          "summary": "Reviewer decision saved.",
+          "data": {
+            "decision": "approve",
+            "revision_id": "d3038e99232146e0997870933ba28cc9",
+            "decision_id": "allocation-approval"
+          }
+        },
+        {
+          "event_id": "06cbdec993a24cdea2b2e3265e5653a6-22",
+          "seq": 22,
+          "occurred_at": "2026-12-09T15:21:26.590800Z",
+          "run_id": "397fee74a98847bdb5497bcf3f343544",
+          "actor": "app",
+          "kind": "loan_committed",
+          "summary": "Booking committed atomically.",
+          "data": {
+            "commit_id": "1fa210a73ce446af9087779d18ae8dd6",
+            "loan_ids": [
+              "loan-06cbdec993a24cdea2b2e3265e5653a6"
+            ],
+            "revision_id": "d3038e99232146e0997870933ba28cc9"
+          }
+        }
+      ]
+    },
+    {
+      "database": "campus-reuse-eval-p95r3f01",
+      "workflow": "recovery",
+      "generation": "101",
+      "warm_wait_seconds": 45,
+      "started_at_utc": "2026-12-08T16:09:54.085347+00:00",
+      "completed_at_utc": "2026-12-08T16:10:41.1910915Z",
+      "case_id": "640efc743d5d49f7b1da64834aae71d2",
+      "verified_receipt": "2f267b2f016a4c58b979e31820521a42",
+      "verified_loan_ids": [
+        "loan-event-a",
+        "loan-event-b"
+      ],
+      "independent_ledger_check": true,
+      "timing": {
+        "planning_ms": 41523,
+        "queue_ms": 1844,
+        "session_ms": 39679,
+        "provider_ms": 33349,
+        "model_calls": 5,
+        "input_tokens": 37642,
+        "output_tokens": 1195,
+        "sessions": 3,
+        "tool_reported_ms": 966
+      },
+      "response_ms": {
+        "intake_client": 187,
+        "first_progress_persisted": 73,
+        "review_client": [
+          {
+            "status": 409,
+            "replay": false,
+            "wall_ms": 406
+          },
+          {
+            "status": 200,
+            "replay": false,
+            "wall_ms": 375
+          },
+          {
+            "status": 200,
+            "replay": true,
+            "wall_ms": 78
+          }
+        ]
+      },
+      "outside_reported_provider_ms": 8174,
+      "scripted_waits_ms": {
+        "reviewer_final_ms": 1235.0,
+        "initial_reviewer_and_fixture_ms": 1656.0,
+        "operator_ms": 1259.0
+      },
+      "runs": [
+        {
+          "id": "71066e2bd252413d9c6a04648bfe91e1",
+          "queue_ms": 78,
+          "session_ms": 23620,
+          "provider_turns_ms": [
+            8229,
+            11972
+          ],
+          "model_api_calls": 2,
+          "input_tokens": 11992,
+          "output_tokens": 807,
+          "measured_start_event": {
+            "event_id": "640efc743d5d49f7b1da64834aae71d2-2",
+            "seq": 2,
+            "occurred_at": "2026-12-09T15:20:50.654488Z",
+            "run_id": "71066e2bd252413d9c6a04648bfe91e1",
+            "actor": "app",
+            "kind": "planning_started",
+            "summary": "Planning worker started.",
+            "data": {
+              "queue_ms": 78
+            }
+          },
+          "measured_session_event": {
+            "event_id": "640efc743d5d49f7b1da64834aae71d2-11",
+            "seq": 11,
+            "occurred_at": "2026-12-09T15:21:14.335188Z",
+            "run_id": "71066e2bd252413d9c6a04648bfe91e1",
+            "actor": "hermes",
+            "kind": "model_turn_completed",
+            "summary": "Planning progress recorded.",
+            "data": {
+              "duration_ms": 23620,
+              "output_tokens": 807,
+              "input_tokens": 11992,
+              "session_input_tokens": 11992,
+              "api_calls": 2,
+              "model": "gpt-5.6-sol",
+              "session_id": "20261208_160955_8df82f",
+              "scope": "session",
+              "session_output_tokens": 807
+            }
+          }
+        },
+        {
+          "id": "445a64ed7e4b4eecb4fb2feb3133a93f",
+          "queue_ms": 698,
+          "session_ms": 9197,
+          "provider_turns_ms": [
+            4442,
+            3243
+          ],
+          "model_api_calls": 2,
+          "input_tokens": 22109,
+          "output_tokens": 216,
+          "measured_start_event": {
+            "event_id": "640efc743d5d49f7b1da64834aae71d2-14",
+            "seq": 14,
+            "occurred_at": "2026-12-09T15:21:16.582354Z",
+            "run_id": "445a64ed7e4b4eecb4fb2feb3133a93f",
+            "actor": "app",
+            "kind": "planning_started",
+            "summary": "Planning worker started.",
+            "data": {
+              "queue_ms": 698
+            }
+          },
+          "measured_session_event": {
+            "event_id": "640efc743d5d49f7b1da64834aae71d2-22",
+            "seq": 22,
+            "occurred_at": "2026-12-09T15:21:25.845046Z",
+            "run_id": "445a64ed7e4b4eecb4fb2feb3133a93f",
+            "actor": "hermes",
+            "kind": "model_turn_completed",
+            "summary": "Planning progress recorded.",
+            "data": {
+              "duration_ms": 9197,
+              "output_tokens": 216,
+              "input_tokens": 22109,
+              "session_input_tokens": 22109,
+              "api_calls": 2,
+              "model": "gpt-5.6-sol",
+              "session_id": "20261208_161020_7e230d",
+              "scope": "session",
+              "session_output_tokens": 216
+            }
+          }
+        },
+        {
+          "id": "ea39d8a11bf84c74852868b902bf5bbb",
+          "queue_ms": 1068,
+          "session_ms": 6862,
+          "provider_turns_ms": [
+            5463
+          ],
+          "model_api_calls": 1,
+          "input_tokens": 3541,
+          "output_tokens": 172,
+          "measured_start_event": {
+            "event_id": "640efc743d5d49f7b1da64834aae71d2-24",
+            "seq": 24,
+            "occurred_at": "2026-12-09T15:21:28.069969Z",
+            "run_id": "ea39d8a11bf84c74852868b902bf5bbb",
+            "actor": "app",
+            "kind": "planning_started",
+            "summary": "Planning worker started.",
+            "data": {
+              "queue_ms": 1068
+            }
+          },
+          "measured_session_event": {
+            "event_id": "640efc743d5d49f7b1da64834aae71d2-29",
+            "seq": 29,
+            "occurred_at": "2026-12-09T15:21:34.987013Z",
+            "run_id": "ea39d8a11bf84c74852868b902bf5bbb",
+            "actor": "hermes",
+            "kind": "model_turn_completed",
+            "summary": "Planning progress recorded.",
+            "data": {
+              "duration_ms": 6862,
+              "output_tokens": 172,
+              "input_tokens": 3541,
+              "session_input_tokens": 3541,
+              "api_calls": 1,
+              "model": "gpt-5.6-sol",
+              "session_id": "20261208_161031_ecb87e",
+              "scope": "session",
+              "session_output_tokens": 172
+            }
+          }
+        }
+      ],
+      "milestones": [
+        {
+          "event_id": "640efc743d5d49f7b1da64834aae71d2-3",
+          "seq": 3,
+          "occurred_at": "2026-12-09T15:20:50.754245Z",
+          "run_id": "71066e2bd252413d9c6a04648bfe91e1",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "evidence_ids": [
+              "ev-priority",
+              "ev-elig",
+              "ev-partial"
+            ],
+            "query": "joint recovery priority and general loan eligibility",
+            "missing_rule": null
+          }
+        },
+        {
+          "event_id": "640efc743d5d49f7b1da64834aae71d2-5",
+          "seq": 5,
+          "occurred_at": "2026-12-09T15:21:01.786415Z",
+          "run_id": "71066e2bd252413d9c6a04648bfe91e1",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "evidence_ids": [
+              "ev-media-pickup",
+              "ev-dock",
+              "ev-fac-cart",
+              "ev-av-bundle"
+            ],
+            "query": "AV presentation bundle components connector compatibility; cart prerequisite for Athletics Annex table pickup; Media Desk, Operations Dock, and Annex handoff rules",
+            "missing_rule": "Need bundle/connector rule plus exact pickup and cart-prerequisite rules for the tentative two-event route."
+          }
+        },
+        {
+          "event_id": "640efc743d5d49f7b1da64834aae71d2-6",
+          "seq": 6,
+          "occurred_at": "2026-12-09T15:21:01.820913Z",
+          "run_id": "71066e2bd252413d9c6a04648bfe91e1",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "outcome": "completed",
+            "duration_ms": 44,
+            "tool": "search_policy",
+            "result": "ok"
+          }
+        },
+        {
+          "event_id": "640efc743d5d49f7b1da64834aae71d2-9",
+          "seq": 9,
+          "occurred_at": "2026-12-09T15:21:14.228488Z",
+          "run_id": "71066e2bd252413d9c6a04648bfe91e1",
+          "actor": "app",
+          "kind": "proposal_ready",
+          "summary": "Exact proposal saved for human review.",
+          "data": {
+            "previous_revision_id": "1fe56daf45a94c0b8b7f06f41c7c2847",
+            "revision_id": "90579eca8e9c421f846dd7ec6b9af5c7"
+          }
+        },
+        {
+          "event_id": "640efc743d5d49f7b1da64834aae71d2-10",
+          "seq": 10,
+          "occurred_at": "2026-12-09T15:21:14.267629Z",
+          "run_id": "71066e2bd252413d9c6a04648bfe91e1",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "outcome": "completed",
+            "duration_ms": 370,
+            "state": "awaiting_review",
+            "tool": "submit_managed_route",
+            "result": "ok",
+            "revision_id": "90579eca8e9c421f846dd7ec6b9af5c7"
+          }
+        },
+        {
+          "event_id": "640efc743d5d49f7b1da64834aae71d2-12",
+          "seq": 12,
+          "occurred_at": "2026-12-09T15:21:15.495730Z",
+          "run_id": "71066e2bd252413d9c6a04648bfe91e1",
+          "actor": "staff",
+          "kind": "fixture_booking_created",
+          "summary": "Staff placed the competing fixture booking.",
+          "data": {
+            "booking_id": "fixture-640efc743d5d49f7b1da64834aae71d2",
+            "resource_ids": [
+              "usb-c-adapter-01"
+            ]
+          }
+        },
+        {
+          "event_id": "640efc743d5d49f7b1da64834aae71d2-13",
+          "seq": 13,
+          "occurred_at": "2026-12-09T15:21:15.884401Z",
+          "run_id": "71066e2bd252413d9c6a04648bfe91e1",
+          "actor": "reviewer",
+          "kind": "approval_blocked",
+          "summary": "Combined booking demand exceeds current capacity.",
+          "data": {
+            "code": "CAPACITY_EXCEEDED",
+            "resource_ids": [
+              "usb-c-adapter-01"
+            ],
+            "decision_id": "stale",
+            "facts": {
+              "capacity": 1,
+              "proposed": 1,
+              "already_booked": 1
+            },
+            "message": "Combined booking demand exceeds current capacity.",
+            "revision_id": "90579eca8e9c421f846dd7ec6b9af5c7"
+          }
+        },
+        {
+          "event_id": "640efc743d5d49f7b1da64834aae71d2-15",
+          "seq": 15,
+          "occurred_at": "2026-12-09T15:21:16.728843Z",
+          "run_id": "445a64ed7e4b4eecb4fb2feb3133a93f",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "evidence_ids": [
+              "ev-av-sub"
+            ],
+            "query": "general portable USB-C display rules for a projector substitution",
+            "missing_rule": null
+          }
+        },
+        {
+          "event_id": "640efc743d5d49f7b1da64834aae71d2-17",
+          "seq": 17,
+          "occurred_at": "2026-12-09T15:21:22.307456Z",
+          "run_id": "445a64ed7e4b4eecb4fb2feb3133a93f",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "evidence_ids": [
+              "ev-eng-early"
+            ],
+            "query": "Engineering AV portable display operator handoff at engineering-lab for confirmed pickup",
+            "missing_rule": "The substitution rule permits a portable USB-C display, but does not establish the alternate site's operator handoff and confirmation requirements."
+          }
+        },
+        {
+          "event_id": "640efc743d5d49f7b1da64834aae71d2-18",
+          "seq": 18,
+          "occurred_at": "2026-12-09T15:21:22.345060Z",
+          "run_id": "445a64ed7e4b4eecb4fb2feb3133a93f",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "outcome": "completed",
+            "duration_ms": 51,
+            "tool": "search_policy",
+            "result": "ok"
+          }
+        },
+        {
+          "event_id": "640efc743d5d49f7b1da64834aae71d2-20",
+          "seq": 20,
+          "occurred_at": "2026-12-09T15:21:25.742520Z",
+          "run_id": "445a64ed7e4b4eecb4fb2feb3133a93f",
+          "actor": "app",
+          "kind": "operator_requested",
+          "summary": "Waiting for operator availability.",
+          "data": {
+            "slot_id": "engineering-0930",
+            "state": "pending",
+            "window_start": "2026-12-09T17:30:00+00:00",
+            "request_id": "53f2afb1f15c4265ab9087d148a94b60",
+            "confirmation_id": null
+          }
+        },
+        {
+          "event_id": "640efc743d5d49f7b1da64834aae71d2-21",
+          "seq": 21,
+          "occurred_at": "2026-12-09T15:21:25.788531Z",
+          "run_id": "445a64ed7e4b4eecb4fb2feb3133a93f",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "outcome": "completed",
+            "status": "pending",
+            "duration_ms": 105,
+            "tool": "request_operator",
+            "request_id": "53f2afb1f15c4265ab9087d148a94b60",
+            "result": "ok"
+          }
+        },
+        {
+          "event_id": "640efc743d5d49f7b1da64834aae71d2-23",
+          "seq": 23,
+          "occurred_at": "2026-12-09T15:21:27.001648Z",
+          "run_id": "445a64ed7e4b4eecb4fb2feb3133a93f",
+          "actor": "operator",
+          "kind": "operator_decided",
+          "summary": "Operator availability outcome recorded.",
+          "data": {
+            "state": "confirmed",
+            "request_id": "53f2afb1f15c4265ab9087d148a94b60",
+            "confirmation_id": "32e5417e80464c1682206f9ea87ff617"
+          }
+        },
+        {
+          "event_id": "640efc743d5d49f7b1da64834aae71d2-27",
+          "seq": 27,
+          "occurred_at": "2026-12-09T15:21:34.884605Z",
+          "run_id": "ea39d8a11bf84c74852868b902bf5bbb",
+          "actor": "app",
+          "kind": "proposal_ready",
+          "summary": "Exact proposal saved for human review.",
+          "data": {
+            "previous_revision_id": "90579eca8e9c421f846dd7ec6b9af5c7",
+            "revision_id": "040f574549b742e4bf64213275ca9bf6"
+          }
+        },
+        {
+          "event_id": "640efc743d5d49f7b1da64834aae71d2-28",
+          "seq": 28,
+          "occurred_at": "2026-12-09T15:21:34.931464Z",
+          "run_id": "ea39d8a11bf84c74852868b902bf5bbb",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "outcome": "completed",
+            "duration_ms": 396,
+            "state": "awaiting_review",
+            "tool": "revise_pickups",
+            "result": "ok",
+            "revision_id": "040f574549b742e4bf64213275ca9bf6"
+          }
+        },
+        {
+          "event_id": "640efc743d5d49f7b1da64834aae71d2-30",
+          "seq": 30,
+          "occurred_at": "2026-12-09T15:21:36.119256Z",
+          "run_id": "ea39d8a11bf84c74852868b902bf5bbb",
+          "actor": "reviewer",
+          "kind": "review_recorded",
+          "summary": "Reviewer decision saved.",
+          "data": {
+            "decision_id": "recovery-approval",
+            "decision": "approve",
+            "revision_id": "040f574549b742e4bf64213275ca9bf6"
+          }
+        },
+        {
+          "event_id": "640efc743d5d49f7b1da64834aae71d2-31",
+          "seq": 31,
+          "occurred_at": "2026-12-09T15:21:36.121984Z",
+          "run_id": "ea39d8a11bf84c74852868b902bf5bbb",
+          "actor": "app",
+          "kind": "loan_committed",
+          "summary": "Booking committed atomically.",
+          "data": {
+            "commit_id": "2f267b2f016a4c58b979e31820521a42",
+            "loan_ids": [
+              "loan-event-a",
+              "loan-event-b"
+            ],
+            "revision_id": "040f574549b742e4bf64213275ca9bf6"
+          }
+        }
+      ]
+    },
+    {
+      "database": "campus-reuse-eval-p95a3f02",
+      "workflow": "allocation",
+      "generation": "102",
+      "warm_wait_seconds": 45,
+      "started_at_utc": "2026-12-08T16:13:03.807576+00:00",
+      "completed_at_utc": "2026-12-08T16:13:33.4034994Z",
+      "case_id": "b3a021e66ba9480f82e55a2a2447c739",
+      "verified_receipt": "b9a4d95270fd43578b09ef017e501ed9",
+      "verified_loan_ids": [
+        "loan-b3a021e66ba9480f82e55a2a2447c739"
+      ],
+      "independent_ledger_check": true,
+      "timing": {
+        "planning_ms": 26301,
+        "queue_ms": 688,
+        "session_ms": 25613,
+        "provider_ms": 20760,
+        "model_calls": 3,
+        "input_tokens": 7973,
+        "output_tokens": 666,
+        "sessions": 2,
+        "tool_reported_ms": 375
+      },
+      "response_ms": {
+        "intake_client": 141,
+        "first_progress_persisted": 145,
+        "review_client": [
+          {
+            "status": 200,
+            "replay": false,
+            "wall_ms": 219
+          },
+          {
+            "status": 200,
+            "replay": true,
+            "wall_ms": 62
+          }
+        ]
+      },
+      "outside_reported_provider_ms": 5541,
+      "scripted_waits_ms": {
+        "reviewer_final_ms": 1266.0,
+        "fixture_contention_ms": 775.0
+      },
+      "runs": [
+        {
+          "id": "f59b6bc086384e15ad51b8d19447d4da",
+          "queue_ms": 154,
+          "session_ms": 18455,
+          "provider_turns_ms": [
+            7468,
+            7896
+          ],
+          "model_api_calls": 2,
+          "input_tokens": 5934,
+          "output_tokens": 518,
+          "measured_start_event": {
+            "event_id": "b3a021e66ba9480f82e55a2a2447c739-2",
+            "seq": 2,
+            "occurred_at": "2026-12-09T15:20:50.725765Z",
+            "run_id": "f59b6bc086384e15ad51b8d19447d4da",
+            "actor": "app",
+            "kind": "planning_started",
+            "summary": "Planning worker started.",
+            "data": {
+              "queue_ms": 154
+            }
+          },
+          "measured_session_event": {
+            "event_id": "b3a021e66ba9480f82e55a2a2447c739-10",
+            "seq": 10,
+            "occurred_at": "2026-12-09T15:21:09.236428Z",
+            "run_id": "f59b6bc086384e15ad51b8d19447d4da",
+            "actor": "hermes",
+            "kind": "model_turn_completed",
+            "summary": "Planning progress recorded.",
+            "data": {
+              "output_tokens": 518,
+              "session_output_tokens": 518,
+              "input_tokens": 5934,
+              "session_input_tokens": 5934,
+              "scope": "session",
+              "api_calls": 2,
+              "duration_ms": 18455,
+              "session_id": "20261208_161305_5cc9eb",
+              "model": "gpt-5.6-sol"
+            }
+          }
+        },
+        {
+          "id": "51b1bc7fec764705a92857abe87d6d6c",
+          "queue_ms": 534,
+          "session_ms": 7158,
+          "provider_turns_ms": [
+            5396
+          ],
+          "model_api_calls": 1,
+          "input_tokens": 2039,
+          "output_tokens": 148,
+          "measured_start_event": {
+            "event_id": "b3a021e66ba9480f82e55a2a2447c739-12",
+            "seq": 12,
+            "occurred_at": "2026-12-09T15:21:10.413608Z",
+            "run_id": "51b1bc7fec764705a92857abe87d6d6c",
+            "actor": "app",
+            "kind": "planning_started",
+            "summary": "Planning worker started.",
+            "data": {
+              "queue_ms": 534
+            }
+          },
+          "measured_session_event": {
+            "event_id": "b3a021e66ba9480f82e55a2a2447c739-18",
+            "seq": 18,
+            "occurred_at": "2026-12-09T15:21:17.610929Z",
+            "run_id": "51b1bc7fec764705a92857abe87d6d6c",
+            "actor": "hermes",
+            "kind": "model_turn_completed",
+            "summary": "Planning progress recorded.",
+            "data": {
+              "output_tokens": 148,
+              "session_output_tokens": 148,
+              "input_tokens": 2039,
+              "session_input_tokens": 2039,
+              "scope": "session",
+              "api_calls": 1,
+              "duration_ms": 7158,
+              "session_id": "20261208_161324_89e9fe",
+              "model": "gpt-5.6-sol"
+            }
+          }
+        }
+      ],
+      "milestones": [
+        {
+          "event_id": "b3a021e66ba9480f82e55a2a2447c739-3",
+          "seq": 3,
+          "occurred_at": "2026-12-09T15:20:50.806876Z",
+          "run_id": "f59b6bc086384e15ad51b8d19447d4da",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "missing_rule": null,
+            "query": "general equipment loan eligibility",
+            "evidence_ids": [
+              "ev-elig"
+            ]
+          }
+        },
+        {
+          "event_id": "b3a021e66ba9480f82e55a2a2447c739-5",
+          "seq": 5,
+          "occurred_at": "2026-12-09T15:21:01.048566Z",
+          "run_id": "f59b6bc086384e15ad51b8d19447d4da",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "missing_rule": "Need evidence for the cart prerequisite, pickup handoffs, and required presentation-kit bundle components.",
+            "query": "Rules for cart prerequisite at Athletics Annex, Operations Dock pickup, Library Media pickup, and presentation-kit bundle components",
+            "evidence_ids": [
+              "ev-fac-cart",
+              "ev-dock",
+              "ev-media-pickup",
+              "ev-av-bundle"
+            ]
+          }
+        },
+        {
+          "event_id": "b3a021e66ba9480f82e55a2a2447c739-6",
+          "seq": 6,
+          "occurred_at": "2026-12-09T15:21:01.085258Z",
+          "run_id": "f59b6bc086384e15ad51b8d19447d4da",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "outcome": "completed",
+            "tool": "search_policy",
+            "duration_ms": 44,
+            "result": "ok"
+          }
+        },
+        {
+          "event_id": "b3a021e66ba9480f82e55a2a2447c739-9",
+          "seq": 9,
+          "occurred_at": "2026-12-09T15:21:09.172643Z",
+          "run_id": "f59b6bc086384e15ad51b8d19447d4da",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "revision_id": "3024efe9664b47619af57e1c4362aa14",
+            "outcome": "completed",
+            "tool": "submit_managed_route",
+            "duration_ms": 114,
+            "result": "ok"
+          }
+        },
+        {
+          "event_id": "b3a021e66ba9480f82e55a2a2447c739-11",
+          "seq": 11,
+          "occurred_at": "2026-12-09T15:21:09.888748Z",
+          "run_id": "f59b6bc086384e15ad51b8d19447d4da",
+          "actor": "staff",
+          "kind": "fixture_booking_created",
+          "summary": "Staff placed the competing fixture booking.",
+          "data": {
+            "resource_ids": [
+              "annex-0915"
+            ],
+            "booking_id": "fixture-b3a021e66ba9480f82e55a2a2447c739"
+          }
+        },
+        {
+          "event_id": "b3a021e66ba9480f82e55a2a2447c739-13",
+          "seq": 13,
+          "occurred_at": "2026-12-09T15:21:10.923750Z",
+          "run_id": "51b1bc7fec764705a92857abe87d6d6c",
+          "actor": "app",
+          "kind": "validation_conflict",
+          "summary": "Combined booking demand exceeds current capacity.",
+          "data": {
+            "message": "Combined booking demand exceeds current capacity.",
+            "resource_ids": [
+              "annex-0915"
+            ],
+            "revision_id": "3024efe9664b47619af57e1c4362aa14",
+            "code": "CAPACITY_EXCEEDED",
+            "facts": {
+              "already_booked": 1,
+              "proposed": 1,
+              "capacity": 1,
+              "candidate_slots": [
+                {
+                  "stop_index": 1,
+                  "slot_id": "annex-0940",
+                  "event_id": "a3e50a4da4734dcea1df38e28dc7cb14",
+                  "ready_at": "2026-12-09T18:40:00+00:00"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "event_id": "b3a021e66ba9480f82e55a2a2447c739-16",
+          "seq": 16,
+          "occurred_at": "2026-12-09T15:21:17.527433Z",
+          "run_id": "51b1bc7fec764705a92857abe87d6d6c",
+          "actor": "app",
+          "kind": "proposal_ready",
+          "summary": "Exact proposal saved for human review.",
+          "data": {
+            "revision_id": "9ae8d858f8ca420dbf18338b8107c924",
+            "previous_revision_id": "3024efe9664b47619af57e1c4362aa14"
+          }
+        },
+        {
+          "event_id": "b3a021e66ba9480f82e55a2a2447c739-17",
+          "seq": 17,
+          "occurred_at": "2026-12-09T15:21:17.568802Z",
+          "run_id": "51b1bc7fec764705a92857abe87d6d6c",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "revision_id": "9ae8d858f8ca420dbf18338b8107c924",
+            "outcome": "completed",
+            "tool": "revise_pickups",
+            "duration_ms": 217,
+            "state": "awaiting_review",
+            "result": "ok"
+          }
+        },
+        {
+          "event_id": "b3a021e66ba9480f82e55a2a2447c739-19",
+          "seq": 19,
+          "occurred_at": "2026-12-09T15:21:18.793151Z",
+          "run_id": "51b1bc7fec764705a92857abe87d6d6c",
+          "actor": "reviewer",
+          "kind": "review_recorded",
+          "summary": "Reviewer decision saved.",
+          "data": {
+            "revision_id": "9ae8d858f8ca420dbf18338b8107c924",
+            "decision": "approve",
+            "decision_id": "allocation-approval"
+          }
+        },
+        {
+          "event_id": "b3a021e66ba9480f82e55a2a2447c739-20",
+          "seq": 20,
+          "occurred_at": "2026-12-09T15:21:18.794406Z",
+          "run_id": "51b1bc7fec764705a92857abe87d6d6c",
+          "actor": "app",
+          "kind": "loan_committed",
+          "summary": "Booking committed atomically.",
+          "data": {
+            "loan_ids": [
+              "loan-b3a021e66ba9480f82e55a2a2447c739"
+            ],
+            "revision_id": "9ae8d858f8ca420dbf18338b8107c924",
+            "commit_id": "b9a4d95270fd43578b09ef017e501ed9"
+          }
+        }
+      ]
+    },
+    {
+      "database": "campus-reuse-eval-p95r3f02",
+      "workflow": "recovery",
+      "generation": "103",
+      "warm_wait_seconds": 45,
+      "started_at_utc": "2026-12-08T16:14:49.842898+00:00",
+      "completed_at_utc": "2026-12-08T16:15:48.7431032Z",
+      "case_id": "c4bff68adebe4a0995c7466a9a2d6960",
+      "verified_receipt": "b5dfacf6dedc4702b6134f4c1cc8a963",
+      "verified_loan_ids": [
+        "loan-event-a",
+        "loan-event-b"
+      ],
+      "independent_ledger_check": true,
+      "timing": {
+        "planning_ms": 54463,
+        "queue_ms": 2716,
+        "session_ms": 51747,
+        "provider_ms": 45252,
+        "model_calls": 6,
+        "input_tokens": 20447,
+        "output_tokens": 1723,
+        "sessions": 3,
+        "tool_reported_ms": 1228
+      },
+      "response_ms": {
+        "intake_client": 141,
+        "first_progress_persisted": 1083,
+        "review_client": [
+          {
+            "status": 409,
+            "replay": false,
+            "wall_ms": 297
+          },
+          {
+            "status": 200,
+            "replay": false,
+            "wall_ms": 375
+          },
+          {
+            "status": 200,
+            "replay": true,
+            "wall_ms": 63
+          }
+        ]
+      },
+      "outside_reported_provider_ms": 9211,
+      "scripted_waits_ms": {
+        "reviewer_final_ms": 1381.0,
+        "initial_reviewer_and_fixture_ms": 1515.0,
+        "operator_ms": 420.0
+      },
+      "runs": [
+        {
+          "id": "d196ff0e5d034806922d8aa792837da8",
+          "queue_ms": 1086,
+          "session_ms": 32954,
+          "provider_turns_ms": [
+            8674,
+            12387,
+            8129
+          ],
+          "model_api_calls": 3,
+          "input_tokens": 5815,
+          "output_tokens": 1248,
+          "measured_start_event": {
+            "event_id": "c4bff68adebe4a0995c7466a9a2d6960-2",
+            "seq": 2,
+            "occurred_at": "2026-12-09T15:20:51.867598Z",
+            "run_id": "d196ff0e5d034806922d8aa792837da8",
+            "actor": "app",
+            "kind": "planning_started",
+            "summary": "Planning worker started.",
+            "data": {
+              "queue_ms": 1086
+            }
+          },
+          "measured_session_event": {
+            "event_id": "c4bff68adebe4a0995c7466a9a2d6960-15",
+            "seq": 15,
+            "occurred_at": "2026-12-09T15:21:24.879466Z",
+            "run_id": "d196ff0e5d034806922d8aa792837da8",
+            "actor": "hermes",
+            "kind": "model_turn_completed",
+            "summary": "Planning progress recorded.",
+            "data": {
+              "api_calls": 3,
+              "input_tokens": 5815,
+              "scope": "session",
+              "session_id": "20261208_161452_5b6cce",
+              "output_tokens": 1248,
+              "session_input_tokens": 5815,
+              "session_output_tokens": 1248,
+              "duration_ms": 32954,
+              "model": "gpt-5.6-sol"
+            }
+          }
+        },
+        {
+          "id": "d21f4d19fee04916b26abe52026f1d6d",
+          "queue_ms": 818,
+          "session_ms": 10875,
+          "provider_turns_ms": [
+            5949,
+            3612
+          ],
+          "model_api_calls": 2,
+          "input_tokens": 11140,
+          "output_tokens": 235,
+          "measured_start_event": {
+            "event_id": "c4bff68adebe4a0995c7466a9a2d6960-18",
+            "seq": 18,
+            "occurred_at": "2026-12-09T15:21:27.107658Z",
+            "run_id": "d21f4d19fee04916b26abe52026f1d6d",
+            "actor": "app",
+            "kind": "planning_started",
+            "summary": "Planning worker started.",
+            "data": {
+              "queue_ms": 818
+            }
+          },
+          "measured_session_event": {
+            "event_id": "c4bff68adebe4a0995c7466a9a2d6960-26",
+            "seq": 26,
+            "occurred_at": "2026-12-09T15:21:38.029844Z",
+            "run_id": "d21f4d19fee04916b26abe52026f1d6d",
+            "actor": "hermes",
+            "kind": "model_turn_completed",
+            "summary": "Planning progress recorded.",
+            "data": {
+              "api_calls": 2,
+              "input_tokens": 11140,
+              "scope": "session",
+              "session_id": "20261208_161526_3c524e",
+              "output_tokens": 235,
+              "session_input_tokens": 11140,
+              "session_output_tokens": 235,
+              "duration_ms": 10875,
+              "model": "gpt-5.6-sol"
+            }
+          }
+        },
+        {
+          "id": "8dcb85ffa4294743904c54d1f2005a07",
+          "queue_ms": 812,
+          "session_ms": 7918,
+          "provider_turns_ms": [
+            6501
+          ],
+          "model_api_calls": 1,
+          "input_tokens": 3492,
+          "output_tokens": 240,
+          "measured_start_event": {
+            "event_id": "c4bff68adebe4a0995c7466a9a2d6960-28",
+            "seq": 28,
+            "occurred_at": "2026-12-09T15:21:39.180681Z",
+            "run_id": "8dcb85ffa4294743904c54d1f2005a07",
+            "actor": "app",
+            "kind": "planning_started",
+            "summary": "Planning worker started.",
+            "data": {
+              "queue_ms": 812
+            }
+          },
+          "measured_session_event": {
+            "event_id": "c4bff68adebe4a0995c7466a9a2d6960-33",
+            "seq": 33,
+            "occurred_at": "2026-12-09T15:21:47.143724Z",
+            "run_id": "8dcb85ffa4294743904c54d1f2005a07",
+            "actor": "hermes",
+            "kind": "model_turn_completed",
+            "summary": "Planning progress recorded.",
+            "data": {
+              "api_calls": 1,
+              "input_tokens": 3492,
+              "scope": "session",
+              "session_id": "20261208_161538_f08f86",
+              "output_tokens": 240,
+              "session_input_tokens": 3492,
+              "session_output_tokens": 240,
+              "duration_ms": 7918,
+              "model": "gpt-5.6-sol"
+            }
+          }
+        }
+      ],
+      "milestones": [
+        {
+          "event_id": "c4bff68adebe4a0995c7466a9a2d6960-3",
+          "seq": 3,
+          "occurred_at": "2026-12-09T15:20:51.984272Z",
+          "run_id": "d196ff0e5d034806922d8aa792837da8",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "missing_rule": null,
+            "evidence_ids": [
+              "ev-priority",
+              "ev-elig",
+              "ev-partial"
+            ],
+            "query": "joint recovery priority and general loan eligibility"
+          }
+        },
+        {
+          "event_id": "c4bff68adebe4a0995c7466a9a2d6960-5",
+          "seq": 5,
+          "occurred_at": "2026-12-09T15:21:03.349473Z",
+          "run_id": "d196ff0e5d034806922d8aa792837da8",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "missing_rule": "Need cart prerequisite and pickup-location handoff rules plus the rule defining a complete presentation bundle.",
+            "evidence_ids": [
+              "ev-dock",
+              "ev-fac-cart",
+              "ev-media-pickup",
+              "ev-av-bundle"
+            ],
+            "query": "Pickup handoff rules for Operations Dock, Athletics Annex, Library Media Desk, and complete presentation bundles"
+          }
+        },
+        {
+          "event_id": "c4bff68adebe4a0995c7466a9a2d6960-6",
+          "seq": 6,
+          "occurred_at": "2026-12-09T15:21:03.387173Z",
+          "run_id": "d196ff0e5d034806922d8aa792837da8",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "result": "ok",
+            "tool": "search_policy",
+            "duration_ms": 43,
+            "outcome": "completed"
+          }
+        },
+        {
+          "event_id": "c4bff68adebe4a0995c7466a9a2d6960-9",
+          "seq": 9,
+          "occurred_at": "2026-12-09T15:21:16.167068Z",
+          "run_id": "d196ff0e5d034806922d8aa792837da8",
+          "actor": "app",
+          "kind": "validation_conflict",
+          "summary": "The proposal is missing evidence required by its selections.",
+          "data": {
+            "facts": {
+              "evidence_ids": [
+                "ev-priority"
+              ]
+            },
+            "code": "MISSING_POLICY_EVIDENCE",
+            "resource_ids": [],
+            "message": "The proposal is missing evidence required by its selections.",
+            "revision_id": "91837b48a154436aa11dbd80651fa181"
+          }
+        },
+        {
+          "event_id": "c4bff68adebe4a0995c7466a9a2d6960-10",
+          "seq": 10,
+          "occurred_at": "2026-12-09T15:21:16.214173Z",
+          "run_id": "d196ff0e5d034806922d8aa792837da8",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "result": "MISSING_POLICY_EVIDENCE",
+            "tool": "submit_managed_route",
+            "duration_ms": 323,
+            "outcome": "refused"
+          }
+        },
+        {
+          "event_id": "c4bff68adebe4a0995c7466a9a2d6960-13",
+          "seq": 13,
+          "occurred_at": "2026-12-09T15:21:24.774841Z",
+          "run_id": "d196ff0e5d034806922d8aa792837da8",
+          "actor": "app",
+          "kind": "proposal_ready",
+          "summary": "Exact proposal saved for human review.",
+          "data": {
+            "previous_revision_id": "91837b48a154436aa11dbd80651fa181",
+            "revision_id": "1d7ecb56fd57479fbe357540daaa3fce"
+          }
+        },
+        {
+          "event_id": "c4bff68adebe4a0995c7466a9a2d6960-14",
+          "seq": 14,
+          "occurred_at": "2026-12-09T15:21:24.818256Z",
+          "run_id": "d196ff0e5d034806922d8aa792837da8",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "result": "ok",
+            "duration_ms": 373,
+            "tool": "submit_managed_route",
+            "outcome": "completed",
+            "revision_id": "1d7ecb56fd57479fbe357540daaa3fce",
+            "state": "awaiting_review"
+          }
+        },
+        {
+          "event_id": "c4bff68adebe4a0995c7466a9a2d6960-16",
+          "seq": 16,
+          "occurred_at": "2026-12-09T15:21:26.016080Z",
+          "run_id": "d196ff0e5d034806922d8aa792837da8",
+          "actor": "staff",
+          "kind": "fixture_booking_created",
+          "summary": "Staff placed the competing fixture booking.",
+          "data": {
+            "booking_id": "fixture-c4bff68adebe4a0995c7466a9a2d6960",
+            "resource_ids": [
+              "usb-c-adapter-01"
+            ]
+          }
+        },
+        {
+          "event_id": "c4bff68adebe4a0995c7466a9a2d6960-17",
+          "seq": 17,
+          "occurred_at": "2026-12-09T15:21:26.290106Z",
+          "run_id": "d196ff0e5d034806922d8aa792837da8",
+          "actor": "reviewer",
+          "kind": "approval_blocked",
+          "summary": "Combined booking demand exceeds current capacity.",
+          "data": {
+            "facts": {
+              "capacity": 1,
+              "proposed": 1,
+              "already_booked": 1
+            },
+            "decision_id": "stale",
+            "code": "CAPACITY_EXCEEDED",
+            "resource_ids": [
+              "usb-c-adapter-01"
+            ],
+            "message": "Combined booking demand exceeds current capacity.",
+            "revision_id": "1d7ecb56fd57479fbe357540daaa3fce"
+          }
+        },
+        {
+          "event_id": "c4bff68adebe4a0995c7466a9a2d6960-19",
+          "seq": 19,
+          "occurred_at": "2026-12-09T15:21:27.253715Z",
+          "run_id": "d21f4d19fee04916b26abe52026f1d6d",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "missing_rule": null,
+            "evidence_ids": [
+              "ev-av-sub"
+            ],
+            "query": "general portable USB-C display rules for a projector substitution"
+          }
+        },
+        {
+          "event_id": "c4bff68adebe4a0995c7466a9a2d6960-21",
+          "seq": 21,
+          "occurred_at": "2026-12-09T15:21:34.165355Z",
+          "run_id": "d21f4d19fee04916b26abe52026f1d6d",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "missing_rule": "The substitution rule permits a portable display but does not define Engineering Lab operator authorization and handoff requirements.",
+            "evidence_ids": [
+              "ev-eng-early"
+            ],
+            "query": "Engineering AV portable display operator handoff at engineering-lab; retrieve alternate-site handoff rule"
+          }
+        },
+        {
+          "event_id": "c4bff68adebe4a0995c7466a9a2d6960-22",
+          "seq": 22,
+          "occurred_at": "2026-12-09T15:21:34.208571Z",
+          "run_id": "d21f4d19fee04916b26abe52026f1d6d",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "result": "ok",
+            "tool": "search_policy",
+            "duration_ms": 54,
+            "outcome": "completed"
+          }
+        },
+        {
+          "event_id": "c4bff68adebe4a0995c7466a9a2d6960-24",
+          "seq": 24,
+          "occurred_at": "2026-12-09T15:21:37.948030Z",
+          "run_id": "d21f4d19fee04916b26abe52026f1d6d",
+          "actor": "app",
+          "kind": "operator_requested",
+          "summary": "Waiting for operator availability.",
+          "data": {
+            "slot_id": "engineering-0930",
+            "request_id": "dba71f5184934f2d9dcf6d6993cd8d39",
+            "confirmation_id": null,
+            "state": "pending",
+            "window_start": "2026-12-09T17:30:00+00:00"
+          }
+        },
+        {
+          "event_id": "c4bff68adebe4a0995c7466a9a2d6960-25",
+          "seq": 25,
+          "occurred_at": "2026-12-09T15:21:37.983296Z",
+          "run_id": "d21f4d19fee04916b26abe52026f1d6d",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "result": "ok",
+            "status": "pending",
+            "request_id": "dba71f5184934f2d9dcf6d6993cd8d39",
+            "tool": "request_operator",
+            "duration_ms": 89,
+            "outcome": "completed"
+          }
+        },
+        {
+          "event_id": "c4bff68adebe4a0995c7466a9a2d6960-27",
+          "seq": 27,
+          "occurred_at": "2026-12-09T15:21:38.368449Z",
+          "run_id": "d21f4d19fee04916b26abe52026f1d6d",
+          "actor": "operator",
+          "kind": "operator_decided",
+          "summary": "Operator availability outcome recorded.",
+          "data": {
+            "request_id": "dba71f5184934f2d9dcf6d6993cd8d39",
+            "confirmation_id": "6a3494e2c911454daa6ba4ff70084b88",
+            "state": "confirmed"
+          }
+        },
+        {
+          "event_id": "c4bff68adebe4a0995c7466a9a2d6960-31",
+          "seq": 31,
+          "occurred_at": "2026-12-09T15:21:47.052347Z",
+          "run_id": "8dcb85ffa4294743904c54d1f2005a07",
+          "actor": "app",
+          "kind": "proposal_ready",
+          "summary": "Exact proposal saved for human review.",
+          "data": {
+            "previous_revision_id": "1d7ecb56fd57479fbe357540daaa3fce",
+            "revision_id": "b2dac7c8d9494c5888a744ee9bb58b15"
+          }
+        },
+        {
+          "event_id": "c4bff68adebe4a0995c7466a9a2d6960-32",
+          "seq": 32,
+          "occurred_at": "2026-12-09T15:21:47.097958Z",
+          "run_id": "8dcb85ffa4294743904c54d1f2005a07",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "result": "ok",
+            "duration_ms": 346,
+            "tool": "revise_pickups",
+            "outcome": "completed",
+            "revision_id": "b2dac7c8d9494c5888a744ee9bb58b15",
+            "state": "awaiting_review"
+          }
+        },
+        {
+          "event_id": "c4bff68adebe4a0995c7466a9a2d6960-34",
+          "seq": 34,
+          "occurred_at": "2026-12-09T15:21:48.433768Z",
+          "run_id": "8dcb85ffa4294743904c54d1f2005a07",
+          "actor": "reviewer",
+          "kind": "review_recorded",
+          "summary": "Reviewer decision saved.",
+          "data": {
+            "decision_id": "recovery-approval",
+            "decision": "approve",
+            "revision_id": "b2dac7c8d9494c5888a744ee9bb58b15"
+          }
+        },
+        {
+          "event_id": "c4bff68adebe4a0995c7466a9a2d6960-35",
+          "seq": 35,
+          "occurred_at": "2026-12-09T15:21:48.435378Z",
+          "run_id": "8dcb85ffa4294743904c54d1f2005a07",
+          "actor": "app",
+          "kind": "loan_committed",
+          "summary": "Booking committed atomically.",
+          "data": {
+            "commit_id": "b5dfacf6dedc4702b6134f4c1cc8a963",
+            "loan_ids": [
+              "loan-event-a",
+              "loan-event-b"
+            ],
+            "revision_id": "b2dac7c8d9494c5888a744ee9bb58b15"
+          }
+        }
+      ]
+    },
+    {
+      "database": "campus-reuse-eval-p95a3f03",
+      "workflow": "allocation",
+      "generation": "104",
+      "warm_wait_seconds": 45,
+      "started_at_utc": "2026-12-08T16:17:10.953536+00:00",
+      "completed_at_utc": "2026-12-08T16:17:41.8991856Z",
+      "case_id": "336b905470564ce1b141c95ddaaf99b6",
+      "verified_receipt": "5cc35225a36d4fe2aa016905c0fd178e",
+      "verified_loan_ids": [
+        "loan-336b905470564ce1b141c95ddaaf99b6"
+      ],
+      "independent_ledger_check": true,
+      "timing": {
+        "planning_ms": 27574,
+        "queue_ms": 742,
+        "session_ms": 26832,
+        "provider_ms": 21890,
+        "model_calls": 3,
+        "input_tokens": 12297,
+        "output_tokens": 771,
+        "sessions": 2,
+        "tool_reported_ms": 458
+      },
+      "response_ms": {
+        "intake_client": 109,
+        "first_progress_persisted": 256,
+        "review_client": [
+          {
+            "status": 200,
+            "replay": false,
+            "wall_ms": 234
+          },
+          {
+            "status": 200,
+            "replay": true,
+            "wall_ms": 79
+          }
+        ]
+      },
+      "outside_reported_provider_ms": 5684,
+      "scripted_waits_ms": {
+        "reviewer_final_ms": 1323.0,
+        "fixture_contention_ms": 829.0
+      },
+      "runs": [
+        {
+          "id": "007ac32418f6430bb688e28026aa023e",
+          "queue_ms": 268,
+          "session_ms": 18445,
+          "provider_turns_ms": [
+            8447,
+            6971
+          ],
+          "model_api_calls": 2,
+          "input_tokens": 3227,
+          "output_tokens": 540,
+          "measured_start_event": {
+            "event_id": "336b905470564ce1b141c95ddaaf99b6-2",
+            "seq": 2,
+            "occurred_at": "2026-12-09T15:20:50.844286Z",
+            "run_id": "007ac32418f6430bb688e28026aa023e",
+            "actor": "app",
+            "kind": "planning_started",
+            "summary": "Planning worker started.",
+            "data": {
+              "queue_ms": 268
+            }
+          },
+          "measured_session_event": {
+            "event_id": "336b905470564ce1b141c95ddaaf99b6-10",
+            "seq": 10,
+            "occurred_at": "2026-12-09T15:21:09.350224Z",
+            "run_id": "007ac32418f6430bb688e28026aa023e",
+            "actor": "hermes",
+            "kind": "model_turn_completed",
+            "summary": "Planning progress recorded.",
+            "data": {
+              "session_input_tokens": 3227,
+              "session_id": "20261208_161712_582a6d",
+              "duration_ms": 18445,
+              "scope": "session",
+              "model": "gpt-5.6-sol",
+              "session_output_tokens": 540,
+              "output_tokens": 540,
+              "input_tokens": 3227,
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "id": "1fa830b0d18d4d869e270af92c16f61b",
+          "queue_ms": 474,
+          "session_ms": 8387,
+          "provider_turns_ms": [
+            6472
+          ],
+          "model_api_calls": 1,
+          "input_tokens": 9070,
+          "output_tokens": 231,
+          "measured_start_event": {
+            "event_id": "336b905470564ce1b141c95ddaaf99b6-12",
+            "seq": 12,
+            "occurred_at": "2026-12-09T15:21:10.530933Z",
+            "run_id": "1fa830b0d18d4d869e270af92c16f61b",
+            "actor": "app",
+            "kind": "planning_started",
+            "summary": "Planning worker started.",
+            "data": {
+              "queue_ms": 474
+            }
+          },
+          "measured_session_event": {
+            "event_id": "336b905470564ce1b141c95ddaaf99b6-18",
+            "seq": 18,
+            "occurred_at": "2026-12-09T15:21:18.972500Z",
+            "run_id": "1fa830b0d18d4d869e270af92c16f61b",
+            "actor": "hermes",
+            "kind": "model_turn_completed",
+            "summary": "Planning progress recorded.",
+            "data": {
+              "session_input_tokens": 9070,
+              "session_id": "20261208_161731_f3e7fb",
+              "duration_ms": 8387,
+              "scope": "session",
+              "model": "gpt-5.6-sol",
+              "session_output_tokens": 231,
+              "output_tokens": 231,
+              "input_tokens": 9070,
+              "api_calls": 1
+            }
+          }
+        }
+      ],
+      "milestones": [
+        {
+          "event_id": "336b905470564ce1b141c95ddaaf99b6-3",
+          "seq": 3,
+          "occurred_at": "2026-12-09T15:20:50.937265Z",
+          "run_id": "007ac32418f6430bb688e28026aa023e",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "evidence_ids": [
+              "ev-elig"
+            ],
+            "query": "general equipment loan eligibility",
+            "missing_rule": null
+          }
+        },
+        {
+          "event_id": "336b905470564ce1b141c95ddaaf99b6-5",
+          "seq": 5,
+          "occurred_at": "2026-12-09T15:21:02.061704Z",
+          "run_id": "007ac32418f6430bb688e28026aa023e",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "evidence_ids": [
+              "ev-fac-cart",
+              "ev-dock",
+              "ev-media-pickup",
+              "ev-av-bundle"
+            ],
+            "query": "Equipment pickup rules for cart prerequisite at Athletics Annex, Operations Dock handoff, Library Media Desk pickup, and complete presentation-kit bundle compatibility",
+            "missing_rule": "Need rules confirming cart-before-table pickup and the required compatible components for the planned HDMI presentation bundle."
+          }
+        },
+        {
+          "event_id": "336b905470564ce1b141c95ddaaf99b6-6",
+          "seq": 6,
+          "occurred_at": "2026-12-09T15:21:02.114348Z",
+          "run_id": "007ac32418f6430bb688e28026aa023e",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "outcome": "completed",
+            "tool": "search_policy",
+            "duration_ms": 64,
+            "result": "ok"
+          }
+        },
+        {
+          "event_id": "336b905470564ce1b141c95ddaaf99b6-9",
+          "seq": 9,
+          "occurred_at": "2026-12-09T15:21:09.296036Z",
+          "run_id": "007ac32418f6430bb688e28026aa023e",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "outcome": "completed",
+            "tool": "submit_managed_route",
+            "duration_ms": 108,
+            "revision_id": "0ccbf46314d04ba9b920cb2beba36030",
+            "result": "ok"
+          }
+        },
+        {
+          "event_id": "336b905470564ce1b141c95ddaaf99b6-11",
+          "seq": 11,
+          "occurred_at": "2026-12-09T15:21:10.067648Z",
+          "run_id": "007ac32418f6430bb688e28026aa023e",
+          "actor": "staff",
+          "kind": "fixture_booking_created",
+          "summary": "Staff placed the competing fixture booking.",
+          "data": {
+            "booking_id": "fixture-336b905470564ce1b141c95ddaaf99b6",
+            "resource_ids": [
+              "annex-0915"
+            ]
+          }
+        },
+        {
+          "event_id": "336b905470564ce1b141c95ddaaf99b6-13",
+          "seq": 13,
+          "occurred_at": "2026-12-09T15:21:11.149469Z",
+          "run_id": "1fa830b0d18d4d869e270af92c16f61b",
+          "actor": "app",
+          "kind": "validation_conflict",
+          "summary": "Combined booking demand exceeds current capacity.",
+          "data": {
+            "facts": {
+              "candidate_slots": [
+                {
+                  "stop_index": 1,
+                  "event_id": "d30fb12195a34c82b6ea95abd876406e",
+                  "slot_id": "annex-0940",
+                  "ready_at": "2026-12-09T18:40:00+00:00"
+                }
+              ],
+              "proposed": 1,
+              "already_booked": 1,
+              "capacity": 1
+            },
+            "code": "CAPACITY_EXCEEDED",
+            "message": "Combined booking demand exceeds current capacity.",
+            "revision_id": "0ccbf46314d04ba9b920cb2beba36030",
+            "resource_ids": [
+              "annex-0915"
+            ]
+          }
+        },
+        {
+          "event_id": "336b905470564ce1b141c95ddaaf99b6-16",
+          "seq": 16,
+          "occurred_at": "2026-12-09T15:21:18.854172Z",
+          "run_id": "1fa830b0d18d4d869e270af92c16f61b",
+          "actor": "app",
+          "kind": "proposal_ready",
+          "summary": "Exact proposal saved for human review.",
+          "data": {
+            "previous_revision_id": "0ccbf46314d04ba9b920cb2beba36030",
+            "revision_id": "86642b92ee4c4f84a86b2a0bb87fe37b"
+          }
+        },
+        {
+          "event_id": "336b905470564ce1b141c95ddaaf99b6-17",
+          "seq": 17,
+          "occurred_at": "2026-12-09T15:21:18.896905Z",
+          "run_id": "1fa830b0d18d4d869e270af92c16f61b",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "outcome": "completed",
+            "tool": "revise_pickups",
+            "duration_ms": 286,
+            "revision_id": "86642b92ee4c4f84a86b2a0bb87fe37b",
+            "state": "awaiting_review",
+            "result": "ok"
+          }
+        },
+        {
+          "event_id": "336b905470564ce1b141c95ddaaf99b6-19",
+          "seq": 19,
+          "occurred_at": "2026-12-09T15:21:20.177267Z",
+          "run_id": "1fa830b0d18d4d869e270af92c16f61b",
+          "actor": "reviewer",
+          "kind": "review_recorded",
+          "summary": "Reviewer decision saved.",
+          "data": {
+            "decision": "approve",
+            "decision_id": "allocation-approval",
+            "revision_id": "86642b92ee4c4f84a86b2a0bb87fe37b"
+          }
+        },
+        {
+          "event_id": "336b905470564ce1b141c95ddaaf99b6-20",
+          "seq": 20,
+          "occurred_at": "2026-12-09T15:21:20.179734Z",
+          "run_id": "1fa830b0d18d4d869e270af92c16f61b",
+          "actor": "app",
+          "kind": "loan_committed",
+          "summary": "Booking committed atomically.",
+          "data": {
+            "commit_id": "5cc35225a36d4fe2aa016905c0fd178e",
+            "loan_ids": [
+              "loan-336b905470564ce1b141c95ddaaf99b6"
+            ],
+            "revision_id": "86642b92ee4c4f84a86b2a0bb87fe37b"
+          }
+        }
+      ]
+    },
+    {
+      "database": "campus-reuse-eval-p95r3f03",
+      "workflow": "recovery",
+      "generation": "105",
+      "warm_wait_seconds": 45,
+      "started_at_utc": "2026-12-08T16:19:01.905915+00:00",
+      "completed_at_utc": "2026-12-08T16:20:05.4688807Z",
+      "case_id": "e2003a3315be47a2b6c81c9c743e1072",
+      "verified_receipt": "191511bf60024506b306900ea50b2c9f",
+      "verified_loan_ids": [
+        "loan-event-a",
+        "loan-event-b"
+      ],
+      "independent_ledger_check": true,
+      "timing": {
+        "planning_ms": 59512,
+        "queue_ms": 1827,
+        "session_ms": 57685,
+        "provider_ms": 50935,
+        "model_calls": 6,
+        "input_tokens": 13162,
+        "output_tokens": 1848,
+        "sessions": 3,
+        "tool_reported_ms": 1263
+      },
+      "response_ms": {
+        "intake_client": 172,
+        "first_progress_persisted": 753,
+        "review_client": [
+          {
+            "status": 409,
+            "replay": false,
+            "wall_ms": 281
+          },
+          {
+            "status": 200,
+            "replay": false,
+            "wall_ms": 359
+          },
+          {
+            "status": 200,
+            "replay": true,
+            "wall_ms": 63
+          }
+        ]
+      },
+      "outside_reported_provider_ms": 8577,
+      "scripted_waits_ms": {
+        "reviewer_final_ms": 1259.0,
+        "initial_reviewer_and_fixture_ms": 740.0,
+        "operator_ms": 736.0
+      },
+      "runs": [
+        {
+          "id": "cc403191651e477e9ffdcd614a6b6dea",
+          "queue_ms": 758,
+          "session_ms": 40576,
+          "provider_turns_ms": [
+            13088,
+            13528,
+            10251
+          ],
+          "model_api_calls": 3,
+          "input_tokens": 5481,
+          "output_tokens": 1467,
+          "measured_start_event": {
+            "event_id": "e2003a3315be47a2b6c81c9c743e1072-2",
+            "seq": 2,
+            "occurred_at": "2026-12-09T15:20:48.957953Z",
+            "run_id": "cc403191651e477e9ffdcd614a6b6dea",
+            "actor": "app",
+            "kind": "planning_started",
+            "summary": "Planning worker started.",
+            "data": {
+              "queue_ms": 758
+            }
+          },
+          "measured_session_event": {
+            "event_id": "e2003a3315be47a2b6c81c9c743e1072-15",
+            "seq": 15,
+            "occurred_at": "2026-12-09T15:21:29.596876Z",
+            "run_id": "cc403191651e477e9ffdcd614a6b6dea",
+            "actor": "hermes",
+            "kind": "model_turn_completed",
+            "summary": "Planning progress recorded.",
+            "data": {
+              "output_tokens": 1467,
+              "api_calls": 3,
+              "duration_ms": 40576,
+              "session_input_tokens": 5481,
+              "session_id": "20261208_161903_26e039",
+              "scope": "session",
+              "model": "gpt-5.6-sol",
+              "session_output_tokens": 1467,
+              "input_tokens": 5481
+            }
+          }
+        },
+        {
+          "id": "185aeb617e2e4ef9a77d625eb568731c",
+          "queue_ms": 563,
+          "session_ms": 9807,
+          "provider_turns_ms": [
+            5157,
+            3115
+          ],
+          "model_api_calls": 2,
+          "input_tokens": 4163,
+          "output_tokens": 215,
+          "measured_start_event": {
+            "event_id": "e2003a3315be47a2b6c81c9c743e1072-18",
+            "seq": 18,
+            "occurred_at": "2026-12-09T15:21:30.789535Z",
+            "run_id": "185aeb617e2e4ef9a77d625eb568731c",
+            "actor": "app",
+            "kind": "planning_started",
+            "summary": "Planning worker started.",
+            "data": {
+              "queue_ms": 563
+            }
+          },
+          "measured_session_event": {
+            "event_id": "e2003a3315be47a2b6c81c9c743e1072-26",
+            "seq": 26,
+            "occurred_at": "2026-12-09T15:21:40.652222Z",
+            "run_id": "185aeb617e2e4ef9a77d625eb568731c",
+            "actor": "hermes",
+            "kind": "model_turn_completed",
+            "summary": "Planning progress recorded.",
+            "data": {
+              "output_tokens": 215,
+              "api_calls": 2,
+              "duration_ms": 9807,
+              "session_input_tokens": 4163,
+              "session_id": "20261208_161945_3e7b50",
+              "scope": "session",
+              "model": "gpt-5.6-sol",
+              "session_output_tokens": 215,
+              "input_tokens": 4163
+            }
+          }
+        },
+        {
+          "id": "f930afffba444886a4e907bb5bd860c2",
+          "queue_ms": 506,
+          "session_ms": 7302,
+          "provider_turns_ms": [
+            5796
+          ],
+          "model_api_calls": 1,
+          "input_tokens": 3518,
+          "output_tokens": 166,
+          "measured_start_event": {
+            "event_id": "e2003a3315be47a2b6c81c9c743e1072-28",
+            "seq": 28,
+            "occurred_at": "2026-12-09T15:21:41.800989Z",
+            "run_id": "f930afffba444886a4e907bb5bd860c2",
+            "actor": "app",
+            "kind": "planning_started",
+            "summary": "Planning worker started.",
+            "data": {
+              "queue_ms": 506
+            }
+          },
+          "measured_session_event": {
+            "event_id": "e2003a3315be47a2b6c81c9c743e1072-33",
+            "seq": 33,
+            "occurred_at": "2026-12-09T15:21:49.172705Z",
+            "run_id": "f930afffba444886a4e907bb5bd860c2",
+            "actor": "hermes",
+            "kind": "model_turn_completed",
+            "summary": "Planning progress recorded.",
+            "data": {
+              "output_tokens": 166,
+              "api_calls": 1,
+              "duration_ms": 7302,
+              "session_input_tokens": 3518,
+              "session_id": "20261208_161955_0d9e96",
+              "scope": "session",
+              "model": "gpt-5.6-sol",
+              "session_output_tokens": 166,
+              "input_tokens": 3518
+            }
+          }
+        }
+      ],
+      "milestones": [
+        {
+          "event_id": "e2003a3315be47a2b6c81c9c743e1072-3",
+          "seq": 3,
+          "occurred_at": "2026-12-09T15:20:49.044727Z",
+          "run_id": "cc403191651e477e9ffdcd614a6b6dea",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "query": "joint recovery priority and general loan eligibility",
+            "evidence_ids": [
+              "ev-priority",
+              "ev-elig",
+              "ev-partial"
+            ],
+            "missing_rule": null
+          }
+        },
+        {
+          "event_id": "e2003a3315be47a2b6c81c9c743e1072-5",
+          "seq": 5,
+          "occurred_at": "2026-12-09T15:21:04.860151Z",
+          "run_id": "cc403191651e477e9ffdcd614a6b6dea",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "query": "Pickup rules for Operations Dock carts, Athletics Annex furniture, Media Desk presentation equipment, and complete presentation-kit bundles",
+            "evidence_ids": [
+              "ev-dock",
+              "ev-fac-cart",
+              "ev-media-pickup",
+              "ev-av-bundle"
+            ],
+            "missing_rule": "Need pickup-location rules for each tentative stop, the cart prerequisite at Athletics Annex, and the complete presentation bundle/component rule."
+          }
+        },
+        {
+          "event_id": "e2003a3315be47a2b6c81c9c743e1072-6",
+          "seq": 6,
+          "occurred_at": "2026-12-09T15:21:04.916459Z",
+          "run_id": "cc403191651e477e9ffdcd614a6b6dea",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "outcome": "completed",
+            "result": "ok",
+            "tool": "search_policy",
+            "duration_ms": 66
+          }
+        },
+        {
+          "event_id": "e2003a3315be47a2b6c81c9c743e1072-9",
+          "seq": 9,
+          "occurred_at": "2026-12-09T15:21:18.746854Z",
+          "run_id": "cc403191651e477e9ffdcd614a6b6dea",
+          "actor": "app",
+          "kind": "validation_conflict",
+          "summary": "The policy has no travel time for a pickup leg.",
+          "data": {
+            "resource_ids": [],
+            "facts": {},
+            "revision_id": "cfdb386f59814b63a1fbeb08ad3f5c5a",
+            "code": "ROUTE_UNAVAILABLE",
+            "message": "The policy has no travel time for a pickup leg."
+          }
+        },
+        {
+          "event_id": "e2003a3315be47a2b6c81c9c743e1072-10",
+          "seq": 10,
+          "occurred_at": "2026-12-09T15:21:18.782450Z",
+          "run_id": "cc403191651e477e9ffdcd614a6b6dea",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "outcome": "refused",
+            "result": "ROUTE_UNAVAILABLE",
+            "tool": "submit_managed_route",
+            "duration_ms": 251
+          }
+        },
+        {
+          "event_id": "e2003a3315be47a2b6c81c9c743e1072-13",
+          "seq": 13,
+          "occurred_at": "2026-12-09T15:21:29.486100Z",
+          "run_id": "cc403191651e477e9ffdcd614a6b6dea",
+          "actor": "app",
+          "kind": "proposal_ready",
+          "summary": "Exact proposal saved for human review.",
+          "data": {
+            "previous_revision_id": "cfdb386f59814b63a1fbeb08ad3f5c5a",
+            "revision_id": "f142097dd9ea4f018d716457134dc7b1"
+          }
+        },
+        {
+          "event_id": "e2003a3315be47a2b6c81c9c743e1072-14",
+          "seq": 14,
+          "occurred_at": "2026-12-09T15:21:29.539594Z",
+          "run_id": "cc403191651e477e9ffdcd614a6b6dea",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "outcome": "completed",
+            "result": "ok",
+            "revision_id": "f142097dd9ea4f018d716457134dc7b1",
+            "tool": "submit_managed_route",
+            "duration_ms": 403,
+            "state": "awaiting_review"
+          }
+        },
+        {
+          "event_id": "e2003a3315be47a2b6c81c9c743e1072-16",
+          "seq": 16,
+          "occurred_at": "2026-12-09T15:21:29.954565Z",
+          "run_id": "cc403191651e477e9ffdcd614a6b6dea",
+          "actor": "staff",
+          "kind": "fixture_booking_created",
+          "summary": "Staff placed the competing fixture booking.",
+          "data": {
+            "resource_ids": [
+              "usb-c-adapter-01"
+            ],
+            "booking_id": "fixture-e2003a3315be47a2b6c81c9c743e1072"
+          }
+        },
+        {
+          "event_id": "e2003a3315be47a2b6c81c9c743e1072-17",
+          "seq": 17,
+          "occurred_at": "2026-12-09T15:21:30.226351Z",
+          "run_id": "cc403191651e477e9ffdcd614a6b6dea",
+          "actor": "reviewer",
+          "kind": "approval_blocked",
+          "summary": "Combined booking demand exceeds current capacity.",
+          "data": {
+            "resource_ids": [
+              "usb-c-adapter-01"
+            ],
+            "decision_id": "stale",
+            "facts": {
+              "already_booked": 1,
+              "capacity": 1,
+              "proposed": 1
+            },
+            "revision_id": "f142097dd9ea4f018d716457134dc7b1",
+            "code": "CAPACITY_EXCEEDED",
+            "message": "Combined booking demand exceeds current capacity."
+          }
+        },
+        {
+          "event_id": "e2003a3315be47a2b6c81c9c743e1072-19",
+          "seq": 19,
+          "occurred_at": "2026-12-09T15:21:30.941973Z",
+          "run_id": "185aeb617e2e4ef9a77d625eb568731c",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "query": "general portable USB-C display rules for a projector substitution",
+            "evidence_ids": [
+              "ev-av-sub"
+            ],
+            "missing_rule": null
+          }
+        },
+        {
+          "event_id": "e2003a3315be47a2b6c81c9c743e1072-21",
+          "seq": 21,
+          "occurred_at": "2026-12-09T15:21:37.256797Z",
+          "run_id": "185aeb617e2e4ef9a77d625eb568731c",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "query": "Engineering Lab portable display operator handoff requirements for event-b pickup",
+            "evidence_ids": [
+              "ev-eng-early"
+            ],
+            "missing_rule": "The substitution rule is retrieved, but the alternate Engineering Lab operator handoff and release requirements are missing."
+          }
+        },
+        {
+          "event_id": "e2003a3315be47a2b6c81c9c743e1072-22",
+          "seq": 22,
+          "occurred_at": "2026-12-09T15:21:37.308189Z",
+          "run_id": "185aeb617e2e4ef9a77d625eb568731c",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "outcome": "completed",
+            "result": "ok",
+            "tool": "search_policy",
+            "duration_ms": 62
+          }
+        },
+        {
+          "event_id": "e2003a3315be47a2b6c81c9c743e1072-24",
+          "seq": 24,
+          "occurred_at": "2026-12-09T15:21:40.558779Z",
+          "run_id": "185aeb617e2e4ef9a77d625eb568731c",
+          "actor": "app",
+          "kind": "operator_requested",
+          "summary": "Waiting for operator availability.",
+          "data": {
+            "slot_id": "engineering-0930",
+            "window_start": "2026-12-09T17:30:00+00:00",
+            "state": "pending",
+            "confirmation_id": null,
+            "request_id": "3c5bc18c29ff44868ee30b4183ec4493"
+          }
+        },
+        {
+          "event_id": "e2003a3315be47a2b6c81c9c743e1072-25",
+          "seq": 25,
+          "occurred_at": "2026-12-09T15:21:40.597043Z",
+          "run_id": "185aeb617e2e4ef9a77d625eb568731c",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "outcome": "completed",
+            "result": "ok",
+            "tool": "request_operator",
+            "duration_ms": 101,
+            "status": "pending",
+            "request_id": "3c5bc18c29ff44868ee30b4183ec4493"
+          }
+        },
+        {
+          "event_id": "e2003a3315be47a2b6c81c9c743e1072-27",
+          "seq": 27,
+          "occurred_at": "2026-12-09T15:21:41.294748Z",
+          "run_id": "185aeb617e2e4ef9a77d625eb568731c",
+          "actor": "operator",
+          "kind": "operator_decided",
+          "summary": "Operator availability outcome recorded.",
+          "data": {
+            "state": "confirmed",
+            "confirmation_id": "02e8bac719794a1fab84fe67ee917020",
+            "request_id": "3c5bc18c29ff44868ee30b4183ec4493"
+          }
+        },
+        {
+          "event_id": "e2003a3315be47a2b6c81c9c743e1072-31",
+          "seq": 31,
+          "occurred_at": "2026-12-09T15:21:49.054393Z",
+          "run_id": "f930afffba444886a4e907bb5bd860c2",
+          "actor": "app",
+          "kind": "proposal_ready",
+          "summary": "Exact proposal saved for human review.",
+          "data": {
+            "previous_revision_id": "f142097dd9ea4f018d716457134dc7b1",
+            "revision_id": "2d3faf8d76bb45a8954a0428079dd5b6"
+          }
+        },
+        {
+          "event_id": "e2003a3315be47a2b6c81c9c743e1072-32",
+          "seq": 32,
+          "occurred_at": "2026-12-09T15:21:49.104852Z",
+          "run_id": "f930afffba444886a4e907bb5bd860c2",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "outcome": "completed",
+            "result": "ok",
+            "revision_id": "2d3faf8d76bb45a8954a0428079dd5b6",
+            "tool": "revise_pickups",
+            "duration_ms": 380,
+            "state": "awaiting_review"
+          }
+        },
+        {
+          "event_id": "e2003a3315be47a2b6c81c9c743e1072-34",
+          "seq": 34,
+          "occurred_at": "2026-12-09T15:21:50.313200Z",
+          "run_id": "f930afffba444886a4e907bb5bd860c2",
+          "actor": "reviewer",
+          "kind": "review_recorded",
+          "summary": "Reviewer decision saved.",
+          "data": {
+            "decision": "approve",
+            "revision_id": "2d3faf8d76bb45a8954a0428079dd5b6",
+            "decision_id": "recovery-approval"
+          }
+        },
+        {
+          "event_id": "e2003a3315be47a2b6c81c9c743e1072-35",
+          "seq": 35,
+          "occurred_at": "2026-12-09T15:21:50.315867Z",
+          "run_id": "f930afffba444886a4e907bb5bd860c2",
+          "actor": "app",
+          "kind": "loan_committed",
+          "summary": "Booking committed atomically.",
+          "data": {
+            "revision_id": "2d3faf8d76bb45a8954a0428079dd5b6",
+            "loan_ids": [
+              "loan-event-a",
+              "loan-event-b"
+            ],
+            "commit_id": "191511bf60024506b306900ea50b2c9f"
+          }
+        }
+      ]
+    },
+    {
+      "database": "campus-reuse-eval-p95a3f04",
+      "workflow": "allocation",
+      "generation": "106",
+      "warm_wait_seconds": 45,
+      "started_at_utc": "2026-12-08T16:22:27.696727+00:00",
+      "completed_at_utc": "2026-12-08T16:23:00.5602502Z",
+      "case_id": "41eaec4e64a545718a0028a9d4a3d56d",
+      "verified_receipt": "80425a18c5604a82bb9a1e6724fa3510",
+      "verified_loan_ids": [
+        "loan-41eaec4e64a545718a0028a9d4a3d56d"
+      ],
+      "independent_ledger_check": true,
+      "timing": {
+        "planning_ms": 29543,
+        "queue_ms": 1515,
+        "session_ms": 28028,
+        "provider_ms": 23264,
+        "model_calls": 3,
+        "input_tokens": 8546,
+        "output_tokens": 892,
+        "sessions": 2,
+        "tool_reported_ms": 385
+      },
+      "response_ms": {
+        "intake_client": 125,
+        "first_progress_persisted": 1031,
+        "review_client": [
+          {
+            "status": 200,
+            "replay": false,
+            "wall_ms": 234
+          },
+          {
+            "status": 200,
+            "replay": true,
+            "wall_ms": 63
+          }
+        ]
+      },
+      "outside_reported_provider_ms": 6279,
+      "scripted_waits_ms": {
+        "reviewer_final_ms": 1295.0,
+        "fixture_contention_ms": 794.0
+      },
+      "runs": [
+        {
+          "id": "1d5d8daf8f744eb092a7345d9cc36f48",
+          "queue_ms": 1041,
+          "session_ms": 19750,
+          "provider_turns_ms": [
+            9133,
+            7541
+          ],
+          "model_api_calls": 2,
+          "input_tokens": 6514,
+          "output_tokens": 643,
+          "measured_start_event": {
+            "event_id": "41eaec4e64a545718a0028a9d4a3d56d-2",
+            "seq": 2,
+            "occurred_at": "2026-12-09T15:20:50.533828Z",
+            "run_id": "1d5d8daf8f744eb092a7345d9cc36f48",
+            "actor": "app",
+            "kind": "planning_started",
+            "summary": "Planning worker started.",
+            "data": {
+              "queue_ms": 1041
+            }
+          },
+          "measured_session_event": {
+            "event_id": "41eaec4e64a545718a0028a9d4a3d56d-10",
+            "seq": 10,
+            "occurred_at": "2026-12-09T15:21:10.328240Z",
+            "run_id": "1d5d8daf8f744eb092a7345d9cc36f48",
+            "actor": "hermes",
+            "kind": "model_turn_completed",
+            "summary": "Planning progress recorded.",
+            "data": {
+              "session_id": "20261208_162229_8095ff",
+              "api_calls": 2,
+              "output_tokens": 643,
+              "duration_ms": 19750,
+              "input_tokens": 6514,
+              "scope": "session",
+              "model": "gpt-5.6-sol",
+              "session_input_tokens": 6514,
+              "session_output_tokens": 643
+            }
+          }
+        },
+        {
+          "id": "815625fa309748e184c8e81ecc3e17ee",
+          "queue_ms": 474,
+          "session_ms": 8278,
+          "provider_turns_ms": [
+            6590
+          ],
+          "model_api_calls": 1,
+          "input_tokens": 2032,
+          "output_tokens": 249,
+          "measured_start_event": {
+            "event_id": "41eaec4e64a545718a0028a9d4a3d56d-12",
+            "seq": 12,
+            "occurred_at": "2026-12-09T15:21:11.495940Z",
+            "run_id": "815625fa309748e184c8e81ecc3e17ee",
+            "actor": "app",
+            "kind": "planning_started",
+            "summary": "Planning worker started.",
+            "data": {
+              "queue_ms": 474
+            }
+          },
+          "measured_session_event": {
+            "event_id": "41eaec4e64a545718a0028a9d4a3d56d-18",
+            "seq": 18,
+            "occurred_at": "2026-12-09T15:21:19.831043Z",
+            "run_id": "815625fa309748e184c8e81ecc3e17ee",
+            "actor": "hermes",
+            "kind": "model_turn_completed",
+            "summary": "Planning progress recorded.",
+            "data": {
+              "session_id": "20261208_162250_c49827",
+              "api_calls": 1,
+              "output_tokens": 249,
+              "duration_ms": 8278,
+              "input_tokens": 2032,
+              "scope": "session",
+              "model": "gpt-5.6-sol",
+              "session_input_tokens": 2032,
+              "session_output_tokens": 249
+            }
+          }
+        }
+      ],
+      "milestones": [
+        {
+          "event_id": "41eaec4e64a545718a0028a9d4a3d56d-3",
+          "seq": 3,
+          "occurred_at": "2026-12-09T15:20:50.630680Z",
+          "run_id": "1d5d8daf8f744eb092a7345d9cc36f48",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "evidence_ids": [
+              "ev-elig"
+            ],
+            "missing_rule": null,
+            "query": "general equipment loan eligibility"
+          }
+        },
+        {
+          "event_id": "41eaec4e64a545718a0028a9d4a3d56d-5",
+          "seq": 5,
+          "occurred_at": "2026-12-09T15:21:02.527502Z",
+          "run_id": "1d5d8daf8f744eb092a7345d9cc36f48",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "evidence_ids": [
+              "ev-dock",
+              "ev-fac-cart",
+              "ev-media-pickup",
+              "ev-av-bundle"
+            ],
+            "missing_rule": "Need pickup-site rules for cart prerequisite and AV bundle components/connectivity.",
+            "query": "Operations Dock cart pickup, Athletics Annex cart prerequisite, Media Services pickup, and presentation-kit bundle composition/connectivity"
+          }
+        },
+        {
+          "event_id": "41eaec4e64a545718a0028a9d4a3d56d-6",
+          "seq": 6,
+          "occurred_at": "2026-12-09T15:21:02.584194Z",
+          "run_id": "1d5d8daf8f744eb092a7345d9cc36f48",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "outcome": "completed",
+            "tool": "search_policy",
+            "result": "ok",
+            "duration_ms": 67
+          }
+        },
+        {
+          "event_id": "41eaec4e64a545718a0028a9d4a3d56d-9",
+          "seq": 9,
+          "occurred_at": "2026-12-09T15:21:10.282955Z",
+          "run_id": "1d5d8daf8f744eb092a7345d9cc36f48",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "outcome": "completed",
+            "tool": "submit_managed_route",
+            "revision_id": "19b343fda60346fe8a6d4faae9fcfb6e",
+            "result": "ok",
+            "duration_ms": 90
+          }
+        },
+        {
+          "event_id": "41eaec4e64a545718a0028a9d4a3d56d-11",
+          "seq": 11,
+          "occurred_at": "2026-12-09T15:21:11.037039Z",
+          "run_id": "1d5d8daf8f744eb092a7345d9cc36f48",
+          "actor": "staff",
+          "kind": "fixture_booking_created",
+          "summary": "Staff placed the competing fixture booking.",
+          "data": {
+            "booking_id": "fixture-41eaec4e64a545718a0028a9d4a3d56d",
+            "resource_ids": [
+              "annex-0915"
+            ]
+          }
+        },
+        {
+          "event_id": "41eaec4e64a545718a0028a9d4a3d56d-13",
+          "seq": 13,
+          "occurred_at": "2026-12-09T15:21:12.009807Z",
+          "run_id": "815625fa309748e184c8e81ecc3e17ee",
+          "actor": "app",
+          "kind": "validation_conflict",
+          "summary": "Combined booking demand exceeds current capacity.",
+          "data": {
+            "code": "CAPACITY_EXCEEDED",
+            "message": "Combined booking demand exceeds current capacity.",
+            "revision_id": "19b343fda60346fe8a6d4faae9fcfb6e",
+            "resource_ids": [
+              "annex-0915"
+            ],
+            "facts": {
+              "capacity": 1,
+              "already_booked": 1,
+              "proposed": 1,
+              "candidate_slots": [
+                {
+                  "stop_index": 1,
+                  "ready_at": "2026-12-09T18:40:00+00:00",
+                  "slot_id": "annex-0940",
+                  "event_id": "56d470d6eaa3461d8c7339ddbb934ccf"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "event_id": "41eaec4e64a545718a0028a9d4a3d56d-16",
+          "seq": 16,
+          "occurred_at": "2026-12-09T15:21:19.750054Z",
+          "run_id": "815625fa309748e184c8e81ecc3e17ee",
+          "actor": "app",
+          "kind": "proposal_ready",
+          "summary": "Exact proposal saved for human review.",
+          "data": {
+            "revision_id": "5a3473fe89d94302b991d89a9844974f",
+            "previous_revision_id": "19b343fda60346fe8a6d4faae9fcfb6e"
+          }
+        },
+        {
+          "event_id": "41eaec4e64a545718a0028a9d4a3d56d-17",
+          "seq": 17,
+          "occurred_at": "2026-12-09T15:21:19.789935Z",
+          "run_id": "815625fa309748e184c8e81ecc3e17ee",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "outcome": "completed",
+            "tool": "revise_pickups",
+            "revision_id": "5a3473fe89d94302b991d89a9844974f",
+            "state": "awaiting_review",
+            "result": "ok",
+            "duration_ms": 228
+          }
+        },
+        {
+          "event_id": "41eaec4e64a545718a0028a9d4a3d56d-19",
+          "seq": 19,
+          "occurred_at": "2026-12-09T15:21:21.045176Z",
+          "run_id": "815625fa309748e184c8e81ecc3e17ee",
+          "actor": "reviewer",
+          "kind": "review_recorded",
+          "summary": "Reviewer decision saved.",
+          "data": {
+            "decision_id": "allocation-approval",
+            "decision": "approve",
+            "revision_id": "5a3473fe89d94302b991d89a9844974f"
+          }
+        },
+        {
+          "event_id": "41eaec4e64a545718a0028a9d4a3d56d-20",
+          "seq": 20,
+          "occurred_at": "2026-12-09T15:21:21.046377Z",
+          "run_id": "815625fa309748e184c8e81ecc3e17ee",
+          "actor": "app",
+          "kind": "loan_committed",
+          "summary": "Booking committed atomically.",
+          "data": {
+            "commit_id": "80425a18c5604a82bb9a1e6724fa3510",
+            "revision_id": "5a3473fe89d94302b991d89a9844974f",
+            "loan_ids": [
+              "loan-41eaec4e64a545718a0028a9d4a3d56d"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "database": "campus-reuse-eval-p95r3f04",
+      "workflow": "recovery",
+      "generation": "107",
+      "warm_wait_seconds": 45,
+      "started_at_utc": "2026-12-08T16:24:12.882288+00:00",
+      "completed_at_utc": "2026-12-08T16:25:10.8399767Z",
+      "case_id": "e6a217b164f34f2da7607b363a0e3d6f",
+      "verified_receipt": "5cf825261b9349a78d6e69e6bca39ca8",
+      "verified_loan_ids": [
+        "loan-event-a",
+        "loan-event-b"
+      ],
+      "independent_ledger_check": true,
+      "timing": {
+        "planning_ms": 53650,
+        "queue_ms": 1241,
+        "session_ms": 52409,
+        "provider_ms": 46385,
+        "model_calls": 5,
+        "input_tokens": 23924,
+        "output_tokens": 1341,
+        "sessions": 3,
+        "tool_reported_ms": 1012
+      },
+      "response_ms": {
+        "intake_client": 156,
+        "first_progress_persisted": 488,
+        "review_client": [
+          {
+            "status": 409,
+            "replay": false,
+            "wall_ms": 343
+          },
+          {
+            "status": 200,
+            "replay": false,
+            "wall_ms": 390
+          },
+          {
+            "status": 200,
+            "replay": true,
+            "wall_ms": 78
+          }
+        ]
+      },
+      "outside_reported_provider_ms": 7265,
+      "scripted_waits_ms": {
+        "reviewer_final_ms": 1410.0,
+        "initial_reviewer_and_fixture_ms": 649.0,
+        "operator_ms": 1150.0
+      },
+      "runs": [
+        {
+          "id": "ae48888fdd9442ffb8beac267305a5a5",
+          "queue_ms": 493,
+          "session_ms": 34514,
+          "provider_turns_ms": [
+            18475,
+            12879
+          ],
+          "model_api_calls": 2,
+          "input_tokens": 9172,
+          "output_tokens": 913,
+          "measured_start_event": {
+            "event_id": "e6a217b164f34f2da7607b363a0e3d6f-2",
+            "seq": 2,
+            "occurred_at": "2026-12-09T15:20:49.155297Z",
+            "run_id": "ae48888fdd9442ffb8beac267305a5a5",
+            "actor": "app",
+            "kind": "planning_started",
+            "summary": "Planning worker started.",
+            "data": {
+              "queue_ms": 493
+            }
+          },
+          "measured_session_event": {
+            "event_id": "e6a217b164f34f2da7607b363a0e3d6f-11",
+            "seq": 11,
+            "occurred_at": "2026-12-09T15:21:23.731541Z",
+            "run_id": "ae48888fdd9442ffb8beac267305a5a5",
+            "actor": "hermes",
+            "kind": "model_turn_completed",
+            "summary": "Planning progress recorded.",
+            "data": {
+              "input_tokens": 9172,
+              "session_input_tokens": 9172,
+              "session_output_tokens": 913,
+              "duration_ms": 34514,
+              "scope": "session",
+              "model": "gpt-5.6-sol",
+              "output_tokens": 913,
+              "session_id": "20261208_162414_d6386e",
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "id": "724f05111863470bb0b321867b663a6c",
+          "queue_ms": 634,
+          "session_ms": 10378,
+          "provider_turns_ms": [
+            4241,
+            4612
+          ],
+          "model_api_calls": 2,
+          "input_tokens": 4174,
+          "output_tokens": 198,
+          "measured_start_event": {
+            "event_id": "e6a217b164f34f2da7607b363a0e3d6f-14",
+            "seq": 14,
+            "occurred_at": "2026-12-09T15:21:24.900176Z",
+            "run_id": "724f05111863470bb0b321867b663a6c",
+            "actor": "app",
+            "kind": "planning_started",
+            "summary": "Planning worker started.",
+            "data": {
+              "queue_ms": 634
+            }
+          },
+          "measured_session_event": {
+            "event_id": "e6a217b164f34f2da7607b363a0e3d6f-22",
+            "seq": 22,
+            "occurred_at": "2026-12-09T15:21:35.332442Z",
+            "run_id": "724f05111863470bb0b321867b663a6c",
+            "actor": "hermes",
+            "kind": "model_turn_completed",
+            "summary": "Planning progress recorded.",
+            "data": {
+              "input_tokens": 4174,
+              "session_input_tokens": 4174,
+              "session_output_tokens": 198,
+              "duration_ms": 10378,
+              "scope": "session",
+              "model": "gpt-5.6-sol",
+              "output_tokens": 198,
+              "session_id": "20261208_162449_96d70c",
+              "api_calls": 2
+            }
+          }
+        },
+        {
+          "id": "84a6f88c8c86418db3abbe565ef654f9",
+          "queue_ms": 114,
+          "session_ms": 7517,
+          "provider_turns_ms": [
+            6178
+          ],
+          "model_api_calls": 1,
+          "input_tokens": 10578,
+          "output_tokens": 230,
+          "measured_start_event": {
+            "event_id": "e6a217b164f34f2da7607b363a0e3d6f-24",
+            "seq": 24,
+            "occurred_at": "2026-12-09T15:21:36.499735Z",
+            "run_id": "84a6f88c8c86418db3abbe565ef654f9",
+            "actor": "app",
+            "kind": "planning_started",
+            "summary": "Planning worker started.",
+            "data": {
+              "queue_ms": 114
+            }
+          },
+          "measured_session_event": {
+            "event_id": "e6a217b164f34f2da7607b363a0e3d6f-29",
+            "seq": 29,
+            "occurred_at": "2026-12-09T15:21:44.101284Z",
+            "run_id": "84a6f88c8c86418db3abbe565ef654f9",
+            "actor": "hermes",
+            "kind": "model_turn_completed",
+            "summary": "Planning progress recorded.",
+            "data": {
+              "input_tokens": 10578,
+              "session_input_tokens": 10578,
+              "session_output_tokens": 230,
+              "duration_ms": 7517,
+              "scope": "session",
+              "model": "gpt-5.6-sol",
+              "output_tokens": 230,
+              "session_id": "20261208_162501_391cda",
+              "api_calls": 1
+            }
+          }
+        }
+      ],
+      "milestones": [
+        {
+          "event_id": "e6a217b164f34f2da7607b363a0e3d6f-3",
+          "seq": 3,
+          "occurred_at": "2026-12-09T15:20:49.262697Z",
+          "run_id": "ae48888fdd9442ffb8beac267305a5a5",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "missing_rule": null,
+            "query": "joint recovery priority and general loan eligibility",
+            "evidence_ids": [
+              "ev-priority",
+              "ev-elig",
+              "ev-partial"
+            ]
+          }
+        },
+        {
+          "event_id": "e6a217b164f34f2da7607b363a0e3d6f-5",
+          "seq": 5,
+          "occurred_at": "2026-12-09T15:21:10.193629Z",
+          "run_id": "ae48888fdd9442ffb8beac267305a5a5",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "missing_rule": "Need bundle/connector rules, cart prerequisite, and exact location handoff rules for the tentative two-event routes.",
+            "query": "AV presentation bundle components and connector compatibility; cart prerequisite for Athletics Annex table pickup; pickup handoff rules for Media Desk, Operations Dock, and Athletics Annex",
+            "evidence_ids": [
+              "ev-media-pickup",
+              "ev-dock",
+              "ev-fac-cart",
+              "ev-av-bundle"
+            ]
+          }
+        },
+        {
+          "event_id": "e6a217b164f34f2da7607b363a0e3d6f-6",
+          "seq": 6,
+          "occurred_at": "2026-12-09T15:21:10.251760Z",
+          "run_id": "ae48888fdd9442ffb8beac267305a5a5",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "tool": "search_policy",
+            "outcome": "completed",
+            "result": "ok",
+            "duration_ms": 68
+          }
+        },
+        {
+          "event_id": "e6a217b164f34f2da7607b363a0e3d6f-9",
+          "seq": 9,
+          "occurred_at": "2026-12-09T15:21:23.617656Z",
+          "run_id": "ae48888fdd9442ffb8beac267305a5a5",
+          "actor": "app",
+          "kind": "proposal_ready",
+          "summary": "Exact proposal saved for human review.",
+          "data": {
+            "revision_id": "43da2e0f36e04e8395f4b7f952a87b47",
+            "previous_revision_id": "16ca8fb86cfd4320b2b9d6a73961a587"
+          }
+        },
+        {
+          "event_id": "e6a217b164f34f2da7607b363a0e3d6f-10",
+          "seq": 10,
+          "occurred_at": "2026-12-09T15:21:23.669658Z",
+          "run_id": "ae48888fdd9442ffb8beac267305a5a5",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "tool": "submit_managed_route",
+            "state": "awaiting_review",
+            "outcome": "completed",
+            "result": "ok",
+            "duration_ms": 442,
+            "revision_id": "43da2e0f36e04e8395f4b7f952a87b47"
+          }
+        },
+        {
+          "event_id": "e6a217b164f34f2da7607b363a0e3d6f-12",
+          "seq": 12,
+          "occurred_at": "2026-12-09T15:21:23.938970Z",
+          "run_id": "ae48888fdd9442ffb8beac267305a5a5",
+          "actor": "staff",
+          "kind": "fixture_booking_created",
+          "summary": "Staff placed the competing fixture booking.",
+          "data": {
+            "resource_ids": [
+              "usb-c-adapter-01"
+            ],
+            "booking_id": "fixture-e6a217b164f34f2da7607b363a0e3d6f"
+          }
+        },
+        {
+          "event_id": "e6a217b164f34f2da7607b363a0e3d6f-13",
+          "seq": 13,
+          "occurred_at": "2026-12-09T15:21:24.266347Z",
+          "run_id": "ae48888fdd9442ffb8beac267305a5a5",
+          "actor": "reviewer",
+          "kind": "approval_blocked",
+          "summary": "Combined booking demand exceeds current capacity.",
+          "data": {
+            "decision_id": "stale",
+            "message": "Combined booking demand exceeds current capacity.",
+            "resource_ids": [
+              "usb-c-adapter-01"
+            ],
+            "facts": {
+              "capacity": 1,
+              "already_booked": 1,
+              "proposed": 1
+            },
+            "code": "CAPACITY_EXCEEDED",
+            "revision_id": "43da2e0f36e04e8395f4b7f952a87b47"
+          }
+        },
+        {
+          "event_id": "e6a217b164f34f2da7607b363a0e3d6f-15",
+          "seq": 15,
+          "occurred_at": "2026-12-09T15:21:25.037451Z",
+          "run_id": "724f05111863470bb0b321867b663a6c",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "missing_rule": null,
+            "query": "general portable USB-C display rules for a projector substitution",
+            "evidence_ids": [
+              "ev-av-sub"
+            ]
+          }
+        },
+        {
+          "event_id": "e6a217b164f34f2da7607b363a0e3d6f-17",
+          "seq": 17,
+          "occurred_at": "2026-12-09T15:21:30.327756Z",
+          "run_id": "724f05111863470bb0b321867b663a6c",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "missing_rule": "The substitution rule permits a portable display, but the alternate engineering-lab handoff and operator confirmation requirements are missing.",
+            "query": "Engineering AV portable display handoff at engineering-lab",
+            "evidence_ids": [
+              "ev-eng-early"
+            ]
+          }
+        },
+        {
+          "event_id": "e6a217b164f34f2da7607b363a0e3d6f-18",
+          "seq": 18,
+          "occurred_at": "2026-12-09T15:21:30.451656Z",
+          "run_id": "724f05111863470bb0b321867b663a6c",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "tool": "search_policy",
+            "outcome": "completed",
+            "result": "ok",
+            "duration_ms": 41
+          }
+        },
+        {
+          "event_id": "e6a217b164f34f2da7607b363a0e3d6f-20",
+          "seq": 20,
+          "occurred_at": "2026-12-09T15:21:35.235164Z",
+          "run_id": "724f05111863470bb0b321867b663a6c",
+          "actor": "app",
+          "kind": "operator_requested",
+          "summary": "Waiting for operator availability.",
+          "data": {
+            "state": "pending",
+            "slot_id": "engineering-0930",
+            "request_id": "6b3a0c94baa343bc913a3e87dca2049d",
+            "confirmation_id": null,
+            "window_start": "2026-12-09T17:30:00+00:00"
+          }
+        },
+        {
+          "event_id": "e6a217b164f34f2da7607b363a0e3d6f-21",
+          "seq": 21,
+          "occurred_at": "2026-12-09T15:21:35.276185Z",
+          "run_id": "724f05111863470bb0b321867b663a6c",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "tool": "request_operator",
+            "outcome": "completed",
+            "request_id": "6b3a0c94baa343bc913a3e87dca2049d",
+            "result": "ok",
+            "duration_ms": 107,
+            "status": "pending"
+          }
+        },
+        {
+          "event_id": "e6a217b164f34f2da7607b363a0e3d6f-23",
+          "seq": 23,
+          "occurred_at": "2026-12-09T15:21:36.385396Z",
+          "run_id": "724f05111863470bb0b321867b663a6c",
+          "actor": "operator",
+          "kind": "operator_decided",
+          "summary": "Operator availability outcome recorded.",
+          "data": {
+            "state": "confirmed",
+            "request_id": "6b3a0c94baa343bc913a3e87dca2049d",
+            "confirmation_id": "f4cb0ca1516d462891abd1de25cf7f58"
+          }
+        },
+        {
+          "event_id": "e6a217b164f34f2da7607b363a0e3d6f-27",
+          "seq": 27,
+          "occurred_at": "2026-12-09T15:21:43.986319Z",
+          "run_id": "84a6f88c8c86418db3abbe565ef654f9",
+          "actor": "app",
+          "kind": "proposal_ready",
+          "summary": "Exact proposal saved for human review.",
+          "data": {
+            "revision_id": "de8e5b2de2cf4e0796e9f94bff3bcacf",
+            "previous_revision_id": "43da2e0f36e04e8395f4b7f952a87b47"
+          }
+        },
+        {
+          "event_id": "e6a217b164f34f2da7607b363a0e3d6f-28",
+          "seq": 28,
+          "occurred_at": "2026-12-09T15:21:44.032177Z",
+          "run_id": "84a6f88c8c86418db3abbe565ef654f9",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "tool": "revise_pickups",
+            "state": "awaiting_review",
+            "outcome": "completed",
+            "result": "ok",
+            "duration_ms": 354,
+            "revision_id": "de8e5b2de2cf4e0796e9f94bff3bcacf"
+          }
+        },
+        {
+          "event_id": "e6a217b164f34f2da7607b363a0e3d6f-30",
+          "seq": 30,
+          "occurred_at": "2026-12-09T15:21:45.396790Z",
+          "run_id": "84a6f88c8c86418db3abbe565ef654f9",
+          "actor": "reviewer",
+          "kind": "review_recorded",
+          "summary": "Reviewer decision saved.",
+          "data": {
+            "decision": "approve",
+            "decision_id": "recovery-approval",
+            "revision_id": "de8e5b2de2cf4e0796e9f94bff3bcacf"
+          }
+        },
+        {
+          "event_id": "e6a217b164f34f2da7607b363a0e3d6f-31",
+          "seq": 31,
+          "occurred_at": "2026-12-09T15:21:45.399323Z",
+          "run_id": "84a6f88c8c86418db3abbe565ef654f9",
+          "actor": "app",
+          "kind": "loan_committed",
+          "summary": "Booking committed atomically.",
+          "data": {
+            "loan_ids": [
+              "loan-event-a",
+              "loan-event-b"
+            ],
+            "revision_id": "de8e5b2de2cf4e0796e9f94bff3bcacf",
+            "commit_id": "5cf825261b9349a78d6e69e6bca39ca8"
+          }
+        }
+      ]
+    },
+    {
+      "database": "campus-reuse-eval-p95a3f05",
+      "workflow": "allocation",
+      "generation": "108",
+      "warm_wait_seconds": 45,
+      "started_at_utc": "2026-12-08T16:26:27.380430+00:00",
+      "completed_at_utc": "2026-12-08T16:26:54.9784601Z",
+      "case_id": "4a1fa6a4fcb4499483881befca615e29",
+      "verified_receipt": "ceda67ba454a4ec993483db1b5f9c75a",
+      "verified_loan_ids": [
+        "loan-4a1fa6a4fcb4499483881befca615e29"
+      ],
+      "independent_ledger_check": true,
+      "timing": {
+        "planning_ms": 24756,
+        "queue_ms": 1488,
+        "session_ms": 23268,
+        "provider_ms": 18753,
+        "model_calls": 3,
+        "input_tokens": 5276,
+        "output_tokens": 676,
+        "sessions": 2,
+        "tool_reported_ms": 381
+      },
+      "response_ms": {
+        "intake_client": 110,
+        "first_progress_persisted": 775,
+        "review_client": [
+          {
+            "status": 200,
+            "replay": false,
+            "wall_ms": 250
+          },
+          {
+            "status": 200,
+            "replay": true,
+            "wall_ms": 62
+          }
+        ]
+      },
+      "outside_reported_provider_ms": 6003,
+      "scripted_waits_ms": {
+        "reviewer_final_ms": 998.0,
+        "fixture_contention_ms": 567.0
+      },
+      "runs": [
+        {
+          "id": "a0eb4a2c3cbd4309b0c3ffd70cfe49c8",
+          "queue_ms": 782,
+          "session_ms": 15932,
+          "provider_turns_ms": [
+            7078,
+            6102
+          ],
+          "model_api_calls": 2,
+          "input_tokens": 3242,
+          "output_tokens": 471,
+          "measured_start_event": {
+            "event_id": "4a1fa6a4fcb4499483881befca615e29-2",
+            "seq": 2,
+            "occurred_at": "2026-12-09T15:20:49.721991Z",
+            "run_id": "a0eb4a2c3cbd4309b0c3ffd70cfe49c8",
+            "actor": "app",
+            "kind": "planning_started",
+            "summary": "Planning worker started.",
+            "data": {
+              "queue_ms": 782
+            }
+          },
+          "measured_session_event": {
+            "event_id": "4a1fa6a4fcb4499483881befca615e29-10",
+            "seq": 10,
+            "occurred_at": "2026-12-09T15:21:05.702857Z",
+            "run_id": "a0eb4a2c3cbd4309b0c3ffd70cfe49c8",
+            "actor": "hermes",
+            "kind": "model_turn_completed",
+            "summary": "Planning progress recorded.",
+            "data": {
+              "session_output_tokens": 471,
+              "api_calls": 2,
+              "duration_ms": 15932,
+              "input_tokens": 3242,
+              "output_tokens": 471,
+              "scope": "session",
+              "session_id": "20261208_162629_21c9bc",
+              "model": "gpt-5.6-sol",
+              "session_input_tokens": 3242
+            }
+          }
+        },
+        {
+          "id": "9939b34ca54e4f5c90172b4fb9d4ec82",
+          "queue_ms": 706,
+          "session_ms": 7336,
+          "provider_turns_ms": [
+            5573
+          ],
+          "model_api_calls": 1,
+          "input_tokens": 2034,
+          "output_tokens": 205,
+          "measured_start_event": {
+            "event_id": "4a1fa6a4fcb4499483881befca615e29-12",
+            "seq": 12,
+            "occurred_at": "2026-12-09T15:21:06.867852Z",
+            "run_id": "9939b34ca54e4f5c90172b4fb9d4ec82",
+            "actor": "app",
+            "kind": "planning_started",
+            "summary": "Planning worker started.",
+            "data": {
+              "queue_ms": 706
+            }
+          },
+          "measured_session_event": {
+            "event_id": "4a1fa6a4fcb4499483881befca615e29-18",
+            "seq": 18,
+            "occurred_at": "2026-12-09T15:21:14.243750Z",
+            "run_id": "9939b34ca54e4f5c90172b4fb9d4ec82",
+            "actor": "hermes",
+            "kind": "model_turn_completed",
+            "summary": "Planning progress recorded.",
+            "data": {
+              "session_output_tokens": 205,
+              "api_calls": 1,
+              "duration_ms": 7336,
+              "input_tokens": 2034,
+              "output_tokens": 205,
+              "scope": "session",
+              "session_id": "20261208_162646_d42652",
+              "model": "gpt-5.6-sol",
+              "session_input_tokens": 2034
+            }
+          }
+        }
+      ],
+      "milestones": [
+        {
+          "event_id": "4a1fa6a4fcb4499483881befca615e29-3",
+          "seq": 3,
+          "occurred_at": "2026-12-09T15:20:49.805164Z",
+          "run_id": "a0eb4a2c3cbd4309b0c3ffd70cfe49c8",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "missing_rule": null,
+            "query": "general equipment loan eligibility",
+            "evidence_ids": [
+              "ev-elig"
+            ]
+          }
+        },
+        {
+          "event_id": "4a1fa6a4fcb4499483881befca615e29-5",
+          "seq": 5,
+          "occurred_at": "2026-12-09T15:20:59.321800Z",
+          "run_id": "a0eb4a2c3cbd4309b0c3ffd70cfe49c8",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "missing_rule": "Need dock handoff, annex cart prerequisite, media handoff, and AV bundle composition rules for cart→tables→presentation pickup.",
+            "query": "Eligibility plus Operations Dock cart pickup, Athletics Annex cart prerequisite, Media Services pickup, and presentation-kit bundle component rules for the tentative route.",
+            "evidence_ids": [
+              "ev-dock",
+              "ev-fac-cart",
+              "ev-media-pickup",
+              "ev-av-bundle"
+            ]
+          }
+        },
+        {
+          "event_id": "4a1fa6a4fcb4499483881befca615e29-6",
+          "seq": 6,
+          "occurred_at": "2026-12-09T15:20:59.363731Z",
+          "run_id": "a0eb4a2c3cbd4309b0c3ffd70cfe49c8",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "outcome": "completed",
+            "result": "ok",
+            "tool": "search_policy",
+            "duration_ms": 46
+          }
+        },
+        {
+          "event_id": "4a1fa6a4fcb4499483881befca615e29-9",
+          "seq": 9,
+          "occurred_at": "2026-12-09T15:21:05.656779Z",
+          "run_id": "a0eb4a2c3cbd4309b0c3ffd70cfe49c8",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "outcome": "completed",
+            "result": "ok",
+            "revision_id": "c3242ede16d34cd3969648b0cf378d6c",
+            "tool": "submit_managed_route",
+            "duration_ms": 98
+          }
+        },
+        {
+          "event_id": "4a1fa6a4fcb4499483881befca615e29-11",
+          "seq": 11,
+          "occurred_at": "2026-12-09T15:21:06.170841Z",
+          "run_id": "a0eb4a2c3cbd4309b0c3ffd70cfe49c8",
+          "actor": "staff",
+          "kind": "fixture_booking_created",
+          "summary": "Staff placed the competing fixture booking.",
+          "data": {
+            "booking_id": "fixture-4a1fa6a4fcb4499483881befca615e29",
+            "resource_ids": [
+              "annex-0915"
+            ]
+          }
+        },
+        {
+          "event_id": "4a1fa6a4fcb4499483881befca615e29-13",
+          "seq": 13,
+          "occurred_at": "2026-12-09T15:21:07.351171Z",
+          "run_id": "9939b34ca54e4f5c90172b4fb9d4ec82",
+          "actor": "app",
+          "kind": "validation_conflict",
+          "summary": "Combined booking demand exceeds current capacity.",
+          "data": {
+            "message": "Combined booking demand exceeds current capacity.",
+            "code": "CAPACITY_EXCEEDED",
+            "facts": {
+              "already_booked": 1,
+              "proposed": 1,
+              "candidate_slots": [
+                {
+                  "event_id": "0c0d6a0db24440f187e8404aa87ab6e4",
+                  "slot_id": "annex-0940",
+                  "stop_index": 1,
+                  "ready_at": "2026-12-09T18:40:00+00:00"
+                }
+              ],
+              "capacity": 1
+            },
+            "revision_id": "c3242ede16d34cd3969648b0cf378d6c",
+            "resource_ids": [
+              "annex-0915"
+            ]
+          }
+        },
+        {
+          "event_id": "4a1fa6a4fcb4499483881befca615e29-16",
+          "seq": 16,
+          "occurred_at": "2026-12-09T15:21:14.162508Z",
+          "run_id": "9939b34ca54e4f5c90172b4fb9d4ec82",
+          "actor": "app",
+          "kind": "proposal_ready",
+          "summary": "Exact proposal saved for human review.",
+          "data": {
+            "revision_id": "2bdabf9954f342f19218c13edb1df001",
+            "previous_revision_id": "c3242ede16d34cd3969648b0cf378d6c"
+          }
+        },
+        {
+          "event_id": "4a1fa6a4fcb4499483881befca615e29-17",
+          "seq": 17,
+          "occurred_at": "2026-12-09T15:21:14.203269Z",
+          "run_id": "9939b34ca54e4f5c90172b4fb9d4ec82",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "state": "awaiting_review",
+            "outcome": "completed",
+            "result": "ok",
+            "revision_id": "2bdabf9954f342f19218c13edb1df001",
+            "tool": "revise_pickups",
+            "duration_ms": 237
+          }
+        },
+        {
+          "event_id": "4a1fa6a4fcb4499483881befca615e29-19",
+          "seq": 19,
+          "occurred_at": "2026-12-09T15:21:15.160275Z",
+          "run_id": "9939b34ca54e4f5c90172b4fb9d4ec82",
+          "actor": "reviewer",
+          "kind": "review_recorded",
+          "summary": "Reviewer decision saved.",
+          "data": {
+            "decision": "approve",
+            "decision_id": "allocation-approval",
+            "revision_id": "2bdabf9954f342f19218c13edb1df001"
+          }
+        },
+        {
+          "event_id": "4a1fa6a4fcb4499483881befca615e29-20",
+          "seq": 20,
+          "occurred_at": "2026-12-09T15:21:15.161443Z",
+          "run_id": "9939b34ca54e4f5c90172b4fb9d4ec82",
+          "actor": "app",
+          "kind": "loan_committed",
+          "summary": "Booking committed atomically.",
+          "data": {
+            "commit_id": "ceda67ba454a4ec993483db1b5f9c75a",
+            "loan_ids": [
+              "loan-4a1fa6a4fcb4499483881befca615e29"
+            ],
+            "revision_id": "2bdabf9954f342f19218c13edb1df001"
+          }
+        }
+      ]
+    },
+    {
+      "database": "campus-reuse-eval-p95r3f05",
+      "workflow": "recovery",
+      "generation": "109",
+      "warm_wait_seconds": 45,
+      "started_at_utc": "2026-12-08T16:28:16.415223+00:00",
+      "completed_at_utc": "2026-12-08T16:29:10.6546946Z",
+      "case_id": "8ed0a475e3d94df0b2d3908e66ecd8a1",
+      "verified_receipt": "63c377e0ff1a4cc89dee1e6dbbc2b55f",
+      "verified_loan_ids": [
+        "loan-event-a",
+        "loan-event-b"
+      ],
+      "independent_ledger_check": true,
+      "timing": {
+        "planning_ms": 50482,
+        "queue_ms": 1589,
+        "session_ms": 48893,
+        "provider_ms": 42289,
+        "model_calls": 6,
+        "input_tokens": 16745,
+        "output_tokens": 1361,
+        "sessions": 3,
+        "tool_reported_ms": 1037
+      },
+      "response_ms": {
+        "intake_client": 171,
+        "first_progress_persisted": 725,
+        "review_client": [
+          {
+            "status": 409,
+            "replay": false,
+            "wall_ms": 312
+          },
+          {
+            "status": 200,
+            "replay": false,
+            "wall_ms": 360
+          },
+          {
+            "status": 200,
+            "replay": true,
+            "wall_ms": 62
+          }
+        ]
+      },
+      "outside_reported_provider_ms": 8193,
+      "scripted_waits_ms": {
+        "reviewer_final_ms": 815.0,
+        "initial_reviewer_and_fixture_ms": 1145.0,
+        "operator_ms": 555.0
+      },
+      "runs": [
+        {
+          "id": "338afd7a33204b2eb220910cb395ff52",
+          "queue_ms": 731,
+          "session_ms": 26692,
+          "provider_turns_ms": [
+            12273,
+            10874
+          ],
+          "model_api_calls": 2,
+          "input_tokens": 4799,
+          "output_tokens": 828,
+          "measured_start_event": {
+            "event_id": "8ed0a475e3d94df0b2d3908e66ecd8a1-2",
+            "seq": 2,
+            "occurred_at": "2026-12-09T15:20:51.855801Z",
+            "run_id": "338afd7a33204b2eb220910cb395ff52",
+            "actor": "app",
+            "kind": "planning_started",
+            "summary": "Planning worker started.",
+            "data": {
+              "queue_ms": 731
+            }
+          },
+          "measured_session_event": {
+            "event_id": "8ed0a475e3d94df0b2d3908e66ecd8a1-11",
+            "seq": 11,
+            "occurred_at": "2026-12-09T15:21:18.610920Z",
+            "run_id": "338afd7a33204b2eb220910cb395ff52",
+            "actor": "hermes",
+            "kind": "model_turn_completed",
+            "summary": "Planning progress recorded.",
+            "data": {
+              "duration_ms": 26692,
+              "output_tokens": 828,
+              "input_tokens": 4799,
+              "session_id": "20261208_162818_a9ce46",
+              "model": "gpt-5.6-sol",
+              "session_output_tokens": 828,
+              "session_input_tokens": 4799,
+              "api_calls": 2,
+              "scope": "session"
+            }
+          }
+        },
+        {
+          "id": "60487a7bebe24bdaa51649c75a3e693c",
+          "queue_ms": 161,
+          "session_ms": 10427,
+          "provider_turns_ms": [
+            4996,
+            3883
+          ],
+          "model_api_calls": 2,
+          "input_tokens": 8071,
+          "output_tokens": 249,
+          "measured_start_event": {
+            "event_id": "8ed0a475e3d94df0b2d3908e66ecd8a1-14",
+            "seq": 14,
+            "occurred_at": "2026-12-09T15:21:19.795436Z",
+            "run_id": "60487a7bebe24bdaa51649c75a3e693c",
+            "actor": "app",
+            "kind": "planning_started",
+            "summary": "Planning worker started.",
+            "data": {
+              "queue_ms": 161
+            }
+          },
+          "measured_session_event": {
+            "event_id": "8ed0a475e3d94df0b2d3908e66ecd8a1-22",
+            "seq": 22,
+            "occurred_at": "2026-12-09T15:21:30.281892Z",
+            "run_id": "60487a7bebe24bdaa51649c75a3e693c",
+            "actor": "hermes",
+            "kind": "model_turn_completed",
+            "summary": "Planning progress recorded.",
+            "data": {
+              "duration_ms": 10427,
+              "output_tokens": 249,
+              "input_tokens": 8071,
+              "session_id": "20261208_162845_bbd5be",
+              "model": "gpt-5.6-sol",
+              "session_output_tokens": 249,
+              "session_input_tokens": 8071,
+              "api_calls": 2,
+              "scope": "session"
+            }
+          }
+        },
+        {
+          "id": "af839cae17824f19a04b62edd207fb30",
+          "queue_ms": 697,
+          "session_ms": 11774,
+          "provider_turns_ms": [
+            6165,
+            4098
+          ],
+          "model_api_calls": 2,
+          "input_tokens": 3875,
+          "output_tokens": 284,
+          "measured_start_event": {
+            "event_id": "8ed0a475e3d94df0b2d3908e66ecd8a1-24",
+            "seq": 24,
+            "occurred_at": "2026-12-09T15:21:31.433319Z",
+            "run_id": "af839cae17824f19a04b62edd207fb30",
+            "actor": "app",
+            "kind": "planning_started",
+            "summary": "Planning worker started.",
+            "data": {
+              "queue_ms": 697
+            }
+          },
+          "measured_session_event": {
+            "event_id": "8ed0a475e3d94df0b2d3908e66ecd8a1-32",
+            "seq": 32,
+            "occurred_at": "2026-12-09T15:21:43.263976Z",
+            "run_id": "af839cae17824f19a04b62edd207fb30",
+            "actor": "hermes",
+            "kind": "model_turn_completed",
+            "summary": "Planning progress recorded.",
+            "data": {
+              "duration_ms": 11774,
+              "output_tokens": 284,
+              "input_tokens": 3875,
+              "session_id": "20261208_162857_03bb57",
+              "model": "gpt-5.6-sol",
+              "session_output_tokens": 284,
+              "session_input_tokens": 3875,
+              "api_calls": 2,
+              "scope": "session"
+            }
+          }
+        }
+      ],
+      "milestones": [
+        {
+          "event_id": "8ed0a475e3d94df0b2d3908e66ecd8a1-3",
+          "seq": 3,
+          "occurred_at": "2026-12-09T15:20:51.945384Z",
+          "run_id": "338afd7a33204b2eb220910cb395ff52",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "missing_rule": null,
+            "evidence_ids": [
+              "ev-priority",
+              "ev-elig",
+              "ev-partial"
+            ],
+            "query": "joint recovery priority and general loan eligibility"
+          }
+        },
+        {
+          "event_id": "8ed0a475e3d94df0b2d3908e66ecd8a1-5",
+          "seq": 5,
+          "occurred_at": "2026-12-09T15:21:07.112687Z",
+          "run_id": "338afd7a33204b2eb220910cb395ff52",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "missing_rule": "Need authoritative location, prerequisite-cart, and presentation-bundle rules for the tentative allocations; eligibility is already retrieved.",
+            "evidence_ids": [
+              "ev-dock",
+              "ev-fac-cart",
+              "ev-media-pickup",
+              "ev-av-bundle"
+            ],
+            "query": "Eligibility and rules for cart prerequisite at Athletics Annex, Media Services pickup, and complete presentation-kit bundles for the tentative two-event route"
+          }
+        },
+        {
+          "event_id": "8ed0a475e3d94df0b2d3908e66ecd8a1-6",
+          "seq": 6,
+          "occurred_at": "2026-12-09T15:21:07.158213Z",
+          "run_id": "338afd7a33204b2eb220910cb395ff52",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "outcome": "completed",
+            "result": "ok",
+            "duration_ms": 54,
+            "tool": "search_policy"
+          }
+        },
+        {
+          "event_id": "8ed0a475e3d94df0b2d3908e66ecd8a1-9",
+          "seq": 9,
+          "occurred_at": "2026-12-09T15:21:18.489505Z",
+          "run_id": "338afd7a33204b2eb220910cb395ff52",
+          "actor": "app",
+          "kind": "proposal_ready",
+          "summary": "Exact proposal saved for human review.",
+          "data": {
+            "previous_revision_id": "f9c7d85a3ef04c4d8c08fdbf71586075",
+            "revision_id": "90892bf54a2344ad99d680b9695ae80e"
+          }
+        },
+        {
+          "event_id": "8ed0a475e3d94df0b2d3908e66ecd8a1-10",
+          "seq": 10,
+          "occurred_at": "2026-12-09T15:21:18.545031Z",
+          "run_id": "338afd7a33204b2eb220910cb395ff52",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "state": "awaiting_review",
+            "outcome": "completed",
+            "revision_id": "90892bf54a2344ad99d680b9695ae80e",
+            "result": "ok",
+            "duration_ms": 431,
+            "tool": "submit_managed_route"
+          }
+        },
+        {
+          "event_id": "8ed0a475e3d94df0b2d3908e66ecd8a1-12",
+          "seq": 12,
+          "occurred_at": "2026-12-09T15:21:19.342695Z",
+          "run_id": "338afd7a33204b2eb220910cb395ff52",
+          "actor": "staff",
+          "kind": "fixture_booking_created",
+          "summary": "Staff placed the competing fixture booking.",
+          "data": {
+            "booking_id": "fixture-8ed0a475e3d94df0b2d3908e66ecd8a1",
+            "resource_ids": [
+              "usb-c-adapter-01"
+            ]
+          }
+        },
+        {
+          "event_id": "8ed0a475e3d94df0b2d3908e66ecd8a1-13",
+          "seq": 13,
+          "occurred_at": "2026-12-09T15:21:19.634422Z",
+          "run_id": "338afd7a33204b2eb220910cb395ff52",
+          "actor": "reviewer",
+          "kind": "approval_blocked",
+          "summary": "Combined booking demand exceeds current capacity.",
+          "data": {
+            "code": "CAPACITY_EXCEEDED",
+            "message": "Combined booking demand exceeds current capacity.",
+            "revision_id": "90892bf54a2344ad99d680b9695ae80e",
+            "facts": {
+              "already_booked": 1,
+              "capacity": 1,
+              "proposed": 1
+            },
+            "resource_ids": [
+              "usb-c-adapter-01"
+            ],
+            "decision_id": "stale"
+          }
+        },
+        {
+          "event_id": "8ed0a475e3d94df0b2d3908e66ecd8a1-15",
+          "seq": 15,
+          "occurred_at": "2026-12-09T15:21:19.941558Z",
+          "run_id": "60487a7bebe24bdaa51649c75a3e693c",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "missing_rule": null,
+            "evidence_ids": [
+              "ev-av-sub"
+            ],
+            "query": "general portable USB-C display rules for a projector substitution"
+          }
+        },
+        {
+          "event_id": "8ed0a475e3d94df0b2d3908e66ecd8a1-17",
+          "seq": 17,
+          "occurred_at": "2026-12-09T15:21:26.080937Z",
+          "run_id": "60487a7bebe24bdaa51649c75a3e693c",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "missing_rule": "The substitution rule permits a portable display, but the Engineering Lab's operator handoff and confirmation requirements are not yet evidenced.",
+            "evidence_ids": [
+              "ev-eng-early"
+            ],
+            "query": "Engineering Lab operator handoff requirements for portable USB-C display substitution pickup"
+          }
+        },
+        {
+          "event_id": "8ed0a475e3d94df0b2d3908e66ecd8a1-18",
+          "seq": 18,
+          "occurred_at": "2026-12-09T15:21:26.130025Z",
+          "run_id": "60487a7bebe24bdaa51649c75a3e693c",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "outcome": "completed",
+            "result": "ok",
+            "duration_ms": 52,
+            "tool": "search_policy"
+          }
+        },
+        {
+          "event_id": "8ed0a475e3d94df0b2d3908e66ecd8a1-20",
+          "seq": 20,
+          "occurred_at": "2026-12-09T15:21:30.182088Z",
+          "run_id": "60487a7bebe24bdaa51649c75a3e693c",
+          "actor": "app",
+          "kind": "operator_requested",
+          "summary": "Waiting for operator availability.",
+          "data": {
+            "state": "pending",
+            "confirmation_id": null,
+            "request_id": "4ce9f547eb23431d9c146354650499d3",
+            "slot_id": "engineering-0930",
+            "window_start": "2026-12-09T17:30:00+00:00"
+          }
+        },
+        {
+          "event_id": "8ed0a475e3d94df0b2d3908e66ecd8a1-21",
+          "seq": 21,
+          "occurred_at": "2026-12-09T15:21:30.219163Z",
+          "run_id": "60487a7bebe24bdaa51649c75a3e693c",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "request_id": "4ce9f547eb23431d9c146354650499d3",
+            "outcome": "completed",
+            "result": "ok",
+            "status": "pending",
+            "duration_ms": 99,
+            "tool": "request_operator"
+          }
+        },
+        {
+          "event_id": "8ed0a475e3d94df0b2d3908e66ecd8a1-23",
+          "seq": 23,
+          "occurred_at": "2026-12-09T15:21:30.736683Z",
+          "run_id": "60487a7bebe24bdaa51649c75a3e693c",
+          "actor": "operator",
+          "kind": "operator_decided",
+          "summary": "Operator availability outcome recorded.",
+          "data": {
+            "state": "confirmed",
+            "confirmation_id": "919ed833b1624e2aa491ed2d0c52632c",
+            "request_id": "4ce9f547eb23431d9c146354650499d3"
+          }
+        },
+        {
+          "event_id": "8ed0a475e3d94df0b2d3908e66ecd8a1-26",
+          "seq": 26,
+          "occurred_at": "2026-12-09T15:21:38.643190Z",
+          "run_id": "af839cae17824f19a04b62edd207fb30",
+          "actor": "app",
+          "kind": "retrieval_completed",
+          "summary": "Versioned policy sections retrieved.",
+          "data": {
+            "missing_rule": "The retrieved substitution rule does not establish the Engineering Lab operator handoff requirements for the confirmed alternate pickup.",
+            "evidence_ids": [
+              "ev-eng-early"
+            ],
+            "query": "Engineering Lab confirmed operator handoff for portable display pickup"
+          }
+        },
+        {
+          "event_id": "8ed0a475e3d94df0b2d3908e66ecd8a1-27",
+          "seq": 27,
+          "occurred_at": "2026-12-09T15:21:38.676793Z",
+          "run_id": "af839cae17824f19a04b62edd207fb30",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "outcome": "completed",
+            "result": "ok",
+            "duration_ms": 43,
+            "tool": "search_policy"
+          }
+        },
+        {
+          "event_id": "8ed0a475e3d94df0b2d3908e66ecd8a1-30",
+          "seq": 30,
+          "occurred_at": "2026-12-09T15:21:43.161101Z",
+          "run_id": "af839cae17824f19a04b62edd207fb30",
+          "actor": "app",
+          "kind": "proposal_ready",
+          "summary": "Exact proposal saved for human review.",
+          "data": {
+            "previous_revision_id": "90892bf54a2344ad99d680b9695ae80e",
+            "revision_id": "ed05d8b0d8bd4638b47332ec6b2e30f2"
+          }
+        },
+        {
+          "event_id": "8ed0a475e3d94df0b2d3908e66ecd8a1-31",
+          "seq": 31,
+          "occurred_at": "2026-12-09T15:21:43.206503Z",
+          "run_id": "af839cae17824f19a04b62edd207fb30",
+          "actor": "hermes",
+          "kind": "tool_completed",
+          "summary": "Planning progress recorded.",
+          "data": {
+            "state": "awaiting_review",
+            "outcome": "completed",
+            "revision_id": "ed05d8b0d8bd4638b47332ec6b2e30f2",
+            "result": "ok",
+            "duration_ms": 358,
+            "tool": "revise_pickups"
+          }
+        },
+        {
+          "event_id": "8ed0a475e3d94df0b2d3908e66ecd8a1-33",
+          "seq": 33,
+          "occurred_at": "2026-12-09T15:21:43.976020Z",
+          "run_id": "af839cae17824f19a04b62edd207fb30",
+          "actor": "reviewer",
+          "kind": "review_recorded",
+          "summary": "Reviewer decision saved.",
+          "data": {
+            "revision_id": "ed05d8b0d8bd4638b47332ec6b2e30f2",
+            "decision": "approve",
+            "decision_id": "recovery-approval"
+          }
+        },
+        {
+          "event_id": "8ed0a475e3d94df0b2d3908e66ecd8a1-34",
+          "seq": 34,
+          "occurred_at": "2026-12-09T15:21:43.978704Z",
+          "run_id": "af839cae17824f19a04b62edd207fb30",
+          "actor": "app",
+          "kind": "loan_committed",
+          "summary": "Booking committed atomically.",
+          "data": {
+            "commit_id": "63c377e0ff1a4cc89dee1e6dbbc2b55f",
+            "loan_ids": [
+              "loan-event-a",
+              "loan-event-b"
+            ],
+            "revision_id": "ed05d8b0d8bd4638b47332ec6b2e30f2"
+          }
+        }
+      ]
+    }
+  ],
+  "setup_timing": {
+    "events": [
+      {
+        "timestamp": "2026-12-08T16:06:55.414854Z",
+        "insert_id": "6b182b1f00065486b4203790",
+        "case_id": "06cbdec993a24cdea2b2e3265e5653a6",
+        "run_id": "a2d644e1500d4f71b7c05125810a10cf",
+        "case_context_ms": 376,
+        "import_ms": 7185,
+        "readiness_at_dispatch_ms": -43427,
+        "registration_ms": 0,
+        "credential_ms": 0,
+        "agent_ms": 1701
+      },
+      {
+        "timestamp": "2026-12-08T16:07:21.571551Z",
+        "insert_id": "6b182b390008b89f36127a20",
+        "case_id": "06cbdec993a24cdea2b2e3265e5653a6",
+        "run_id": "397fee74a98847bdb5497bcf3f343544",
+        "case_context_ms": 524,
+        "import_ms": 2203,
+        "readiness_at_dispatch_ms": -24865,
+        "registration_ms": 0,
+        "credential_ms": 0,
+        "agent_ms": 616
+      },
+      {
+        "timestamp": "2026-12-08T16:09:55.982552Z",
+        "insert_id": "6b182bd3000efe183f8dc138",
+        "case_id": "640efc743d5d49f7b1da64834aae71d2",
+        "run_id": "71066e2bd252413d9c6a04648bfe91e1",
+        "case_context_ms": 403,
+        "import_ms": 7980,
+        "readiness_at_dispatch_ms": -42497,
+        "registration_ms": 0,
+        "credential_ms": 0,
+        "agent_ms": 1278
+      },
+      {
+        "timestamp": "2026-12-08T16:10:21.189178Z",
+        "insert_id": "6b182bed0002e2fa34e37216",
+        "case_id": "640efc743d5d49f7b1da64834aae71d2",
+        "run_id": "445a64ed7e4b4eecb4fb2feb3133a93f",
+        "case_context_ms": 218,
+        "import_ms": 2235,
+        "readiness_at_dispatch_ms": -23663,
+        "registration_ms": 0,
+        "credential_ms": 0,
+        "agent_ms": 742
+      },
+      {
+        "timestamp": "2026-12-08T16:10:32.420583Z",
+        "insert_id": "6b182bf800066ae790a169eb",
+        "case_id": "640efc743d5d49f7b1da64834aae71d2",
+        "run_id": "ea39d8a11bf84c74852868b902bf5bbb",
+        "case_context_ms": 73,
+        "import_ms": 2252,
+        "readiness_at_dispatch_ms": -9194,
+        "registration_ms": 0,
+        "credential_ms": 0,
+        "agent_ms": 644
+      },
+      {
+        "timestamp": "2026-12-08T16:13:05.957282Z",
+        "insert_id": "6b182c91000e9b6220949b6b",
+        "case_id": "b3a021e66ba9480f82e55a2a2447c739",
+        "run_id": "f59b6bc086384e15ad51b8d19447d4da",
+        "case_context_ms": 235,
+        "import_ms": 8434,
+        "readiness_at_dispatch_ms": -42136,
+        "registration_ms": 0,
+        "credential_ms": 0,
+        "agent_ms": 1483
+      },
+      {
+        "timestamp": "2026-12-08T16:13:25.191011Z",
+        "insert_id": "6b182ca50002ea23a04614d0",
+        "case_id": "b3a021e66ba9480f82e55a2a2447c739",
+        "run_id": "51b1bc7fec764705a92857abe87d6d6c",
+        "case_context_ms": 526,
+        "import_ms": 1759,
+        "readiness_at_dispatch_ms": -17890,
+        "registration_ms": 0,
+        "credential_ms": 0,
+        "agent_ms": 746
+      },
+      {
+        "timestamp": "2026-12-08T16:14:52.773861Z",
+        "insert_id": "6b182cfc000bcee539fde3a7",
+        "case_id": "c4bff68adebe4a0995c7466a9a2d6960",
+        "run_id": "d196ff0e5d034806922d8aa792837da8",
+        "case_context_ms": 435,
+        "import_ms": 7380,
+        "readiness_at_dispatch_ms": -44367,
+        "registration_ms": 0,
+        "credential_ms": 0,
+        "agent_ms": 1302
+      },
+      {
+        "timestamp": "2026-12-08T16:15:27.089801Z",
+        "insert_id": "6b182d1f00015ec92b4ed642",
+        "case_id": "c4bff68adebe4a0995c7466a9a2d6960",
+        "run_id": "d21f4d19fee04916b26abe52026f1d6d",
+        "case_context_ms": 224,
+        "import_ms": 1800,
+        "readiness_at_dispatch_ms": -33407,
+        "registration_ms": 0,
+        "credential_ms": 0,
+        "agent_ms": 600
+      },
+      {
+        "timestamp": "2026-12-08T16:15:39.109915Z",
+        "insert_id": "6b182d2b0001ad5b06dc6e0b",
+        "case_id": "c4bff68adebe4a0995c7466a9a2d6960",
+        "run_id": "8dcb85ffa4294743904c54d1f2005a07",
+        "case_context_ms": 60,
+        "import_ms": 2176,
+        "readiness_at_dispatch_ms": -9870,
+        "registration_ms": 0,
+        "credential_ms": 0,
+        "agent_ms": 710
+      },
+      {
+        "timestamp": "2026-12-08T16:17:13.131028Z",
+        "insert_id": "6b182d890001ffd43fe93bfa",
+        "case_id": "336b905470564ce1b141c95ddaaf99b6",
+        "run_id": "007ac32418f6430bb688e28026aa023e",
+        "case_context_ms": 311,
+        "import_ms": 8768,
+        "readiness_at_dispatch_ms": -41849,
+        "registration_ms": 0,
+        "credential_ms": 0,
+        "agent_ms": 1360
+      },
+      {
+        "timestamp": "2026-12-08T16:17:32.410617Z",
+        "insert_id": "6b182d9c000643f9d67b39b2",
+        "case_id": "336b905470564ce1b141c95ddaaf99b6",
+        "run_id": "1fa830b0d18d4d869e270af92c16f61b",
+        "case_context_ms": 630,
+        "import_ms": 2747,
+        "readiness_at_dispatch_ms": -16893,
+        "registration_ms": 0,
+        "credential_ms": 0,
+        "agent_ms": 647
+      },
+      {
+        "timestamp": "2026-12-08T16:19:04.455027Z",
+        "insert_id": "6b182df80006f1739df12a01",
+        "case_id": "e2003a3315be47a2b6c81c9c743e1072",
+        "run_id": "cc403191651e477e9ffdcd614a6b6dea",
+        "case_context_ms": 380,
+        "import_ms": 7995,
+        "readiness_at_dispatch_ms": -40799,
+        "registration_ms": 0,
+        "credential_ms": 0,
+        "agent_ms": 1277
+      },
+      {
+        "timestamp": "2026-12-08T16:19:45.625121Z",
+        "insert_id": "6b182e21000989e18cc17f57",
+        "case_id": "e2003a3315be47a2b6c81c9c743e1072",
+        "run_id": "185aeb617e2e4ef9a77d625eb568731c",
+        "case_context_ms": 237,
+        "import_ms": 2239,
+        "readiness_at_dispatch_ms": -39551,
+        "registration_ms": 0,
+        "credential_ms": 0,
+        "agent_ms": 769
+      },
+      {
+        "timestamp": "2026-12-08T16:19:56.46259Z",
+        "insert_id": "6b182e2c00070efe53eab230",
+        "case_id": "e2003a3315be47a2b6c81c9c743e1072",
+        "run_id": "f930afffba444886a4e907bb5bd860c2",
+        "case_context_ms": 65,
+        "import_ms": 2217,
+        "readiness_at_dispatch_ms": -8769,
+        "registration_ms": 0,
+        "credential_ms": 0,
+        "agent_ms": 763
+      },
+      {
+        "timestamp": "2026-12-08T16:22:30.656745Z",
+        "insert_id": "6b182ec6000a05695b5a497f",
+        "case_id": "41eaec4e64a545718a0028a9d4a3d56d",
+        "run_id": "1d5d8daf8f744eb092a7345d9cc36f48",
+        "case_context_ms": 264,
+        "import_ms": 8795,
+        "readiness_at_dispatch_ms": -41582,
+        "registration_ms": 0,
+        "credential_ms": 0,
+        "agent_ms": 1409
+      },
+      {
+        "timestamp": "2026-12-08T16:22:51.113134Z",
+        "insert_id": "6b182edb0001b9ee4842b7a4",
+        "case_id": "41eaec4e64a545718a0028a9d4a3d56d",
+        "run_id": "815625fa309748e184c8e81ecc3e17ee",
+        "case_context_ms": 506,
+        "import_ms": 1909,
+        "readiness_at_dispatch_ms": -19035,
+        "registration_ms": 0,
+        "credential_ms": 0,
+        "agent_ms": 655
+      },
+      {
+        "timestamp": "2026-12-08T16:24:14.973219Z",
+        "insert_id": "6b182f2e000ed9a36f46bc57",
+        "case_id": "e6a217b164f34f2da7607b363a0e3d6f",
+        "run_id": "ae48888fdd9442ffb8beac267305a5a5",
+        "case_context_ms": 397,
+        "import_ms": 7738,
+        "readiness_at_dispatch_ms": -41235,
+        "registration_ms": 0,
+        "credential_ms": 0,
+        "agent_ms": 1087
+      },
+      {
+        "timestamp": "2026-12-08T16:24:50.129159Z",
+        "insert_id": "6b182f520001f887a61f0e33",
+        "case_id": "e6a217b164f34f2da7607b363a0e3d6f",
+        "run_id": "724f05111863470bb0b321867b663a6c",
+        "case_context_ms": 261,
+        "import_ms": 2233,
+        "readiness_at_dispatch_ms": -33473,
+        "registration_ms": 0,
+        "credential_ms": 0,
+        "agent_ms": 639
+      },
+      {
+        "timestamp": "2026-12-08T16:25:01.534728Z",
+        "insert_id": "6b182f5d000828c828a7e516",
+        "case_id": "e6a217b164f34f2da7607b363a0e3d6f",
+        "run_id": "84a6f88c8c86418db3abbe565ef654f9",
+        "case_context_ms": 72,
+        "import_ms": 2257,
+        "readiness_at_dispatch_ms": -9333,
+        "registration_ms": 0,
+        "credential_ms": 0,
+        "agent_ms": 620
+      },
+      {
+        "timestamp": "2026-12-08T16:26:29.921523Z",
+        "insert_id": "6b182fb5000e0fb395ce9c5c",
+        "case_id": "4a1fa6a4fcb4499483881befca615e29",
+        "run_id": "a0eb4a2c3cbd4309b0c3ffd70cfe49c8",
+        "case_context_ms": 254,
+        "import_ms": 7688,
+        "readiness_at_dispatch_ms": -41900,
+        "registration_ms": 0,
+        "credential_ms": 0,
+        "agent_ms": 1244
+      },
+      {
+        "timestamp": "2026-12-08T16:26:46.811286Z",
+        "insert_id": "6b182fc6000c611652f5b54c",
+        "case_id": "4a1fa6a4fcb4499483881befca615e29",
+        "run_id": "9939b34ca54e4f5c90172b4fb9d4ec82",
+        "case_context_ms": 494,
+        "import_ms": 1767,
+        "readiness_at_dispatch_ms": -15348,
+        "registration_ms": 0,
+        "credential_ms": 0,
+        "agent_ms": 759
+      },
+      {
+        "timestamp": "2026-12-08T16:28:19.20699Z",
+        "insert_id": "6b1830230003288ed980fbfe",
+        "case_id": "8ed0a475e3d94df0b2d3908e66ecd8a1",
+        "run_id": "338afd7a33204b2eb220910cb395ff52",
+        "case_context_ms": 393,
+        "import_ms": 8325,
+        "readiness_at_dispatch_ms": -43363,
+        "registration_ms": 0,
+        "credential_ms": 0,
+        "agent_ms": 1533
+      },
+      {
+        "timestamp": "2026-12-08T16:28:46.201546Z",
+        "insert_id": "6b18303e0003134ae160547a",
+        "case_id": "8ed0a475e3d94df0b2d3908e66ecd8a1",
+        "run_id": "60487a7bebe24bdaa51649c75a3e693c",
+        "case_context_ms": 229,
+        "import_ms": 2282,
+        "readiness_at_dispatch_ms": -25622,
+        "registration_ms": 0,
+        "credential_ms": 0,
+        "agent_ms": 756
+      },
+      {
+        "timestamp": "2026-12-08T16:28:57.599427Z",
+        "insert_id": "6b18304900092583efe31f69",
+        "case_id": "8ed0a475e3d94df0b2d3908e66ecd8a1",
+        "run_id": "af839cae17824f19a04b62edd207fb30",
+        "case_context_ms": 65,
+        "import_ms": 2260,
+        "readiness_at_dispatch_ms": -9347,
+        "registration_ms": 0,
+        "credential_ms": 0,
+        "agent_ms": 683
+      }
+    ],
+    "filter": "resource.type = \"cloud_run_instance\" AND resource.labels.instance_name = \"campus-reuse-desk\" AND resource.labels.location = \"us-west1\" AND (jsonPayload.case_id = \"06cbdec993a24cdea2b2e3265e5653a6\" OR jsonPayload.case_id = \"b3a021e66ba9480f82e55a2a2447c739\" OR jsonPayload.case_id = \"336b905470564ce1b141c95ddaaf99b6\" OR jsonPayload.case_id = \"41eaec4e64a545718a0028a9d4a3d56d\" OR jsonPayload.case_id = \"4a1fa6a4fcb4499483881befca615e29\" OR jsonPayload.case_id = \"640efc743d5d49f7b1da64834aae71d2\" OR jsonPayload.case_id = \"c4bff68adebe4a0995c7466a9a2d6960\" OR jsonPayload.case_id = \"e2003a3315be47a2b6c81c9c743e1072\" OR jsonPayload.case_id = \"e6a217b164f34f2da7607b363a0e3d6f\" OR jsonPayload.case_id = \"8ed0a475e3d94df0b2d3908e66ecd8a1\") AND jsonPayload.event = \"hermes_setup_timing\" AND timestamp >= \"2026-12-08T16:05:52.0424320Z\""
+  },
+  "restored": {
+    "generation": "110",
+    "instance_stopped": true,
+    "ordinary_database_restored": true,
+    "at_utc": "2026-12-08T16:31:10.4447999Z",
+    "image": "us-west1-docker.pkg.dev/project-1-511601/campus-reuse-desk/backend@sha256:b397870570ee0781734efb73faeed892e7e4ab0faf9dd8b12564e18404a6961c",
+    "cpu": 1
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "date_pt": "2026-12-08",
+  "instance": "campus-reuse-desk",
+  "project": "project-1-511601",
+  "region": "us-west1",
+  "runtime_source_commit": "ed27ecf",
+  "environment": "authenticated Chromium, isolated Cloud Firestore and Hermes via USC Edu",
+  "deployment": {
+    "build_id": "fb648ed0-4170-4e26-ae6b-4bd5102ee66c",
+    "original_image": "us-west1-docker.pkg.dev/project-1-511601/campus-reuse-desk/backend@sha256:b397870570ee0781734efb73faeed892e7e4ab0faf9dd8b12564e18404a6961c",
+    "tested": [
+      "allocation",
+      "recovery",
+      "ordinary"
+    ],
+    "stage": "verified",
+    "image": "us-west1-docker.pkg.dev/project-1-511601/campus-reuse-desk/backend@sha256:74d776926f32a1e1d9b95354b2bba3a7c0196da55587b1aaf714779b731744d0",
+    "final_image": "us-west1-docker.pkg.dev/project-1-511601/campus-reuse-desk/backend@sha256:74d776926f32a1e1d9b95354b2bba3a7c0196da55587b1aaf714779b731744d0",
+    "final_database": "campus-reuse-eval-ordinary",
+    "final_running": "False",
+    "cpu": "2",
+    "memory": "1Gi"
+  },
+  "stopped_generation": "149",
+  "fixtures_enabled_in_ordinary": false,
+  "approved_runtime_binding": "capstone-checkpoint8-eval-databases",
+  "workflows": [
+    {
+      "scenario": "allocation",
+      "database": "campus-reuse-eval-cp8-loan",
+      "case_id": "7cbfdf86d5d34b94a8498d275c133141",
+      "model": "gpt-5.6-sol",
+      "sessions": [
+        {
+          "api_calls": 3,
+          "duration_ms": 28376,
+          "session_input_tokens": 3859,
+          "session_output_tokens": 864
+        },
+        {
+          "api_calls": 2,
+          "duration_ms": 10220,
+          "session_input_tokens": 4530,
+          "session_output_tokens": 239
+        }
+      ],
+      "browser_facts": {
+        "acknowledgement_ms": 391.0,
+        "receipt": {
+          "commit_id": "0342a10443784e998734e2594c3f1a41",
+          "committed_at": "2026-12-09 15:20:58.310243+00:00",
+          "loan_ids": [
+            "loan-7cbfdf86d5d34b94a8498d275c133141"
+          ]
+        }
+      }
+    },
+    {
+      "scenario": "recovery",
+      "database": "campus-reuse-eval-cp8-recovery",
+      "case_id": "c130beeff25546b1876cb94bf7f850bd",
+      "model": "gpt-5.6-sol",
+      "sessions": [
+        {
+          "api_calls": 2,
+          "duration_ms": 25294,
+          "session_input_tokens": 12172,
+          "session_output_tokens": 973
+        },
+        {
+          "api_calls": 2,
+          "duration_ms": 12826,
+          "session_input_tokens": 4178,
+          "session_output_tokens": 224
+        },
+        {
+          "api_calls": 1,
+          "duration_ms": 20782,
+          "session_input_tokens": 10573,
+          "session_output_tokens": 179
+        }
+      ],
+      "browser_facts": {
+        "stale_status": 409,
+        "event_b_ready": "09:58",
+        "receipt": {
+          "commit_id": "7d944ce89bef48bf820436fc3753a759",
+          "committed_at": "2026-12-09 15:21:22.832774+00:00",
+          "loan_ids": [
+            "loan-event-a",
+            "loan-event-b"
+          ]
+        }
+      }
+    }
+  ],
+  "ordinary": {
+    "environment": "private Cloud Run console",
+    "database": "campus-reuse-eval-ordinary",
+    "ordinary_fixture_actions_status": 404,
+    "independent_firestore_matched_cases": [
+      "002926943de4496089ac65fdcb147c39"
+    ]
+  }
+}

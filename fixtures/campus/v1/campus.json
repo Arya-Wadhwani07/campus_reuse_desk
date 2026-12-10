@@ -1,0 +1,722 @@
+{
+  "version": "campus-v1",
+  "directory": {
+    "version": "campus-v1",
+    "departments": [
+      {
+        "department": "facilities",
+        "name": "Facilities",
+        "channel": "inventory_api",
+        "version": "1",
+        "locations": [
+          {
+            "site_id": "north-hall",
+            "label": "North Hall furniture cage",
+            "address": "100 Campus Walk, North Hall cage",
+            "categories": [
+              "tables",
+              "chairs",
+              "pickup"
+            ],
+            "evidence_ids": [
+              "ev-north-furniture"
+            ],
+            "handoff_minutes": 5,
+            "slot_required": false,
+            "requires_prior": []
+          },
+          {
+            "site_id": "athletics-annex",
+            "label": "Athletics Annex",
+            "address": "220 Field Way, Annex loading door",
+            "categories": [
+              "tables",
+              "chairs",
+              "pickup"
+            ],
+            "evidence_ids": [
+              "ev-fac-cart"
+            ],
+            "handoff_minutes": 8,
+            "slot_required": true,
+            "requires_prior": [
+              "cart"
+            ]
+          },
+          {
+            "site_id": "library-media-desk",
+            "label": "Library chair pickup",
+            "address": "340 Library Walk, storage desk",
+            "categories": [
+              "chairs"
+            ],
+            "evidence_ids": [],
+            "handoff_minutes": 2,
+            "slot_required": false,
+            "requires_prior": []
+          }
+        ]
+      },
+      {
+        "department": "media-services",
+        "name": "Media Services",
+        "channel": "media_portal",
+        "version": "1",
+        "locations": [
+          {
+            "site_id": "north-hall",
+            "label": "North Hall AV locker",
+            "address": "100 Campus Walk, North Hall AV locker",
+            "categories": [
+              "projector",
+              "screen",
+              "cable",
+              "adapter"
+            ],
+            "evidence_ids": [
+              "ev-media-pickup"
+            ],
+            "handoff_minutes": 5,
+            "slot_required": false,
+            "requires_prior": []
+          },
+          {
+            "site_id": "library-media-desk",
+            "label": "Library Media Desk",
+            "address": "340 Library Walk, Media Desk",
+            "categories": [
+              "projector",
+              "screen",
+              "cable",
+              "adapter",
+              "pickup"
+            ],
+            "evidence_ids": [
+              "ev-media-pickup"
+            ],
+            "handoff_minutes": 5,
+            "slot_required": true,
+            "requires_prior": []
+          }
+        ]
+      },
+      {
+        "department": "event-logistics",
+        "name": "Event Logistics",
+        "channel": "logistics_portal",
+        "version": "1",
+        "locations": [
+          {
+            "site_id": "operations-dock",
+            "label": "Operations Dock",
+            "address": "80 Service Road, Operations Dock",
+            "categories": [
+              "cart",
+              "pickup"
+            ],
+            "evidence_ids": [
+              "ev-dock"
+            ],
+            "handoff_minutes": 5,
+            "slot_required": true,
+            "requires_prior": []
+          }
+        ]
+      },
+      {
+        "department": "engineering-av",
+        "name": "Engineering AV",
+        "channel": "operator_queue",
+        "version": "1",
+        "locations": [
+          {
+            "site_id": "engineering-lab",
+            "label": "Engineering Lab",
+            "address": "410 Innovation Way, Engineering Lab",
+            "categories": [
+              "portable-display",
+              "pickup"
+            ],
+            "evidence_ids": [
+              "ev-eng-early"
+            ],
+            "handoff_minutes": 3,
+            "slot_required": true,
+            "requires_prior": []
+          }
+        ]
+      }
+    ]
+  },
+  "policy": {
+    "version": "campus-v1",
+    "allow_partial": true,
+    "required_evidence": [
+      "ev-elig"
+    ],
+    "priority_evidence": "ev-priority",
+    "partial_evidence": "ev-partial",
+    "priorities": [
+      "complete_events",
+      "missing_quantity",
+      "changed_pickups"
+    ],
+    "presentation": {
+      "request_category": "presentation_kit",
+      "projector": "projector",
+      "screen": "screen",
+      "cable": "cable",
+      "adapter": "adapter",
+      "substitute": "portable-display",
+      "allow_substitution": true,
+      "bundle_evidence_id": "ev-av-bundle",
+      "substitute_evidence_id": "ev-av-sub"
+    },
+    "travel": [
+      {
+        "origin": "operations-dock",
+        "destination": "athletics-annex",
+        "minutes": 10
+      },
+      {
+        "origin": "athletics-annex",
+        "destination": "library-media-desk",
+        "minutes": 15
+      },
+      {
+        "origin": "athletics-annex",
+        "destination": "engineering-lab",
+        "minutes": 18
+      },
+      {
+        "origin": "library-media-desk",
+        "destination": "operations-dock",
+        "minutes": 10
+      },
+      {
+        "origin": "library-media-desk",
+        "destination": "north-hall",
+        "minutes": 9
+      },
+      {
+        "origin": "north-hall",
+        "destination": "library-media-desk",
+        "minutes": 9
+      },
+      {
+        "origin": "north-hall",
+        "destination": "athletics-annex",
+        "minutes": 12
+      },
+      {
+        "origin": "athletics-annex",
+        "destination": "north-hall",
+        "minutes": 12
+      },
+      {
+        "origin": "library-media-desk",
+        "destination": "venue-hall-a",
+        "minutes": 15
+      },
+      {
+        "origin": "library-media-desk",
+        "destination": "venue-hall-b",
+        "minutes": 15
+      },
+      {
+        "origin": "library-media-desk",
+        "destination": "venue-student-center",
+        "minutes": 15
+      },
+      {
+        "origin": "engineering-lab",
+        "destination": "venue-hall-a",
+        "minutes": 15
+      },
+      {
+        "origin": "engineering-lab",
+        "destination": "venue-hall-b",
+        "minutes": 15
+      },
+      {
+        "origin": "engineering-lab",
+        "destination": "venue-student-center",
+        "minutes": 15
+      },
+      {
+        "origin": "athletics-annex",
+        "destination": "venue-hall-a",
+        "minutes": 15
+      },
+      {
+        "origin": "athletics-annex",
+        "destination": "venue-hall-b",
+        "minutes": 15
+      },
+      {
+        "origin": "athletics-annex",
+        "destination": "venue-student-center",
+        "minutes": 15
+      },
+      {
+        "origin": "north-hall",
+        "destination": "venue-hall-a",
+        "minutes": 15
+      },
+      {
+        "origin": "north-hall",
+        "destination": "venue-hall-b",
+        "minutes": 15
+      },
+      {
+        "origin": "north-hall",
+        "destination": "venue-student-center",
+        "minutes": 15
+      }
+    ]
+  },
+  "resources": [
+    {
+      "resource_id": "table-standard-pool",
+      "kind": "equipment",
+      "category": "tables",
+      "department": "facilities",
+      "site": "athletics-annex",
+      "capacity": 8,
+      "capabilities": [
+        "standard"
+      ]
+    },
+    {
+      "resource_id": "table-compact-pool",
+      "kind": "equipment",
+      "category": "tables",
+      "department": "facilities",
+      "site": "athletics-annex",
+      "capacity": 4,
+      "capabilities": [
+        "compact"
+      ]
+    },
+    {
+      "resource_id": "north-hall-tables-event-a",
+      "kind": "equipment",
+      "category": "tables",
+      "department": "facilities",
+      "site": "north-hall",
+      "capacity": 4,
+      "capabilities": [
+        "standard"
+      ]
+    },
+    {
+      "resource_id": "north-hall-tables-event-b",
+      "kind": "equipment",
+      "category": "tables",
+      "department": "facilities",
+      "site": "north-hall",
+      "capacity": 4,
+      "capabilities": [
+        "compact"
+      ]
+    },
+    {
+      "resource_id": "chairs-unchanged",
+      "kind": "equipment",
+      "category": "chairs",
+      "department": "facilities",
+      "site": "library-media-desk",
+      "capacity": 8
+    },
+    {
+      "resource_id": "retired-table",
+      "kind": "equipment",
+      "category": "tables",
+      "department": "facilities",
+      "site": "athletics-annex",
+      "capacity": 4,
+      "capabilities": [
+        "standard"
+      ],
+      "condition": "damaged"
+    },
+    {
+      "resource_id": "annex-0900",
+      "kind": "pickup",
+      "category": "pickup",
+      "department": "facilities",
+      "site": "athletics-annex",
+      "capacity": 1,
+      "slot": {
+        "start": "2026-12-09T09:00:00-08:00",
+        "end": "2026-12-09T09:08:00-08:00"
+      }
+    },
+    {
+      "resource_id": "annex-0915",
+      "kind": "pickup",
+      "category": "pickup",
+      "department": "facilities",
+      "site": "athletics-annex",
+      "capacity": 1,
+      "slot": {
+        "start": "2026-12-09T09:15:00-08:00",
+        "end": "2026-12-09T09:23:00-08:00"
+      }
+    },
+    {
+      "resource_id": "annex-0940",
+      "kind": "pickup",
+      "category": "pickup",
+      "department": "facilities",
+      "site": "athletics-annex",
+      "capacity": 1,
+      "slot": {
+        "start": "2026-12-09T09:40:00-08:00",
+        "end": "2026-12-09T09:48:00-08:00"
+      }
+    },
+    {
+      "resource_id": "annex-1035",
+      "kind": "pickup",
+      "category": "pickup",
+      "department": "facilities",
+      "site": "athletics-annex",
+      "capacity": 1,
+      "slot": {
+        "start": "2026-12-09T10:35:00-08:00",
+        "end": "2026-12-09T10:43:00-08:00"
+      }
+    },
+    {
+      "resource_id": "annex-closed",
+      "kind": "pickup",
+      "category": "pickup",
+      "department": "facilities",
+      "site": "athletics-annex",
+      "capacity": 0,
+      "slot": {
+        "start": "2026-12-09T11:30:00-08:00",
+        "end": "2026-12-09T11:38:00-08:00"
+      }
+    },
+    {
+      "resource_id": "cart-01",
+      "kind": "transport",
+      "category": "cart",
+      "department": "event-logistics",
+      "site": "operations-dock",
+      "capacity": 1,
+      "capabilities": [
+        "flatbed"
+      ]
+    },
+    {
+      "resource_id": "cart-02",
+      "kind": "transport",
+      "category": "cart",
+      "department": "event-logistics",
+      "site": "operations-dock",
+      "capacity": 1,
+      "capabilities": [
+        "flatbed"
+      ]
+    },
+    {
+      "resource_id": "dolly-01",
+      "kind": "transport",
+      "category": "cart",
+      "department": "event-logistics",
+      "site": "operations-dock",
+      "capacity": 1,
+      "capabilities": [
+        "dolly"
+      ]
+    },
+    {
+      "resource_id": "dock-0840",
+      "kind": "pickup",
+      "category": "pickup",
+      "department": "event-logistics",
+      "site": "operations-dock",
+      "capacity": 1,
+      "slot": {
+        "start": "2026-12-09T08:40:00-08:00",
+        "end": "2026-12-09T08:45:00-08:00"
+      }
+    },
+    {
+      "resource_id": "dock-0900",
+      "kind": "pickup",
+      "category": "pickup",
+      "department": "event-logistics",
+      "site": "operations-dock",
+      "capacity": 1,
+      "slot": {
+        "start": "2026-12-09T09:00:00-08:00",
+        "end": "2026-12-09T09:05:00-08:00"
+      }
+    },
+    {
+      "resource_id": "dock-1015",
+      "kind": "pickup",
+      "category": "pickup",
+      "department": "event-logistics",
+      "site": "operations-dock",
+      "capacity": 1,
+      "slot": {
+        "start": "2026-12-09T10:15:00-08:00",
+        "end": "2026-12-09T10:20:00-08:00"
+      }
+    },
+    {
+      "resource_id": "projector-01",
+      "kind": "equipment",
+      "category": "projector",
+      "department": "media-services",
+      "site": "library-media-desk",
+      "capacity": 1,
+      "inputs": [
+        "hdmi"
+      ],
+      "capabilities": [
+        "small-room"
+      ]
+    },
+    {
+      "resource_id": "projector-hdmi-01",
+      "kind": "equipment",
+      "category": "projector",
+      "department": "media-services",
+      "site": "library-media-desk",
+      "capacity": 1,
+      "inputs": [
+        "hdmi"
+      ],
+      "capabilities": [
+        "small-room"
+      ]
+    },
+    {
+      "resource_id": "projector-hdmi-02",
+      "kind": "equipment",
+      "category": "projector",
+      "department": "media-services",
+      "site": "library-media-desk",
+      "capacity": 1,
+      "inputs": [
+        "hdmi"
+      ],
+      "capabilities": [
+        "small-room"
+      ]
+    },
+    {
+      "resource_id": "screen-01",
+      "kind": "equipment",
+      "category": "screen",
+      "department": "media-services",
+      "site": "library-media-desk",
+      "capacity": 1
+    },
+    {
+      "resource_id": "screen-02",
+      "kind": "equipment",
+      "category": "screen",
+      "department": "media-services",
+      "site": "library-media-desk",
+      "capacity": 1
+    },
+    {
+      "resource_id": "hdmi-cable-01",
+      "kind": "equipment",
+      "category": "cable",
+      "department": "media-services",
+      "site": "library-media-desk",
+      "capacity": 1,
+      "signal": [
+        "hdmi",
+        "hdmi"
+      ]
+    },
+    {
+      "resource_id": "hdmi-cable-02",
+      "kind": "equipment",
+      "category": "cable",
+      "department": "media-services",
+      "site": "library-media-desk",
+      "capacity": 1,
+      "signal": [
+        "hdmi",
+        "hdmi"
+      ]
+    },
+    {
+      "resource_id": "usb-c-adapter-01",
+      "kind": "equipment",
+      "category": "adapter",
+      "department": "media-services",
+      "site": "library-media-desk",
+      "capacity": 1,
+      "signal": [
+        "usb-c",
+        "hdmi"
+      ]
+    },
+    {
+      "resource_id": "north-hall-kit-event-a",
+      "kind": "equipment",
+      "category": "projector",
+      "department": "media-services",
+      "site": "north-hall",
+      "capacity": 1,
+      "inputs": [
+        "hdmi"
+      ],
+      "capabilities": [
+        "small-room"
+      ]
+    },
+    {
+      "resource_id": "north-screen-a",
+      "kind": "equipment",
+      "category": "screen",
+      "department": "media-services",
+      "site": "north-hall",
+      "capacity": 1
+    },
+    {
+      "resource_id": "north-lead-a",
+      "kind": "equipment",
+      "category": "cable",
+      "department": "media-services",
+      "site": "north-hall",
+      "capacity": 1,
+      "signal": [
+        "hdmi",
+        "hdmi"
+      ]
+    },
+    {
+      "resource_id": "north-hall-kit-event-b",
+      "kind": "equipment",
+      "category": "projector",
+      "department": "media-services",
+      "site": "north-hall",
+      "capacity": 1,
+      "inputs": [
+        "hdmi"
+      ],
+      "capabilities": [
+        "small-room"
+      ]
+    },
+    {
+      "resource_id": "north-screen-b",
+      "kind": "equipment",
+      "category": "screen",
+      "department": "media-services",
+      "site": "north-hall",
+      "capacity": 1
+    },
+    {
+      "resource_id": "north-lead-b",
+      "kind": "equipment",
+      "category": "adapter",
+      "department": "media-services",
+      "site": "north-hall",
+      "capacity": 1,
+      "signal": [
+        "usb-c",
+        "hdmi"
+      ]
+    },
+    {
+      "resource_id": "media-0820",
+      "kind": "pickup",
+      "category": "pickup",
+      "department": "media-services",
+      "site": "library-media-desk",
+      "capacity": 1,
+      "slot": {
+        "start": "2026-12-09T08:20:00-08:00",
+        "end": "2026-12-09T08:25:00-08:00"
+      }
+    },
+    {
+      "resource_id": "media-0925",
+      "kind": "pickup",
+      "category": "pickup",
+      "department": "media-services",
+      "site": "library-media-desk",
+      "capacity": 1,
+      "slot": {
+        "start": "2026-12-09T09:25:00-08:00",
+        "end": "2026-12-09T09:30:00-08:00"
+      }
+    },
+    {
+      "resource_id": "media-1010",
+      "kind": "pickup",
+      "category": "pickup",
+      "department": "media-services",
+      "site": "library-media-desk",
+      "capacity": 1,
+      "slot": {
+        "start": "2026-12-09T10:10:00-08:00",
+        "end": "2026-12-09T10:15:00-08:00"
+      }
+    },
+    {
+      "resource_id": "media-1110",
+      "kind": "pickup",
+      "category": "pickup",
+      "department": "media-services",
+      "site": "library-media-desk",
+      "capacity": 1,
+      "slot": {
+        "start": "2026-12-09T11:10:00-08:00",
+        "end": "2026-12-09T11:15:00-08:00"
+      }
+    },
+    {
+      "resource_id": "display-usb-c-01",
+      "kind": "equipment",
+      "category": "portable-display",
+      "department": "engineering-av",
+      "site": "engineering-lab",
+      "capacity": 1,
+      "inputs": [
+        "usb-c"
+      ],
+      "capabilities": [
+        "small-room"
+      ],
+      "operator_id": "operator-engineering"
+    },
+    {
+      "resource_id": "engineering-0930",
+      "kind": "pickup",
+      "category": "pickup",
+      "department": "engineering-av",
+      "site": "engineering-lab",
+      "capacity": 1,
+      "slot": {
+        "start": "2026-12-09T09:30:00-08:00",
+        "end": "2026-12-09T09:33:00-08:00"
+      }
+    },
+    {
+      "resource_id": "engineering-0950",
+      "kind": "pickup",
+      "category": "pickup",
+      "department": "engineering-av",
+      "site": "engineering-lab",
+      "capacity": 1,
+      "slot": {
+        "start": "2026-12-09T09:50:00-08:00",
+        "end": "2026-12-09T09:53:00-08:00"
+      }
+    }
+  ]
+}

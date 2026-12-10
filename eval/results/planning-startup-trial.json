@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-07",
+  "environment": "localhost authenticated FastAPI with loopback Firestore emulator",
+  "runtime": "Hermes v0.22.7",
+  "model": "gpt-5.6-sol",
+  "provider": "USC Edu",
+  "reasoning_effort": "low",
+  "fixture": "campus-v1",
+  "measurement": "Sum of planning-session wall times and queue times. Human and fixture waits excluded.",
+  "scope": "One successful sample per workflow and configuration. The earlier samples are historical.",
+  "prior_evidence": [
+    "planning-latency-new-loan.json",
+    "planning-latency-recovery.json"
+  ],
+  "runs": {
+    "on_demand": {
+      "new-loan": {
+        "machine_ms": 32838,
+        "queue_ms": 41,
+        "session_ms": [
+          21797,
+          11000
+        ],
+        "model_calls": 3,
+        "recorded_model_request_ms": 19743,
+        "machine_ms_outside_recorded_model_requests": 13095,
+        "follow_up_retrieval_evidence_ids": [
+          "ev-av-bundle",
+          "ev-dock",
+          "ev-fac-cart",
+          "ev-media-pickup"
+        ],
+        "workflow_events": {
+          "loan_committed": 1,
+          "model_turn_completed": 5,
+          "planning_started": 2,
+          "retrieval_completed": 2,
+          "validation_conflict": 1
+        },
+        "loans_in_commit": 1
+      },
+      "recovery": {
+        "machine_ms": 87341,
+        "queue_ms": 60,
+        "session_ms": [
+          47750,
+          15594,
+          23937
+        ],
+        "model_calls": 10,
+        "recorded_model_request_ms": 68037,
+        "machine_ms_outside_recorded_model_requests": 19304,
+        "follow_up_retrieval_evidence_ids": [
+          "ev-av-bundle",
+          "ev-dock",
+          "ev-eng-early",
+          "ev-fac-cart",
+          "ev-media-pickup"
+        ],
+        "workflow_events": {
+          "approval_blocked": 1,
+          "loan_committed": 1,
+          "model_turn_completed": 13,
+          "operator_decided": 1,
+          "planning_started": 3,
+          "retrieval_completed": 4,
+          "validation_conflict": 3
+        },
+        "loans_in_commit": 2
+      }
+    },
+    "standby": {
+      "new-loan": {
+        "machine_ms": 32264,
+        "queue_ms": 45,
+        "session_ms": [
+          22969,
+          9250
+        ],
+        "model_calls": 3,
+        "recorded_model_request_ms": 21188,
+        "machine_ms_outside_recorded_model_requests": 11076,
+        "follow_up_retrieval_evidence_ids": [
+          "ev-av-bundle",
+          "ev-dock",
+          "ev-fac-cart",
+          "ev-media-pickup"
+        ],
+        "workflow_events": {
+          "loan_committed": 1,
+          "model_turn_completed": 5,
+          "planning_started": 2,
+          "retrieval_completed": 2,
+          "validation_conflict": 1
+        },
+        "loans_in_commit": 1
+      },
+      "recovery": {
+        "machine_ms": 74848,
+        "queue_ms": 67,
+        "session_ms": [
+          52422,
+          12062,
+          10297
+        ],
+        "model_calls": 8,
+        "recorded_model_request_ms": 57617,
+        "machine_ms_outside_recorded_model_requests": 17231,
+        "follow_up_retrieval_evidence_ids": [
+          "ev-av-bundle",
+          "ev-dock",
+          "ev-eng-early",
+          "ev-fac-cart",
+          "ev-media-pickup"
+        ],
+        "workflow_events": {
+          "approval_blocked": 1,
+          "loan_committed": 1,
+          "model_turn_completed": 11,
+          "operator_decided": 1,
+          "planning_started": 3,
+          "retrieval_completed": 4,
+          "validation_conflict": 2
+        },
+        "loans_in_commit": 2
+      }
+    }
+  }
+}
